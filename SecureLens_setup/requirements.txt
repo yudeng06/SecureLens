@@ -1,0 +1,36 @@
+# SecureLens - Python dependencies
+
+# Backend / API
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+
+# Frontend
+streamlit
+
+# Vector DB
+chromadb
+
+# Local LLM / API
+ollama
+
+# AI / Embedding
+torch
+torchvision
+transformers
+sentence-transformers
+open-clip-torch
+
+# Image processing
+Pillow
+opencv-python
+
+# OCR
+pytesseract
+
+# Data / utilities
+numpy
+pandas
+scikit-learn
+python-dotenv

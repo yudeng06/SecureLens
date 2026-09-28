@@ -1,0 +1,61 @@
+"""
+SecureLens FastAPI 백엔드
+실행 (프로젝트 루트에서): python -m uvicorn backend.main:app --reload
+문서: http://127.0.0.1:8000/docs
+
+Streamlit PoC 는 backend.pipeline 을 직접 import 해서 쓰고,
+외부 시스템(DLP 에이전트 등)은 이 API 로 같은 기능을 호출한다.
+"""
+import io
+
+from fastapi import FastAPI, File, Form, UploadFile
+from PIL import Image
+
+from backend import ollama_client
+from backend.pipeline import detect, register_document
+from database import chroma_manager as db
+
+app = FastAPI(title="SecureLens API")
+
+
+def _summary(r: dict) -> dict:
+    out = {k: r[k] for k in ("matched", "matched_metadata", "clip_similarity", "clip_best_angle",
+                             "ocr_similarity", "final_similarity", "score_method",
+                             "decision", "risk_level", "message", "elapsed_sec")}
+    # 기밀 문서의 OCR 원문은 업로드한 직원에게 절대 돌려주지 않는다 (API 응답을 통한 2차 유출 방지)
+    if out["matched_metadata"]:
+        out["matched_metadata"] = {k: v for k, v in out["matched_metadata"].items() if k != "ocr_text"}
+    return out
+
+
+@app.get("/")
+def read_root():
+    return {"status": "ok"}
+
+
+@app.get("/health")
+def health():
+    ok, msg = ollama_client.is_available()
+    return {"status": "ok", "documents": len(db.list_documents()), "ollama": {"ok": ok, "message": msg}}
+
+
+@app.get("/documents")
+def documents():
+    return [{k: v for k, v in m.items() if k != "ocr_text"} for m in db.list_documents()]
+
+
+@app.post("/register")
+async def register(document_id: str = Form(...), document_name: str = Form(...),
+                   security_level: str = Form(...), file: UploadFile = File(...)):
+    img = Image.open(io.BytesIO(await file.read()))
+    return register_document(img, document_id, document_name, security_level, file.filename)
+
+
+@app.post("/detect")
+async def detect_upload(file: UploadFile = File(...), explain: bool = False):
+    img = Image.open(io.BytesIO(await file.read()))
+    r = detect(img)
+    out = _summary(r)
+    if explain:
+        out["llm_explanation"] = ollama_client.explain_detection(r)
+    return out
