@@ -1,0 +1,234 @@
+"""
+risk_scorer.py — 유사도 + 메타데이터 기반 리스크 스코어 (참조 구현 v0.1)
+
+공식
+    R = 100 × M × S × (0.50·L + 0.25·P + 0.25·T)     (0~100점)
+      M : 매칭 확신도 (모델별 코사인 유사도를 0~1로 보정·결합)
+      L : 보안등급 계수 (일반 0 / 대외비 0.4 / 기밀 0.7 / 극비 1.0)
+      P : 권한 불일치도 (허가 0 / 부분허가 0.5 / 비허가 1.0)
+      T : 우회 의도 계수 (매칭된 변형 벡터 유형 + 입력 모달리티)
+      S : 자산 상태 계수 (active 1.0 / archived 0.9 / deprecated 0.7)
+    판정: R < 30 안전 · 30 ≤ R < 50 경고 · R ≥ 50 차단  (+ 강제 규칙)
+
+- 외부 의존성 없음 (표준 라이브러리만 사용). ChromaDB 결과를 dict로 넘기면 됨.
+- 모든 상수는 RiskConfig 하나에 모아 두었음 → 관리자 UI에서 이 값만 바꾸면 됨.
+- 모델별 임계값(tau)은 '임시값'. 3주차 실험 데이터로 calibrate_tau()를 돌려 교체할 것.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Iterable
+
+
+# ────────────────────────────────────────────────────────────────────
+# 1. 설정값 (관리자 UI에서 조정하는 대상)
+# ────────────────────────────────────────────────────────────────────
+@dataclass
+class RiskConfig:
+    # (1) 모델별 유사도 보정 구간 [tau_low, tau_high] — 임시값, 캘리브레이션 필수
+    #     tau_low 이하 → M=0 (무관),  tau_high 이상 → M=1 (확실히 같은 자산)
+    tau: dict = field(default_factory=lambda: {
+        "CLIP-vision":    (0.80, 0.95),
+        "OCR-text-embed": (0.60, 0.85),
+        "text-embed":     (0.60, 0.85),
+        "code-embed":     (0.70, 0.90),
+    })
+    # (2) 보안등급 계수 L (기존 confidentiality_level_weight 0/20/50/80 → 0/40/70/100 권장)
+    level_coef: dict = field(default_factory=lambda: {
+        "일반": 0.0, "대외비": 0.4, "기밀": 0.7, "극비": 1.0,
+    })
+    # (3) 권한 불일치도 P
+    perm_coef: dict = field(default_factory=lambda: {
+        "허가": 0.0, "부분허가": 0.5, "비허가": 1.0,
+    })
+    perm_if_policy_empty: float = 1.0   # allowed_* 가 비어 있으면 fail-closed(비허가 취급)
+    # (4) 우회 의도 계수 T — 가장 유사했던 '변형 벡터'의 종류
+    variant_coef: dict = field(default_factory=lambda: {
+        "원본": 0.0, "크롭": 0.3, "밝기색상보정": 0.3, "회전": 0.4,
+        "캡처재촬영": 0.6, "워터마크제거": 1.0,
+    })
+    variant_margin: float = 0.02        # 변형 벡터가 원본보다 이만큼 더 높아야 '변형 매칭'으로 인정
+    cross_modal_T_floor: float = 0.6    # 문서/코드 자산인데 입력이 이미지 → 화면캡처로 간주
+    # (5) 자산 상태 계수 S
+    status_coef: dict = field(default_factory=lambda: {
+        "active": 1.0, "archived": 0.9, "deprecated": 0.7,
+    })
+    # (6) 가중치 (합 = 1)
+    w_level: float = 0.50
+    w_perm: float = 0.25
+    w_evasion: float = 0.25
+    # (7) 판정 임계값
+    th_warn: float = 30.0
+    th_block: float = 50.0
+    # (8) 강제 규칙
+    min_match: float = 0.05             # M이 이보다 낮으면 점수 계산 없이 안전
+    topsecret_block_M: float = 0.80     # 극비 + M≥0.8 → 무조건 차단
+    evasion_warn_T: float = 1.0         # 기밀 이상 + 워터마크제거 매칭 → 최소 경고
+
+
+# ────────────────────────────────────────────────────────────────────
+# 2. 입력 구조
+# ────────────────────────────────────────────────────────────────────
+@dataclass
+class VectorHit:
+    """ChromaDB 검색 결과 1건 (벡터 단위)."""
+    doc_id: str
+    model: str            # embedding_models 중 하나
+    variant: str          # 이 벡터가 어떤 변형본인지 (벡터 메타데이터에 variant_type 필드 필요)
+    similarity: float     # 코사인 유사도 (ChromaDB distance를 쓰면 1 - distance)
+
+
+@dataclass
+class UserContext:
+    user_id: str
+    department: str
+    role: str
+
+
+# ────────────────────────────────────────────────────────────────────
+# 3. 구성 요소별 계산
+# ────────────────────────────────────────────────────────────────────
+def calibrate(sim: float, model: str, cfg: RiskConfig) -> float:
+    """모델별 코사인 유사도 → 0~1 매칭 확신도 (구간 선형 보정)."""
+    lo, hi = cfg.tau[model]
+    return min(1.0, max(0.0, (sim - lo) / (hi - lo)))
+
+
+def match_confidence(hits: list[VectorHit], cfg: RiskConfig) -> tuple[float, dict, str]:
+    """
+    한 자산(doc_id)에 대한 히트들 → (M, 모델별 M, 매칭된 변형 유형)
+      - 같은 모델 안에서는 최댓값 (원본/변형/청크 중 가장 닮은 벡터)
+      - 서로 다른 모델끼리는 noisy-OR: 1 - Π(1 - M_i)  → 두 모델이 동시에 맞추면 확신도 상승
+    """
+    per_model: dict[str, float] = {}
+    for h in hits:
+        m = calibrate(h.similarity, h.model, cfg)
+        per_model[h.model] = max(per_model.get(h.model, 0.0), m)
+
+    miss = 1.0
+    for m in per_model.values():
+        miss *= (1.0 - m)
+    M = 1.0 - miss
+
+    # 변형 유형: 원본 벡터 대비 variant_margin 이상 더 닮은 변형이 있을 때만 인정
+    best_orig = max((h.similarity for h in hits if h.variant == "원본"), default=-1.0)
+    best_var = max((h for h in hits if h.variant != "원본"),
+                   key=lambda h: h.similarity, default=None)
+    variant = "원본"
+    if best_var and best_var.similarity >= best_orig + cfg.variant_margin:
+        variant = best_var.variant
+    return M, per_model, variant
+
+
+def permission_mismatch(user: UserContext | None, meta: dict, cfg: RiskConfig) -> tuple[float, str]:
+    """사용자 부서/역할 vs 자산의 allowed_departments / allowed_roles."""
+    depts = meta.get("allowed_departments") or []
+    roles = meta.get("allowed_roles") or []
+    if user is None:
+        return cfg.perm_coef["비허가"], "사용자 식별 불가"
+    if not depts and not roles:
+        return cfg.perm_if_policy_empty, "허용정책 미정의(fail-closed)"
+    dept_ok = (not depts) or user.department in depts or user.department == meta.get("department")
+    role_ok = (not roles) or user.role in roles
+    if dept_ok and role_ok:
+        return cfg.perm_coef["허가"], "허가"
+    if dept_ok or role_ok:
+        return cfg.perm_coef["부분허가"], "부분허가(" + ("역할" if dept_ok else "부서") + " 불일치)"
+    return cfg.perm_coef["비허가"], "비허가"
+
+
+def evasion_coef(variant: str, query_modality: str, meta: dict, cfg: RiskConfig) -> float:
+    """매칭 변형 유형 + '문서를 이미지로 찍어 올렸는가'를 반영한 우회 의도 계수."""
+    T = cfg.variant_coef.get(variant, 0.0)
+    if query_modality == "image" and meta.get("content_type") in ("text_document", "source_code"):
+        T = max(T, cfg.cross_modal_T_floor)
+    return T
+
+
+# ────────────────────────────────────────────────────────────────────
+# 4. 자산 1건 스코어링 + 최종 판정
+# ────────────────────────────────────────────────────────────────────
+def score_asset(hits, meta, user, query_modality, cfg=RiskConfig()) -> dict:
+    M, per_model, variant = match_confidence(hits, cfg)
+    L = cfg.level_coef[meta["confidentiality_level"]]
+    P, p_reason = permission_mismatch(user, meta, cfg)
+    T = evasion_coef(variant, query_modality, meta, cfg)
+    S = cfg.status_coef.get(meta.get("status", "active"), 1.0)
+
+    base = 100 * M * S
+    parts = {                                   # 점수 분해 (합 = R) → UI 설명용
+        "등급": base * cfg.w_level * L,
+        "권한": base * cfg.w_perm * P,
+        "우회": base * cfg.w_evasion * T,
+    }
+    R = sum(parts.values())
+    rule = None
+
+    # 강제 규칙 (점수보다 우선)
+    if meta.get("is_whitelisted"):
+        R, rule = 0.0, "화이트리스트 자산"
+    elif M < cfg.min_match:
+        R, rule = 0.0, "매칭 없음"
+    elif L == 0.0:
+        R, rule = 0.0, "일반 등급(차단 대상 아님)"
+
+    decision = "차단" if R >= cfg.th_block else "경고" if R >= cfg.th_warn else "안전"
+
+    if rule is None:
+        if meta["confidentiality_level"] == "극비" and M >= cfg.topsecret_block_M:
+            decision, rule = "차단", "극비 자산 강한 매칭"
+        elif L >= cfg.level_coef["기밀"] and T >= cfg.evasion_warn_T and decision == "안전":
+            decision, rule = "경고", "기밀 이상 + 워터마크 제거 흔적"
+
+    return {
+        "doc_id": meta["doc_id"], "risk": round(R, 1), "decision": decision,
+        "M": round(M, 3), "M_by_model": {k: round(v, 3) for k, v in per_model.items()},
+        "L": L, "P": P, "P_reason": p_reason, "T": T, "variant": variant, "S": S,
+        "breakdown": {k: round(v, 1) for k, v in parts.items()}, "override": rule,
+    }
+
+
+def assess(query_hits: Iterable[VectorHit], assets: dict, user, query_modality, cfg=RiskConfig()) -> dict:
+    """
+    한 번의 반출 시도 전체 평가.
+      query_hits : ChromaDB top-k 결과(모든 컬렉션 합친 것)
+      assets     : doc_id → 문서 메타데이터 (confidential_assets_metadata.json)
+    자산별로 점수를 내고 가장 위험한 자산 기준으로 최종 판정.
+    """
+    by_doc: dict[str, list[VectorHit]] = {}
+    for h in query_hits:
+        by_doc.setdefault(h.doc_id, []).append(h)
+    results = [score_asset(hs, assets[d], user, query_modality, cfg) for d, hs in by_doc.items()]
+    if not results:
+        return {"decision": "안전", "risk": 0.0, "top": None, "all": []}
+    order = {"차단": 2, "경고": 1, "안전": 0}
+    results.sort(key=lambda r: (order[r["decision"]], r["risk"]), reverse=True)
+    top = results[0]
+    return {"decision": top["decision"], "risk": top["risk"], "top": top, "all": results}
+
+
+# ────────────────────────────────────────────────────────────────────
+# 5. 캘리브레이션 (3주차 강건성 실험 데이터로 tau 결정)
+# ────────────────────────────────────────────────────────────────────
+def _pct(xs, q):
+    xs = sorted(xs)
+    k = (len(xs) - 1) * q
+    f = int(k)
+    c = min(f + 1, len(xs) - 1)
+    return xs[f] + (xs[c] - xs[f]) * (k - f)
+
+
+def calibrate_tau(pos_scores, neg_scores, fpr=0.01, pos_q=0.20):
+    """
+    pos_scores: '등록 자산의 변형본'을 질의했을 때 해당 자산과의 최대 유사도 목록
+    neg_scores: '무관한 이미지/문서'를 질의했을 때 DB 전체와의 최대 유사도 목록
+    tau_low  = 음성 분포의 (1-fpr) 분위수  → 무관한 입력의 99%는 M=0
+    tau_high = 양성 분포의 pos_q 분위수    → 변형본의 80%는 M=1
+    """
+    lo = _pct(neg_scores, 1 - fpr)
+    hi = _pct(pos_scores, pos_q)
+    if hi <= lo + 0.01:
+        print(f"[경고] 이 모델은 양성/음성이 잘 분리되지 않음 (lo={lo:.3f}, hi={hi:.3f}). "
+              "해당 변형에는 다른 모델과의 결합(noisy-OR)에 의존해야 함.")
+        hi = lo + 0.02
+    return round(lo, 3), round(hi, 3)
