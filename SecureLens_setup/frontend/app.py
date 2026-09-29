@@ -16,7 +16,7 @@ from PIL import Image
 import config
 from ai import clip_model, text_embedding
 from backend import image_transform, ollama_client
-from backend.pipeline import detect, register_document
+from backend.pipeline import detect, detect_file, register_document, register_file
 from database import chroma_manager as db
 
 st.set_page_config(page_title="SecureLens PoC", page_icon="🔒", layout="wide")
@@ -136,11 +136,17 @@ with st.sidebar:
             st.rerun()
     else:
         st.caption("아직 등록된 문서가 없습니다.")
+    files = db.list_text_documents()
+    if files:
+        st.caption("문서 파일 (Word·PDF·코드)")
+        st.dataframe(pd.DataFrame([{"ID": d["document_id"], "파일": d["file_name"],
+                                    "등급": d["security_level"]} for d in files]), hide_index=True)
 
 st.title("🔒 SecureLens · 이미지 변형 우회 기밀유출 탐지 PoC")
 st.caption("CLIP 이미지 임베딩 + OCR 텍스트 유사도 → ChromaDB 검색 → 위험도 정책 판정 (테스트용 가상 문서만 사용)")
 
-tab_demo, tab_upload, tab_compare = st.tabs(["🧪 등록 · 우회 테스트", "👤 직원 이미지 업로드", "📊 변형별 비교표"])
+tab_demo, tab_upload, tab_compare, tab_files = st.tabs(
+    ["🧪 등록 · 우회 테스트", "👤 직원 이미지 업로드", "📊 변형별 비교표", "📄 문서 파일 (Word·PDF·코드)"])
 
 # ── 탭 1: 등록 + 변형 테스트 ──────────────────────
 with tab_demo:
@@ -247,3 +253,59 @@ with tab_compare:
             st.caption("모든 값은 현재 모델에서 실제로 계산된 결과입니다. (임의 조작 없음)")
             st.download_button("CSV 다운로드", df.to_csv(index=False).encode("utf-8-sig"),
                                "securelens_compare.csv", "text/csv")
+
+# ── 탭 4: 문서 파일 ───────────────────────────────
+with tab_files:
+    st.caption("이미지가 아닌 첨부파일은 파일 안의 텍스트를 직접 추출해 비교합니다. "
+               f"(임베딩×{config.DOC_EMBED_WEIGHT} + 글자 n-gram 포함률×{1 - config.DOC_EMBED_WEIGHT:.1f})")
+    left, right = st.columns(2, gap="large")
+
+    with left:
+        st.subheader("① 기밀 문서 파일 등록 (관리자)")
+        with st.form("register_file_form"):
+            f_id = st.text_input("문서 ID", value="CONF-002")
+            f_name = st.text_input("문서명", value="3분기 내부업무보고서")
+            f_level = st.selectbox("보안등급", config.SECURITY_LEVELS, key="f_level")
+            f_up = st.file_uploader("기밀 문서 파일", type=config.DOC_UPLOAD_TYPES, key="f_reg")
+            f_submit = st.form_submit_button("문서 파일 등록", type="primary")
+        if f_submit:
+            if not (f_id and f_name and f_up):
+                st.error("문서 ID, 문서명, 파일을 모두 입력하세요.")
+            else:
+                try:
+                    r = register_file(f_up.getvalue(), f_id.strip(), f_name.strip(), f_level, f_up.name)
+                    st.success(f"✅ {r['document_id']} 등록 완료 ({r['file_type']}, 텍스트 {r['text_chars']}자)")
+                except ValueError as e:
+                    st.error(str(e))
+
+    with right:
+        st.subheader("② 직원 파일 업로드 검사")
+        q_up = st.file_uploader("검사할 파일", type=config.DOC_UPLOAD_TYPES, key="f_detect")
+        if q_up and st.button("파일 검사", type="primary"):
+            try:
+                with st.spinner("텍스트 추출 → 임베딩 → ChromaDB 검색 중..."):
+                    st.session_state["file_result"] = detect_file(q_up.getvalue(), q_up.name)
+            except ValueError as e:
+                st.error(str(e))
+
+    fr = st.session_state.get("file_result")
+    if fr:
+        st.divider()
+        meta, d = fr["matched_metadata"], fr["doc_detail"]
+        rows = [
+            ("매칭 문서", f"{meta['document_id']} · {meta['document_name']}" if meta else "-", ""),
+            ("Document Similarity", f"{fr['doc_similarity']:.3f}", fr["score_method"]),
+            ("  └ 임베딩 (의미)", f"{d['embedding']:.3f}" if d else "-", "내용이 비슷한지"),
+            ("  └ n-gram 포함률", f"{d['ngram']:.3f}" if d else "-", "원문 문장이 그대로 들어있는지"),
+            ("Security Level", meta["security_level"] if meta else "-", ""),
+            ("Decision", fr["decision"], ""),
+        ]
+        st.table(pd.DataFrame(rows, columns=["항목", "값", "비고"]).set_index("항목"))
+        decision_box(fr)
+        st.caption(f"처리 시간 {fr['elapsed_sec']:.2f}s")
+        if len(fr["candidates"]) > 1:
+            with st.expander("다른 후보 문서와의 유사도"):
+                st.dataframe(pd.DataFrame([{
+                    "문서": c["document_id"], "임베딩": round(c["doc_detail"]["embedding"], 3),
+                    "n-gram": round(c["doc_detail"]["ngram"], 3), "문서 유사도": round(c["doc_similarity"], 3),
+                } for c in fr["candidates"]]), hide_index=True)

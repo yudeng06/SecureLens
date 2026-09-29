@@ -15,7 +15,8 @@ SecureLens_setup/
 ├── ai/                        # ← 프롬프트의 models/  (전부 Python 내부 실행)
 │   ├── clip_model.py          #   CLIP 이미지 임베딩 (+ 회전 TTA, 흰 여백 제거)
 │   ├── ocr_model.py           #   Tesseract OCR (+ 회전 이미지 자동 보정)
-│   └── text_embedding.py      #   OCR 텍스트 → 벡터 (다국어 sentence-transformers)
+│   ├── text_embedding.py      #   OCR 텍스트 → 벡터 (다국어 sentence-transformers)
+│   └── document_parser.py     #   Word/PDF/코드 파일 → 텍스트 추출 (표 포함)
 ├── database/
 │   ├── chroma_manager.py      #   ChromaDB 저장/검색 (이미지·텍스트 컬렉션 2개)
 │   └── chroma_db/             #   (자동 생성) 벡터 DB 파일
@@ -25,7 +26,8 @@ SecureLens_setup/
 │   ├── image_transform.py     #   회전·크롭·워터마크·밝기·노이즈 변형 생성
 │   ├── pipeline.py            #   등록/탐지 전체 흐름 (UI·API 공용)
 │   ├── ollama_client.py       #   Ollama HTTP API (LLM 설명문 생성만 담당)
-│   └── main.py                #   FastAPI (/register, /detect, /documents, /health)
+│   └── main.py                #   FastAPI (/register, /detect, /documents, /health,
+│                              #            /register_file, /detect_file, /files)
 ├── frontend/
 │   └── app.py                 #   Streamlit UI
 ├── dataset/
@@ -50,7 +52,21 @@ CLIP·OCR은 Ollama 안에서 돌지 않습니다. Ollama(llama3)는 **탐지 �
 
 ---
 
-## 단계별 실행 (PowerShell, 프로젝트 루트에서)
+## macOS 환경 설정 (Apple Silicon 기준)
+
+`config.py` 가 OS를 자동 판별해서 Tesseract 경로(PATH에서 검색)와 한글 폰트(Apple SD 산돌고딕 Neo)를 고릅니다.
+
+```bash
+brew install tesseract tesseract-lang ollama   # tesseract-lang 에 kor 포함
+ollama pull llama3
+cd SecureLens_setup
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python tests/step3_clip.py                     # 이후 단계는 아래 표와 동일 (경로 구분자만 / 사용)
+```
+
+## 단계별 실행 (Windows PowerShell, 프로젝트 루트에서)
 
 ```powershell
 cd D:\SecureLens_setup
@@ -69,6 +85,7 @@ $env:PYTHONIOENCODING="utf-8"
 | 7. UI | `python -m streamlit run frontend/app.py` | 브라우저 http://localhost:8501 |
 | 8. Ollama | `python tests\step8_ollama.py` | 한국어 설명문 출력 |
 | 9. 통합 | `python tests\step9_integration.py` | 양성=BLOCK/WARNING, 음성=ALLOW, CSV 저장 |
+| 10. 문서 파일 | `python tests\step10_documents.py` | Word·코드 변형본 BLOCK, 무관 문서 ALLOW, CSV 저장 |
 
 (선택) API: `python -m uvicorn backend.main:app --reload` → http://127.0.0.1:8000/docs
 
@@ -118,6 +135,33 @@ CONF-001 (도면) 기준:
 | 밝기 변경 시 OCR 실패 → 다른 문서로 오매칭 | 흐려진 글자 | 감마 보정 재시도 (44자 → 347자) |
 | 점심 메뉴 공지가 WARNING (오탐) | 한국어 문장끼리 임베딩 0.8 | OCR 점수에서 n-gram 비중 0.7 |
 | API 응답에 기밀 OCR 원문 포함 | metadata 그대로 반환 | `/detect` 응답에서 `ocr_text` 제거 |
+
+---
+
+## 문서 파일 탐지 (Word / PDF / 소스코드) — 5주차 추가
+
+이미지가 아닌 첨부파일은 CLIP·OCR 대신 **파일 안의 텍스트를 직접 추출**해 비교합니다.
+- 추출: `.docx` 본문+표(문서 순서대로), `.pdf` 텍스트 레이어, 코드/텍스트 파일은 그대로
+- 유사도: 임베딩 코사인 × 0.3 + 글자 3-gram 포함률 × 0.7 (`config.DOC_EMBED_WEIGHT`), 정책 임계값은 이미지와 동일
+- 저장: ChromaDB `confidential_docs` 컬렉션 (원문은 metadata가 아닌 documents 필드 → API 응답에 노출 안 됨)
+- UI: Streamlit 4번째 탭 "📄 문서 파일", API: `/register_file`, `/detect_file`, `/files`
+
+### 실측 결과 (2026-09-29, macOS CPU, `tests/results_documents.csv`)
+| 테스트 | 건수 | 문서 유사도 | 판정 |
+|---|---:|---|---|
+| dataset 변형본 (수치 변경·발췌·재배치·함수 수정·삭제·원본) | 16 | 0.962 ~ 1.000 | 전부 BLOCK |
+| 본문 200자만 복사 / 함수 25줄만 복사 | 2 | 0.931 / 0.981 | BLOCK |
+| **의역해서 새로 작성** | 1 | **0.333** | **ALLOW (미탐)** |
+| 무관 문서 (점심 메뉴·휴가 안내·무관한 코드) | 3 | 0.136 ~ 0.440 | 전부 ALLOW |
+
+원본 매칭 19/19 정확, 오탐 0.
+
+### 확인된 한계 (다음 단계 과제)
+- **의역(paraphrase) 미탐**: 문장을 새로 쓰면 n-gram이 0.21로 떨어지고, 문서 전체 평균 임베딩도 0.61에 그침
+  → 문단 단위 청크 임베딩 최댓값 비교, 의미 유사도 전용 가중치 검토 필요
+- **무관한 코드끼리 n-gram 0.40**: `return`, `for _ in` 같은 공통 문법 때문 → 코드 정규화(식별자·키워드 처리) 필요 (6주차 소스코드 단계)
+- dataset 의 `rewrite` 파일은 실제 의역이 아니라 표의 부서명만 바꾼 것 → 진짜 의역본 데이터 추가 필요
+- docx 안에 삽입된 그림, 스캔 PDF(텍스트 레이어 없음)는 아직 읽지 않음
 
 ---
 

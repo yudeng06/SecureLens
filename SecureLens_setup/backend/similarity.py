@@ -4,6 +4,7 @@
 1) CLIP 이미지 유사도 : 코사인 유사도 (회전 TTA 시 최댓값)
 2) OCR 텍스트 유사도  : 임베딩 코사인 × W + 글자 n-gram 포함률 × (1-W)
 3) 최종 유사도        : CLIP × 0.7 + OCR × 0.3  (OCR 없으면 CLIP 단독)
+4) 문서 파일 유사도   : 파일에서 추출한 텍스트로 2)와 같은 방식 (Word / PDF / 소스코드)
 """
 from __future__ import annotations
 
@@ -46,17 +47,33 @@ def ngram_containment(query_text: str, original_text: str, n: int = config.CHAR_
     return len(q & o) / len(q)
 
 
+def text_similarity(
+    query_text: str, query_vec: np.ndarray | None,
+    original_text: str, original_vec: np.ndarray | None,
+    embed_weight: float,
+) -> dict | None:
+    """텍스트 유사도 = 임베딩 코사인 × W + n-gram 포함률 × (1-W). 어느 한쪽이라도 텍스트가 없으면 None."""
+    if not query_text or not original_text or query_vec is None or original_vec is None:
+        return None
+    emb = max(cosine(query_vec, original_vec), 0.0)
+    ngram = ngram_containment(query_text, original_text)
+    return {"embedding": emb, "ngram": ngram, "score": embed_weight * emb + (1 - embed_weight) * ngram}
+
+
 def ocr_similarity(
     query_text: str, query_vec: np.ndarray | None,
     original_text: str, original_vec: np.ndarray | None,
 ) -> dict | None:
     """OCR 유사도 계산. 어느 한쪽이라도 OCR 결과가 없으면 None."""
-    if not query_text or not original_text or query_vec is None or original_vec is None:
-        return None
-    emb = max(cosine(query_vec, original_vec), 0.0)
-    ngram = ngram_containment(query_text, original_text)
-    w = config.OCR_EMBED_WEIGHT
-    return {"embedding": emb, "ngram": ngram, "score": w * emb + (1 - w) * ngram}
+    return text_similarity(query_text, query_vec, original_text, original_vec, config.OCR_EMBED_WEIGHT)
+
+
+def doc_similarity(
+    query_text: str, query_vec: np.ndarray | None,
+    original_text: str, original_vec: np.ndarray | None,
+) -> dict | None:
+    """문서 파일(Word/PDF/코드) 텍스트 유사도."""
+    return text_similarity(query_text, query_vec, original_text, original_vec, config.DOC_EMBED_WEIGHT)
 
 
 def final_similarity(clip_sim: float, ocr_sim: float | None) -> tuple[float, str]:

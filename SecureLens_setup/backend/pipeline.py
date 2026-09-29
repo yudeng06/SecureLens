@@ -4,6 +4,9 @@
 [등록]  이미지 → CLIP 임베딩 → OCR → 텍스트 임베딩 → ChromaDB 저장
 [탐지]  이미지 → CLIP 임베딩(회전 TTA) → ChromaDB 검색 → 코사인 유사도
         → OCR → OCR 텍스트 유사도 → 최종 유사도 → 정책 판정
+
+[문서 파일 등록]  Word/PDF/코드 → 텍스트 추출 → 텍스트 임베딩 → ChromaDB 저장
+[문서 파일 탐지]  텍스트 추출 → 텍스트 임베딩 → ChromaDB 검색 → 문서 유사도 → 정책 판정
 """
 from __future__ import annotations
 
@@ -14,7 +17,7 @@ from pathlib import Path
 from PIL import Image
 
 import config
-from ai import clip_model, ocr_model, text_embedding
+from ai import clip_model, document_parser, ocr_model, text_embedding
 from backend import risk_policy, similarity
 from database import chroma_manager as db
 
@@ -121,6 +124,67 @@ def detect(image: Image.Image, use_tta: bool | None = None) -> dict:
         "message": decision.message,
         "query_ocr_text": ocr["text"],
         "query_ocr_angle": ocr["angle"],
+        "candidates": candidates,
+        "elapsed_sec": time.perf_counter() - t0,
+    }
+
+
+def register_file(data: bytes, document_id: str, document_name: str,
+                  security_level: str, file_name: str) -> dict:
+    """문서 파일(Word/PDF/코드) 기밀 등록."""
+    t0 = time.perf_counter()
+    ftype = document_parser.file_type(file_name)
+    text = document_parser.extract_text(data, file_name)
+    text_vec = text_embedding.embed_text(text)
+    if text_vec is None:
+        raise ValueError("파일에서 텍스트를 추출하지 못했습니다. (스캔 PDF라면 이미지로 등록하세요)")
+
+    db.add_text_document(document_id, document_name, security_level,
+                         file_name, ftype, text, text_vec)
+    return {
+        "document_id": document_id,
+        "file_name": file_name,
+        "file_type": ftype,
+        "text_chars": len(text),
+        "embedding_dim": int(text_vec.shape[0]),
+        "elapsed_sec": time.perf_counter() - t0,
+    }
+
+
+def detect_file(data: bytes, file_name: str) -> dict:
+    """업로드된 문서 파일이 등록된 기밀 문서와 얼마나 유사한지 판정."""
+    t0 = time.perf_counter()
+    text = document_parser.extract_text(data, file_name)
+    query_vec = text_embedding.embed_text(text)
+
+    candidates = []
+    if query_vec is not None:
+        for hit in db.search_text_documents(query_vec):
+            doc = db.get_text_document(hit["id"])
+            res = similarity.doc_similarity(text, query_vec, doc["text"], doc["text_vec"])
+            candidates.append({
+                "document_id": hit["id"],
+                "metadata": doc["metadata"],
+                "doc_similarity": res["score"],
+                "doc_detail": res,
+            })
+    candidates.sort(key=lambda c: c["doc_similarity"], reverse=True)
+
+    best = candidates[0] if candidates else None
+    score = best["doc_similarity"] if best else 0.0
+    decision = risk_policy.evaluate(score)
+    return {
+        "matched": best is not None,
+        "matched_metadata": best["metadata"] if best else None,
+        "doc_similarity": score,
+        "doc_detail": best["doc_detail"] if best else None,
+        "final_similarity": score,
+        "score_method": f"임베딩×{config.DOC_EMBED_WEIGHT} + n-gram×{1 - config.DOC_EMBED_WEIGHT:.1f}"
+                        if best else ("텍스트 추출 실패" if query_vec is None else "등록된 기밀 문서 없음"),
+        "decision": decision.decision,
+        "risk_level": decision.risk_level,
+        "message": decision.message,
+        "query_text": text,
         "candidates": candidates,
         "elapsed_sec": time.perf_counter() - t0,
     }

@@ -1,9 +1,10 @@
 """
 ChromaDB 관리 모듈
 
-컬렉션 2개를 사용한다.
+컬렉션 3개를 사용한다.
   - confidential_images : CLIP 이미지 벡터 + metadata
   - confidential_texts  : OCR 텍스트 벡터 + metadata (OCR 결과가 있을 때만)
+  - confidential_docs   : 문서 파일(Word/PDF/코드) 텍스트 벡터 + 원문 (documents 필드)
 
 벡터는 우리가 직접(CLIP / sentence-transformers) 계산해서 넣는다.
 → ChromaDB 기본 임베딩 함수(all-MiniLM)는 사용하지 않는다.
@@ -38,6 +39,10 @@ def image_collection():
 
 def text_collection():
     return _collection(config.CHROMA_TEXT_COLLECTION)
+
+
+def doc_collection():
+    return _collection(config.CHROMA_DOC_COLLECTION)
 
 
 def add_document(
@@ -107,6 +112,57 @@ def get_document(document_id: str) -> dict | None:
     }
 
 
+def add_text_document(
+    document_id: str,
+    document_name: str,
+    security_level: str,
+    file_name: str,
+    file_type: str,
+    text: str,
+    text_vec: np.ndarray,
+) -> None:
+    """기밀 문서 파일 1건 등록 (같은 ID면 덮어쓰기). 원문은 metadata가 아닌 documents 필드에 저장."""
+    metadata = {
+        "document_id": document_id,
+        "document_name": document_name,
+        "security_level": security_level,
+        "file_name": file_name,
+        "file_type": file_type,
+    }
+    doc_collection().upsert(ids=[document_id], embeddings=[text_vec.tolist()],
+                            metadatas=[metadata], documents=[text])
+
+
+def search_text_documents(query_vec: np.ndarray, top_k: int = config.SEARCH_TOP_K) -> list[dict]:
+    col = doc_collection()
+    n = col.count()
+    if n == 0:
+        return []
+    res = col.query(query_embeddings=[query_vec.tolist()], n_results=min(top_k, n))
+    return [
+        {"id": i, "similarity": 1.0 - d, "metadata": m}
+        for i, d, m in zip(res["ids"][0], res["distances"][0], res["metadatas"][0])
+    ]
+
+
+def get_text_document(document_id: str) -> dict | None:
+    """ID로 문서 파일의 텍스트 벡터·원문·metadata 조회."""
+    r = doc_collection().get(ids=[document_id], include=["embeddings", "metadatas", "documents"])
+    if not r["ids"]:
+        return None
+    return {
+        "id": document_id,
+        "metadata": r["metadatas"][0],
+        "text": r["documents"][0],
+        "text_vec": np.asarray(r["embeddings"][0], dtype=np.float32),
+    }
+
+
+def list_text_documents() -> list[dict]:
+    r = doc_collection().get(include=["metadatas"])
+    return sorted(r["metadatas"], key=lambda m: m["document_id"])
+
+
 def list_documents() -> list[dict]:
     r = image_collection().get(include=["metadatas"])
     return sorted(r["metadatas"], key=lambda m: m["document_id"])
@@ -115,11 +171,13 @@ def list_documents() -> list[dict]:
 def delete_document(document_id: str) -> None:
     image_collection().delete(ids=[document_id])
     text_collection().delete(ids=[document_id])
+    doc_collection().delete(ids=[document_id])
 
 
 def reset_all() -> None:
     client = get_client()
-    for name in (config.CHROMA_IMAGE_COLLECTION, config.CHROMA_TEXT_COLLECTION):
+    for name in (config.CHROMA_IMAGE_COLLECTION, config.CHROMA_TEXT_COLLECTION,
+                 config.CHROMA_DOC_COLLECTION):
         try:
             client.delete_collection(name)
         except Exception:

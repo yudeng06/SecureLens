@@ -3,7 +3,11 @@ SecureLens 전역 설정 파일
 - 모델 이름, 경로, 가중치, 위험도 임계값 등 '바꿀 수 있는 값'은 전부 여기에 모아둔다.
 - 다른 모듈은 이 파일의 값을 import해서만 사용한다. (코드 곳곳에 숫자를 하드코딩하지 않음)
 """
+import platform
+import shutil
 from pathlib import Path
+
+IS_WINDOWS = platform.system() == "Windows"
 
 # ──────────────────────────────────────────────
 # 1. 경로
@@ -32,7 +36,9 @@ CLIP_TTA_ANGLES = [0, 45, -45, 90, -90, 180]
 # ──────────────────────────────────────────────
 # 3. OCR (Tesseract - Python 내부에서 실행)
 # ──────────────────────────────────────────────
-TESSERACT_CMD = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+# Windows: 기본 설치 경로 / macOS·Linux: PATH에서 찾음 (brew install tesseract tesseract-lang)
+TESSERACT_CMD = (r"C:\Program Files\Tesseract-OCR\tesseract.exe" if IS_WINDOWS
+                 else shutil.which("tesseract") or "tesseract")
 OCR_LANG = "kor+eng"
 OCR_MAX_SIDE = 2400                 # OCR 전에 긴 변을 이 크기로 축소 (CPU 속도용)
 # 0°에서 글자가 거의 안 읽히면 아래 각도들로 다시 시도 (회전 이미지 대응)
@@ -55,6 +61,17 @@ TEXT_EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12
 #     반면 n-gram 포함률은 무관 문서 0.0~0.03 / 실제 유출 0.4~0.9 로 변별력이 높음 → n-gram 비중을 높게
 OCR_EMBED_WEIGHT = 0.3
 CHAR_NGRAM = 3
+
+# ──────────────────────────────────────────────
+# 4-1. 문서 파일 (Word / PDF / 소스코드) 텍스트 탐지
+# ──────────────────────────────────────────────
+# 이미지가 아닌 첨부파일은 파일 안의 텍스트를 직접 추출해서 OCR 유사도와 같은 방식으로 비교한다.
+#   문서 유사도 = 임베딩 코사인 × W + 글자 n-gram 포함률 × (1-W)
+# ※ 실측(step10): 변형 문서 0.96~1.00 / 무관 문서 0.05~0.27
+DOC_EMBED_WEIGHT = 0.3
+CODE_EXTENSIONS = [".py", ".java", ".js", ".ts", ".c", ".cpp", ".h", ".cs", ".go", ".kt", ".sql"]
+TEXT_EXTENSIONS = [".txt", ".md", ".csv", ".json"]
+DOC_UPLOAD_TYPES = ["docx", "pdf"] + [e[1:] for e in CODE_EXTENSIONS + TEXT_EXTENSIONS]
 
 # ──────────────────────────────────────────────
 # 5. 최종 유사도 가중치
@@ -83,6 +100,7 @@ SECURITY_LEVELS = ["1급 기밀", "2급 기밀", "3급 기밀"]
 # ──────────────────────────────────────────────
 CHROMA_IMAGE_COLLECTION = "confidential_images"   # CLIP 이미지 벡터
 CHROMA_TEXT_COLLECTION = "confidential_texts"     # OCR 텍스트 벡터
+CHROMA_DOC_COLLECTION = "confidential_docs"       # 문서 파일(Word/PDF/코드) 텍스트 벡터
 SEARCH_TOP_K = 3
 
 # ──────────────────────────────────────────────
@@ -96,7 +114,9 @@ TRANSFORM_PARAMS = {
     "brightness_factor": 1.5,     # 1.0 = 원본
     "noise_sigma": 15,            # 가우시안 노이즈 표준편차 (0~255 스케일)
 }
-KOREAN_FONT_PATH = r"C:\Windows\Fonts\malgun.ttf"
+# 워터마크·음성 테스트 이미지용 한글 폰트 (Windows: 맑은 고딕 / macOS: Apple SD 산돌고딕 Neo)
+KOREAN_FONT_PATH = (r"C:\Windows\Fonts\malgun.ttf" if IS_WINDOWS
+                    else "/System/Library/Fonts/AppleSDGothicNeo.ttc")
 
 # ──────────────────────────────────────────────
 # 9. Ollama (별도 프로세스, HTTP API) - LLM 설명 생성용

@@ -8,11 +8,11 @@ Streamlit PoC 는 backend.pipeline 을 직접 import 해서 쓰고,
 """
 import io
 
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from PIL import Image
 
 from backend import ollama_client
-from backend.pipeline import detect, register_document
+from backend.pipeline import detect, detect_file, register_document, register_file
 from database import chroma_manager as db
 
 app = FastAPI(title="SecureLens API")
@@ -59,3 +59,29 @@ async def detect_upload(file: UploadFile = File(...), explain: bool = False):
     if explain:
         out["llm_explanation"] = ollama_client.explain_detection(r)
     return out
+
+
+# ── 문서 파일 (Word / PDF / 소스코드) ──────────────────
+@app.get("/files")
+def files():
+    return db.list_text_documents()
+
+
+@app.post("/register_file")
+async def register_file_upload(document_id: str = Form(...), document_name: str = Form(...),
+                               security_level: str = Form(...), file: UploadFile = File(...)):
+    try:
+        return register_file(await file.read(), document_id, document_name, security_level, file.filename)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/detect_file")
+async def detect_file_upload(file: UploadFile = File(...)):
+    try:
+        r = detect_file(await file.read(), file.filename)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    # 기밀 원문·추출 텍스트는 응답에 넣지 않는다
+    return {k: r[k] for k in ("matched", "matched_metadata", "doc_similarity", "final_similarity",
+                              "score_method", "decision", "risk_level", "message", "elapsed_sec")}
