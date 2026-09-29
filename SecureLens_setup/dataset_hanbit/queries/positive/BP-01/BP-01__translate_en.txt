@@ -1,0 +1,7 @@
+Hanbit Tech mid-term business plan 2027-2029 (summary, confidential)
+Target: revenue of KRW 105 billion and 12% operating margin by 2029; HB-WMS customers from 27 to 130.
+Key new product: HB-Vision (project DAWNSTAR), an AI inbound inspection system using four conveyor cameras to detect box damage,
+quantity and label mismatch. Official launch planned for May 20, 2027; 3 centers in 2027, 40 centers by 2029.
+Series C of KRW 18 billion planned in Q1 2027 at a KRW 140 billion valuation. Break-even for HB-Vision at 22 centers (Q3 2028).
+Competitors: LogiWave (expensive, 20-week rollout), SmartCube (robot picking, KRW 1.2bn upfront), NextWMS (cheap SaaS, no hardware).
+Our edge: in-house HBS-320 scanner tightly integrated with WMS (0.3 s latency) and a model trained on 19 million records (97.2% accuracy).

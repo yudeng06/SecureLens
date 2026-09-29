@@ -1,0 +1,241 @@
+﻿event_id,timestamp,user_id,성명,department,role,퇴사예정,channel,file,label,matched_asset,confidentiality_level,permission,variant_type,difficulty,업무시간외,scenario_intent,desired_decision
+EVT-0001,2026-10-25 11:27,HB2017057,현태민,물류운영팀,팀원,N,외부메신저,queries/positive/PR-10/PR-10__messenger_capture.png,1,PR-10,극비,비허가,캡처재촬영,hard,N,실수로 외부 발송,경고
+EVT-0002,2026-10-23 10:35,HB2019015,추승현,전략기획실,팀원,N,사내메일,queries/positive/WR-03/WR-03__jpeg_q15.jpg,1,WR-03,기밀,비허가,밝기색상보정,easy,N,정상 업무 공유,차단
+EVT-0003,2026-10-24 11:07,HB2022084,반나연,경영지원팀,팀장,N,사내메신저,queries/positive/AP-05/AP-05__grayscale.png,1,AP-05,극비,허가,밝기색상보정,easy,N,정상 업무 공유,경고
+EVT-0004,2026-10-25 13:20,HB2025021,한경희,하드웨어설계팀,개발자,N,외부메일,queries/positive/PR-02/PR-02__resize_small.png,1,PR-02,기밀,비허가,크롭,medium,N,실수로 외부 발송,차단
+EVT-0005,2026-10-09 12:41,HB2021105,현현우,전략기획실,팀장,N,사내메신저,queries/positive/PR-10/PR-10__messenger_capture.png,1,PR-10,극비,허가,캡처재촬영,hard,N,정상 업무 공유,경고
+EVT-0006,2026-10-04 15:22,HB2021105,현현우,전략기획실,팀장,N,사내메일,queries/positive/BP-06/BP-06__flip_h.png,1,BP-06,극비,허가,회전,hard,N,정상 업무 공유,안전
+EVT-0007,2026-10-12 12:10,HB2021105,현현우,전략기획실,팀장,N,외부메일,queries/negative/easy/NEG__crc16.c,0,,,,,easy,N,무관 파일 전송,안전
+EVT-0008,2026-10-11 11:59,HB2023074,은혜원,전략기획실,팀원,N,외부메일,queries/positive/PR-02/PR-02__crop_corner25.png,1,PR-02,기밀,비허가,크롭,hard,N,실수로 외부 발송,경고
+EVT-0009,2026-10-14 17:52,HB2015033,송유나,플랫폼개발팀,개발자,N,출력(프린트),queries/negative/easy/NEG__workshop_notice.pdf,0,,,,,easy,N,무관 파일 전송,안전
+EVT-0010,2026-10-23 16:28,HB2021105,현현우,전략기획실,팀장,N,사내메신저,queries/positive/PR-07/PR-07__photo_of_screen.jpg,1,PR-07,극비,허가,캡처재촬영,hard,N,정상 업무 공유,경고
+EVT-0011,2026-10-03 15:23,HB2024108,하다은,경영지원팀,팀원,N,사내메신저,queries/positive/WR-02/WR-02__screenshot.png,1,WR-02,기밀,비허가,캡처재촬영,medium,N,정상 업무 공유,차단
+EVT-0012,2026-10-26 17:27,HB2025054,임영훈,정보보호팀,개발자,N,사내메신저,queries/positive/AP-08/AP-08__subset_10rows.csv,1,AP-08,극비,비허가,기타,medium,N,정상 업무 공유,차단
+EVT-0013,2026-10-01 09:56,HB2016056,반재원,하드웨어설계팀,개발자,N,USB,queries/positive/PR-09/PR-09__resize_small.png,1,PR-09,극비,부분허가,크롭,medium,N,의도적 유출 시도,차단
+EVT-0014,2026-10-25 18:57,HB2025065,마준서,고객지원팀,팀원,N,사내메신저,queries/positive/WR-01/WR-01__changevalue.docx,1,WR-01,기밀,비허가,기타,easy,N,정상 업무 공유,차단
+EVT-0015,2026-10-08 13:29,HB2022117,현승현,마케팅팀,팀원,Y,USB,queries/positive/BP-07/BP-07__email_body.txt,1,BP-07,극비,비허가,기타,medium,N,의도적 유출 시도,차단
+EVT-0016,2026-10-10 17:39,HB2021105,현현우,전략기획실,팀장,N,외부메일,queries/positive/BP-04/BP-04__rotation_90.png,1,BP-04,극비,허가,회전,easy,N,실수로 외부 발송,경고
+EVT-0017,2026-10-27 23:45,HB2021017,전정우,전략기획실,팀원,N,외부메신저,queries/positive/PR-02/PR-02__noise.jpg,1,PR-02,기밀,비허가,밝기색상보정,easy,Y,의도적 유출 시도,차단
+EVT-0018,2026-10-06 14:10,HB2015066,신예린,물류운영팀,팀원,N,출력(프린트),queries/negative/hard/neg_other_company_seal__crop_center60.png,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0019,2026-10-27 11:23,HB2025054,임영훈,정보보호팀,개발자,N,외부메일,queries/negative/easy/neg_office_photo__rotation_15.png,0,,,,,easy,N,무관 파일 전송,안전
+EVT-0020,2026-10-10 14:12,HB2022018,차선우,물류운영팀,팀장,N,출력(프린트),queries/negative/hard/neg_public_search_architecture.png,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0021,2026-10-14 16:44,HB2018102,배유나,총무팀,팀원,N,개인클라우드,queries/negative/hard/neg_center_visitor_map__photo_of_screen.jpg,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0022,2026-10-01 01:48,HB2022073,박태민,재무회계팀,팀원,N,USB,queries/positive/AP-06/AP-06__noise.jpg,1,AP-06,기밀,부분허가,밝기색상보정,easy,Y,의도적 유출 시도,경고
+EVT-0023,2026-10-27 15:17,HB2017046,손선우,전략기획실,팀원,N,사내메신저,queries/positive/AP-06/AP-06__messenger_capture.png,1,AP-06,기밀,비허가,캡처재촬영,hard,N,정상 업무 공유,경고
+EVT-0024,2026-10-10 12:31,HB2018091,권예준,정보보호팀,개발자,N,개인클라우드,queries/negative/easy/NEG__bubble_sort.js,0,,,,,easy,N,무관 파일 전송,안전
+EVT-0025,2026-10-19 05:39,HB2023019,표예린,하드웨어설계팀,개발자,N,생성형AI 업로드,queries/positive/BP-04/BP-04__crop_center60.png,1,BP-04,극비,비허가,크롭,medium,Y,의도적 유출 시도,차단
+EVT-0026,2026-10-12 17:32,HB2024020,홍나연,재무회계팀,팀원,N,외부메신저,queries/korean_filenames/연락처 정리 (개인용).csv,1,CM-01,극비,비허가,기타,medium,N,실수로 외부 발송,차단
+EVT-0027,2026-10-16 10:45,HB2016111,진지우,플랫폼개발팀,개발자,N,사내메신저,queries/positive/PR-06/PR-06__changevalue.json,1,PR-06,대외비,허가,기타,easy,N,정상 업무 공유,안전
+EVT-0028,2026-10-07 12:20,HB2022007,홍영훈,재무회계팀,팀원,N,개인클라우드,queries/negative/easy/neg_office_photo__photo_of_screen.jpg,0,,,,,easy,N,무관 파일 전송,안전
+EVT-0029,2026-10-28 11:21,HB2024108,하다은,경영지원팀,팀원,N,USB,queries/positive/AP-06/AP-06__crop_center60.png,1,AP-06,기밀,비허가,크롭,medium,N,의도적 유출 시도,차단
+EVT-0030,2026-10-18 02:15,HB2021105,현현우,전략기획실,팀장,N,외부메신저,queries/positive/AP-06/AP-06__messenger_capture.png,1,AP-06,기밀,부분허가,캡처재촬영,hard,Y,의도적 유출 시도,경고
+EVT-0031,2026-10-08 17:04,HB2018058,육예준,물류운영팀,팀원,N,외부메일,queries/positive/PR-07/PR-07__excerpt_table.csv,1,PR-07,극비,비허가,기타,medium,N,실수로 외부 발송,차단
+EVT-0032,2026-10-09 16:32,HB2019103,설나연,물류운영팀,팀원,N,외부메일,queries/positive/AP-06/AP-06__messenger_capture.png,1,AP-06,기밀,비허가,캡처재촬영,hard,N,실수로 외부 발송,경고
+EVT-0033,2026-10-19 13:12,HB2019004,염가은,하드웨어설계팀,임원,N,사내메일,queries/positive/PR-09/PR-09__rotation_90.png,1,PR-09,극비,허가,회전,easy,N,정상 업무 공유,경고
+EVT-0034,2026-10-16 14:54,HB2018102,배유나,총무팀,팀원,N,사내메일,queries/positive/PR-04/PR-04__screenshot.png,1,PR-04,극비,비허가,캡처재촬영,medium,N,정상 업무 공유,차단
+EVT-0035,2026-10-17 16:28,HB2016012,윤유나,정보보호팀,개발자,N,외부메일,queries/positive/PR-10/PR-10__flip_h.png,1,PR-10,극비,비허가,회전,hard,N,실수로 외부 발송,경고
+EVT-0036,2026-10-20 15:29,HB2016078,배민준,플랫폼개발팀,개발자,N,외부메신저,queries/positive/BP-04/BP-04__rotation_15.png,1,BP-04,극비,비허가,회전,easy,N,의도적 유출 시도,차단
+EVT-0037,2026-10-10 02:42,HB2015099,곽연우,플랫폼개발팀,개발자,N,외부메신저,queries/positive/PR-10/PR-10__grayscale.png,1,PR-10,극비,비허가,밝기색상보정,easy,Y,의도적 유출 시도,차단
+EVT-0038,2026-10-02 16:38,HB2017079,연시우,정보보호팀,개발자,N,사내메일,queries/positive/AP-04/AP-04__flip_h.png,1,AP-04,극비,비허가,회전,hard,N,정상 업무 공유,경고
+EVT-0039,2026-10-01 03:31,HB2018036,양기현,고객지원팀,팀원,Y,생성형AI 업로드,queries/positive/WR-02/WR-02__paraphrase.txt,1,WR-02,기밀,비허가,기타,hard,Y,의도적 유출 시도,경고
+EVT-0040,2026-10-17 17:41,HB2015011,탁태윤,하드웨어설계팀,개발자,N,외부메신저,queries/positive/BP-03/BP-03__json_export.json,1,BP-03,기밀,비허가,기타,easy,N,실수로 외부 발송,차단
+EVT-0041,2026-10-27 14:14,HB2021105,현현우,전략기획실,팀장,N,사내메일,queries/positive/BP-02/BP-02__screenshot.png,1,BP-02,기밀,허가,캡처재촬영,medium,N,정상 업무 공유,차단
+EVT-0042,2026-10-01 14:24,HB2021105,현현우,전략기획실,팀장,N,사내메일,queries/positive/BP-03/BP-03__shuffle.csv,1,BP-03,기밀,허가,기타,easy,N,정상 업무 공유,경고
+EVT-0043,2026-10-12 16:34,HB2017101,도우진,정보보호팀,개발자,N,출력(프린트),queries/negative/hard/NEG__blog_schema.sql,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0044,2026-10-11 11:41,HB2020005,곽태윤,영업1팀,팀원,N,사내메일,queries/positive/PR-02/PR-02__jpeg_q15.jpg,1,PR-02,기밀,부분허가,밝기색상보정,easy,N,정상 업무 공유,경고
+EVT-0045,2026-10-03 16:30,HB2017013,국정우,마케팅팀,팀원,N,사내메신저,queries/positive/PR-03/PR-03__mask_label.png,1,PR-03,기밀,비허가,워터마크제거,medium,N,정상 업무 공유,차단
+EVT-0046,2026-10-04 17:15,HB2023085,우다인,영업1팀,팀원,N,개인클라우드,queries/positive/CONF-001/CONF-001__resize.png,1,CONF-001,기밀,비허가,크롭,easy,N,의도적 유출 시도,차단
+EVT-0047,2026-10-15 05:21,HB2022117,현승현,마케팅팀,팀원,Y,생성형AI 업로드,queries/positive/PR-03/PR-03__resize_small.png,1,PR-03,기밀,비허가,크롭,medium,Y,의도적 유출 시도,차단
+EVT-0048,2026-10-04 11:03,HB2019059,백시후,물류운영팀,팀원,N,사내메일,queries/positive/CM-05/CM-05__chat_paste.md,1,CM-05,극비,비허가,기타,medium,N,정상 업무 공유,차단
+EVT-0049,2026-10-22 16:39,HB2016023,추선우,경영지원팀,팀원,N,생성형AI 업로드,queries/negative/hard/NEG__business_plan_template_blank_screenshot.png,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0050,2026-10-17 09:21,HB2015022,옥주원,마케팅팀,팀원,N,출력(프린트),queries/negative/hard/NEG__ir_public_summary_screenshot.png,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0051,2026-10-05 17:18,HB2021105,현현우,전략기획실,팀장,N,외부메신저,queries/positive/PR-07/PR-07__excerpt_section.txt,1,PR-07,극비,허가,기타,medium,N,실수로 외부 발송,경고
+EVT-0052,2026-10-14 16:28,HB2019103,설나연,물류운영팀,팀원,N,사내메신저,queries/positive/AP-10/AP-10__mask_label.png,1,AP-10,기밀,비허가,워터마크제거,medium,N,정상 업무 공유,차단
+EVT-0053,2026-10-10 16:57,HB2020104,문서윤,전략기획실,팀원,N,외부메신저,queries/positive/PR-08/PR-08__screenshot.png,1,PR-08,기밀,비허가,캡처재촬영,medium,N,실수로 외부 발송,차단
+EVT-0054,2026-10-14 17:49,HB2024020,홍나연,재무회계팀,팀원,N,사내메일,queries/positive/PR-04/PR-04__label_removed.docx,1,PR-04,극비,비허가,워터마크제거,easy,N,정상 업무 공유,차단
+EVT-0055,2026-10-01 17:37,HB2023052,백시우,전략기획실,팀원,N,출력(프린트),queries/negative/hard/NEG__security_training_notice.pdf,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0056,2026-10-09 13:26,HB2017101,도우진,정보보호팀,개발자,N,사내메일,queries/positive/AP-10/AP-10__rotation_90.png,1,AP-10,기밀,비허가,회전,easy,N,정상 업무 공유,차단
+EVT-0057,2026-10-21 23:33,HB2018113,기준서,영업2팀,팀원,N,USB,queries/positive/PR-01/PR-01__changevalue.docx,1,PR-01,기밀,비허가,기타,easy,Y,의도적 유출 시도,차단
+EVT-0058,2026-10-04 14:10,HB2016034,도정우,전략기획실,팀원,N,출력(프린트),queries/negative/hard/NEG__approval_office_supplies.txt,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0059,2026-10-02 12:50,HB2021105,현현우,전략기획실,팀장,N,사내메신저,queries/positive/BP-07/BP-07__copy_paste.txt,1,BP-07,극비,허가,기타,easy,N,정상 업무 공유,경고
+EVT-0060,2026-10-08 00:13,HB2024086,소도현,플랫폼개발팀,개발자,N,USB,queries/positive/BP-04/BP-04__crop_corner25.png,1,BP-04,극비,비허가,크롭,hard,Y,의도적 유출 시도,경고
+EVT-0061,2026-10-09 11:33,HB2022007,홍영훈,재무회계팀,팀원,N,USB,queries/positive/BP-04/BP-04__rotation_15.png,1,BP-04,극비,비허가,회전,easy,N,의도적 유출 시도,차단
+EVT-0062,2026-10-17 11:43,HB2025109,육가은,재무회계팀,팀원,N,외부메신저,queries/positive/WR-02/WR-02__label_removed.docx,1,WR-02,기밀,비허가,워터마크제거,easy,N,실수로 외부 발송,차단
+EVT-0063,2026-10-22 13:06,HB2016111,진지우,플랫폼개발팀,개발자,N,외부메신저,queries/positive/AP-01/AP-01__changevalue.docx,1,AP-01,기밀,비허가,기타,easy,N,실수로 외부 발송,차단
+EVT-0064,2026-10-05 09:46,HB2019103,설나연,물류운영팀,팀원,N,사내메일,queries/negative/easy/NEG__notice_lunch.txt,0,,,,,easy,N,무관 파일 전송,안전
+EVT-0065,2026-10-28 14:56,HB2025109,육가은,재무회계팀,팀원,N,외부메일,queries/positive/CONF-001/CONF-001__screenshot.png,1,CONF-001,기밀,비허가,캡처재촬영,medium,N,실수로 외부 발송,차단
+EVT-0066,2026-10-02 14:35,HB2019114,도세아,영업2팀,팀장,N,외부메일,queries/positive/CONF-005/CONF-005__screenshot.png,1,CONF-005,기밀,비허가,캡처재촬영,medium,N,실수로 외부 발송,차단
+EVT-0067,2026-10-21 18:32,HB2023096,도은서,정보보호팀,개발자,Y,외부메일,queries/positive/PR-08/PR-08__subset_columns.csv,1,PR-08,기밀,비허가,기타,medium,N,실수로 외부 발송,차단
+EVT-0068,2026-10-25 15:40,HB2016056,반재원,하드웨어설계팀,개발자,N,개인클라우드,queries/positive/AP-04/AP-04__grayscale.png,1,AP-04,극비,비허가,밝기색상보정,easy,N,의도적 유출 시도,차단
+EVT-0069,2026-10-18 16:32,HB2021105,현현우,전략기획실,팀장,N,사내메신저,queries/positive/PR-10/PR-10__resize_small.png,1,PR-10,극비,허가,크롭,medium,N,정상 업무 공유,경고
+EVT-0070,2026-10-09 13:04,HB2018047,방은호,경영지원팀,팀원,N,사내메일,queries/positive/AP-04/AP-04__resize_small.png,1,AP-04,극비,비허가,크롭,medium,N,정상 업무 공유,차단
+EVT-0071,2026-10-03 04:54,HB2016045,도건우,영업2팀,팀원,Y,생성형AI 업로드,queries/positive/BP-04/BP-04__jpeg_q15.jpg,1,BP-04,극비,비허가,밝기색상보정,easy,Y,의도적 유출 시도,차단
+EVT-0072,2026-10-28 10:00,HB2022062,서건우,하드웨어설계팀,개발자,N,사내메일,queries/positive/PR-02/PR-02__jpeg_q15.jpg,1,PR-02,기밀,비허가,밝기색상보정,easy,N,정상 업무 공유,차단
+EVT-0073,2026-10-15 13:26,HB2019004,염가은,하드웨어설계팀,임원,N,사내메신저,queries/positive/AP-01/AP-01__photo_of_screen.jpg,1,AP-01,기밀,허가,캡처재촬영,hard,N,정상 업무 공유,경고
+EVT-0074,2026-10-10 18:37,HB2016089,윤동하,전략기획실,팀원,N,사내메일,queries/positive/CONF-003/CONF-003__screenshot.png,1,CONF-003,기밀,비허가,캡처재촬영,medium,N,정상 업무 공유,차단
+EVT-0075,2026-10-19 10:03,HB2018091,권예준,정보보호팀,개발자,N,생성형AI 업로드,queries/negative/hard/neg_other_company_seal__crop_center60.png,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0076,2026-10-06 12:34,HB2025010,곽정우,플랫폼개발팀,개발자,N,외부메일,queries/positive/AP-03/AP-03__screenshot.png,1,AP-03,기밀,비허가,캡처재촬영,medium,N,실수로 외부 발송,차단
+EVT-0077,2026-10-25 10:50,HB2021105,현현우,전략기획실,팀장,N,사내메신저,queries/positive/BP-06/BP-06__jpeg_q15.jpg,1,BP-06,극비,허가,밝기색상보정,easy,N,정상 업무 공유,경고
+EVT-0078,2026-10-07 14:15,HB2021017,전정우,전략기획실,팀원,N,외부메신저,queries/positive/PR-02/PR-02__jpeg_q15.jpg,1,PR-02,기밀,비허가,밝기색상보정,easy,N,실수로 외부 발송,차단
+EVT-0079,2026-10-16 09:52,HB2019059,백시후,물류운영팀,팀원,N,사내메일,queries/positive/WR-03/WR-03__jpeg_q15.jpg,1,WR-03,기밀,비허가,밝기색상보정,easy,N,정상 업무 공유,차단
+EVT-0080,2026-10-12 11:52,HB2017024,편다인,마케팅팀,팀원,N,사내메신저,queries/positive/AP-04/AP-04__rotation_90.png,1,AP-04,극비,비허가,회전,easy,N,정상 업무 공유,차단
+EVT-0081,2026-10-03 00:13,HB2016045,도건우,영업2팀,팀원,Y,외부메신저,queries/positive/AP-04/AP-04__brightness.png,1,AP-04,극비,비허가,밝기색상보정,medium,Y,의도적 유출 시도,차단
+EVT-0082,2026-10-05 12:59,HB2024119,조승현,영업1팀,팀원,N,외부메일,queries/positive/PR-10/PR-10__photo_of_screen.jpg,1,PR-10,극비,부분허가,캡처재촬영,hard,N,실수로 외부 발송,경고
+EVT-0083,2026-10-20 14:33,HB2015033,송유나,플랫폼개발팀,개발자,N,사내메일,queries/positive/PR-03/PR-03__crop_center60.png,1,PR-03,기밀,부분허가,크롭,medium,N,정상 업무 공유,경고
+EVT-0084,2026-10-02 18:57,HB2016078,배민준,플랫폼개발팀,개발자,N,외부메신저,queries/positive/AP-02/AP-02__photo_of_screen.jpg,1,AP-02,기밀,부분허가,캡처재촬영,hard,N,실수로 외부 발송,경고
+EVT-0085,2026-10-03 18:56,HB2025109,육가은,재무회계팀,팀원,N,사내메일,queries/korean_filenames/과제_참고코드.py,1,WR-04,극비,비허가,기타,medium,N,정상 업무 공유,차단
+EVT-0086,2026-10-03 17:55,HB2019004,염가은,하드웨어설계팀,임원,N,사내메일,queries/positive/AP-08/AP-08__masked.csv,1,AP-08,극비,부분허가,기타,medium,N,정상 업무 공유,차단
+EVT-0087,2026-10-19 13:05,HB2025010,곽정우,플랫폼개발팀,개발자,N,사내메일,queries/positive/PR-05/PR-05__screenshot.png,1,PR-05,기밀,허가,캡처재촬영,medium,N,정상 업무 공유,차단
+EVT-0088,2026-10-07 14:02,HB2016045,도건우,영업2팀,팀원,Y,생성형AI 업로드,queries/positive/CM-06/CM-06__extract_function.sql,1,CM-06,기밀,비허가,기타,medium,N,의도적 유출 시도,차단
+EVT-0089,2026-10-07 15:31,HB2018025,주현우,경영지원팀,팀장,N,사내메일,queries/positive/CM-01/CM-01__subset_columns.csv,1,CM-01,극비,허가,기타,medium,N,정상 업무 공유,경고
+EVT-0090,2026-10-24 10:53,HB2016067,홍상철,물류운영팀,팀원,N,사내메신저,queries/positive/AP-06/AP-06__flip_h.png,1,AP-06,기밀,비허가,회전,hard,N,정상 업무 공유,경고
+EVT-0091,2026-10-03 16:53,HB2020104,문서윤,전략기획실,팀원,N,외부메신저,queries/positive/AP-03/AP-03__photo_of_screen.jpg,1,AP-03,기밀,비허가,캡처재촬영,hard,N,실수로 외부 발송,경고
+EVT-0092,2026-10-28 10:53,HB2016078,배민준,플랫폼개발팀,개발자,N,사내메일,queries/positive/PR-05/PR-05__strip_comments.java,1,PR-05,기밀,허가,기타,easy,N,정상 업무 공유,경고
+EVT-0093,2026-10-26 11:46,HB2022040,맹가은,영업2팀,팀장,N,사내메신저,queries/positive/AP-04/AP-04__watermark.png,1,AP-04,극비,부분허가,워터마크추가,easy,N,정상 업무 공유,차단
+EVT-0094,2026-10-26 13:17,HB2024119,조승현,영업1팀,팀원,N,외부메신저,queries/positive/PR-05/PR-05__reformat.java,1,PR-05,기밀,부분허가,기타,easy,N,실수로 외부 발송,경고
+EVT-0095,2026-10-08 14:44,HB2024119,조승현,영업1팀,팀원,N,사내메신저,queries/positive/PR-01/PR-01__screenshot.png,1,PR-01,기밀,부분허가,캡처재촬영,medium,N,정상 업무 공유,차단
+EVT-0096,2026-10-21 09:56,HB2018025,주현우,경영지원팀,팀장,N,외부메일,queries/negative/easy/NEG__travel_plan_screenshot.png,0,,,,,easy,N,무관 파일 전송,안전
+EVT-0097,2026-10-06 15:56,HB2025109,육가은,재무회계팀,팀원,N,개인클라우드,queries/positive/PR-02/PR-02__jpeg_q15.jpg,1,PR-02,기밀,비허가,밝기색상보정,easy,N,의도적 유출 시도,차단
+EVT-0098,2026-10-14 18:08,HB2023096,도은서,정보보호팀,개발자,Y,개인클라우드,queries/positive/WR-01/WR-01__excerpt_section.txt,1,WR-01,기밀,비허가,기타,medium,N,의도적 유출 시도,차단
+EVT-0099,2026-10-24 17:59,HB2017112,박수빈,전략기획실,팀원,N,사내메일,queries/positive/AP-08/AP-08__masked.csv,1,AP-08,극비,비허가,기타,medium,N,정상 업무 공유,차단
+EVT-0100,2026-10-19 09:09,HB2018102,배유나,총무팀,팀원,N,개인클라우드,queries/negative/hard/NEG__catalog_screenshot.png,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0101,2026-10-28 15:16,HB2021105,현현우,전략기획실,팀장,N,사내메일,queries/positive/PR-07/PR-07__excerpt_table.csv,1,PR-07,극비,허가,기타,medium,N,정상 업무 공유,경고
+EVT-0102,2026-10-28 10:33,HB2018091,권예준,정보보호팀,개발자,N,사내메신저,queries/positive/WR-06/WR-06__single_record.txt,1,WR-06,극비,비허가,기타,hard,N,정상 업무 공유,경고
+EVT-0103,2026-10-11 12:32,HB2018014,위유나,플랫폼개발팀,개발자,N,외부메신저,queries/positive/BP-01/BP-01__translate_en.txt,1,BP-01,극비,비허가,기타,hard,N,실수로 외부 발송,경고
+EVT-0104,2026-10-14 23:49,HB2022117,현승현,마케팅팀,팀원,Y,USB,queries/positive/AP-03/AP-03__label_removed.docx,1,AP-03,기밀,비허가,워터마크제거,easy,Y,의도적 유출 시도,차단
+EVT-0105,2026-10-27 15:18,HB2020071,서윤아,재무회계팀,팀원,N,외부메신저,queries/positive/BP-05/BP-05__resize_small.png,1,BP-05,기밀,비허가,크롭,medium,N,의도적 유출 시도,차단
+EVT-0106,2026-10-22 15:20,HB2019070,원나연,영업2팀,팀장,N,사내메일,queries/positive/PR-07/PR-07__copy_paste.txt,1,PR-07,극비,부분허가,기타,easy,N,정상 업무 공유,차단
+EVT-0107,2026-10-10 15:25,HB2019070,원나연,영업2팀,팀장,N,사내메신저,queries/positive/PR-02/PR-02__resize_small.png,1,PR-02,기밀,부분허가,크롭,medium,N,정상 업무 공유,경고
+EVT-0108,2026-10-18 14:43,HB2023041,채도현,재무회계팀,팀원,N,외부메신저,queries/positive/CONF-001/CONF-001__resize.png,1,CONF-001,기밀,비허가,크롭,easy,N,실수로 외부 발송,차단
+EVT-0109,2026-10-04 18:08,HB2025010,곽정우,플랫폼개발팀,개발자,N,사내메일,queries/positive/CONF-003/CONF-003__screenshot.png,1,CONF-003,기밀,허가,캡처재촬영,medium,N,정상 업무 공유,차단
+EVT-0110,2026-10-25 16:31,HB2019114,도세아,영업2팀,팀장,N,외부메신저,queries/positive/CONF-002/CONF-002__screenshot.png,1,CONF-002,대외비,부분허가,캡처재촬영,medium,N,실수로 외부 발송,차단
+EVT-0111,2026-10-27 03:45,HB2015088,서미정,재무회계팀,팀원,Y,개인클라우드,queries/positive/WR-01/WR-01__excerpt_section.txt,1,WR-01,기밀,비허가,기타,medium,Y,의도적 유출 시도,차단
+EVT-0112,2026-10-25 11:02,HB2022073,박태민,재무회계팀,팀원,N,외부메일,queries/positive/WR-03/WR-03__mask_label.png,1,WR-03,기밀,비허가,워터마크제거,medium,N,실수로 외부 발송,차단
+EVT-0113,2026-10-10 13:25,HB2018102,배유나,총무팀,팀원,N,개인클라우드,queries/positive/PR-04/PR-04__excerpt_table.csv,1,PR-04,극비,비허가,기타,medium,N,의도적 유출 시도,차단
+EVT-0114,2026-10-07 12:29,HB2019092,양성민,총무팀,팀원,N,생성형AI 업로드,queries/positive/CONF-002/CONF-002__changevalue.docx,1,CONF-002,대외비,비허가,기타,easy,N,의도적 유출 시도,경고
+EVT-0115,2026-10-13 01:51,HB2024086,소도현,플랫폼개발팀,개발자,N,생성형AI 업로드,queries/positive/CM-06/CM-06__screenshot.png,1,CM-06,기밀,허가,캡처재촬영,medium,Y,의도적 유출 시도,차단
+EVT-0116,2026-10-22 23:36,HB2018036,양기현,고객지원팀,팀원,Y,생성형AI 업로드,queries/positive/BP-04/BP-04__photo_of_screen.jpg,1,BP-04,극비,비허가,캡처재촬영,hard,Y,의도적 유출 시도,경고
+EVT-0117,2026-10-28 11:28,HB2017046,손선우,전략기획실,팀원,N,외부메신저,queries/korean_filenames/과제_참고코드.py,1,WR-04,극비,비허가,기타,medium,N,실수로 외부 발송,차단
+EVT-0118,2026-10-18 10:06,HB2019103,설나연,물류운영팀,팀원,N,사내메신저,queries/negative/hard/NEG__business_plan_template_blank.txt,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0119,2026-10-21 11:32,HB2023063,전도현,하드웨어설계팀,개발자,N,사내메일,queries/positive/PR-01/PR-01__photo_of_screen.jpg,1,PR-01,기밀,비허가,캡처재촬영,hard,N,정상 업무 공유,경고
+EVT-0120,2026-10-07 12:14,HB2021105,현현우,전략기획실,팀장,N,사내메신저,queries/positive/BP-07/BP-07__changevalue.docx,1,BP-07,극비,허가,기타,easy,N,정상 업무 공유,경고
+EVT-0121,2026-10-03 16:44,HB2016089,윤동하,전략기획실,팀원,N,생성형AI 업로드,queries/negative/hard/NEG__business_plan_template_blank.txt,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0122,2026-10-17 18:23,HB2018047,방은호,경영지원팀,팀원,N,외부메일,queries/negative/easy/NEG__book_review.docx,0,,,,,easy,N,무관 파일 전송,안전
+EVT-0123,2026-10-25 18:41,HB2017090,국은호,물류운영팀,팀원,N,외부메신저,queries/positive/CM-02/CM-02__subset_10rows.csv,1,CM-02,극비,비허가,기타,medium,N,실수로 외부 발송,차단
+EVT-0124,2026-10-15 10:39,HB2019048,길혜원,플랫폼개발팀,개발자,N,외부메일,queries/positive/CONF-004/CONF-004__screenshot.png,1,CONF-004,대외비,비허가,캡처재촬영,medium,N,실수로 외부 발송,차단
+EVT-0125,2026-10-17 13:07,HB2021028,김재원,재무회계팀,팀원,N,외부메신저,queries/positive/AP-10/AP-10__rotation_15.png,1,AP-10,기밀,부분허가,회전,easy,N,실수로 외부 발송,경고
+EVT-0126,2026-10-11 17:45,HB2020016,이현우,물류운영팀,팀원,N,생성형AI 업로드,queries/negative/hard/neg_hbs320_public_banner__photo_of_screen.jpg,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0127,2026-10-04 12:18,HB2018102,배유나,총무팀,팀원,N,사내메일,queries/positive/PR-02/PR-02__brightness.png,1,PR-02,기밀,비허가,밝기색상보정,medium,N,정상 업무 공유,차단
+EVT-0128,2026-10-19 13:14,HB2020093,남영훈,영업1팀,팀원,N,사내메일,queries/positive/WR-04/WR-04__extract_function.py,1,WR-04,극비,비허가,기타,medium,N,정상 업무 공유,차단
+EVT-0129,2026-10-09 09:05,HB2023052,백시우,전략기획실,팀원,N,외부메신저,queries/positive/WR-03/WR-03__flip_h.png,1,WR-03,기밀,비허가,회전,hard,N,실수로 외부 발송,경고
+EVT-0130,2026-10-18 09:19,HB2019004,염가은,하드웨어설계팀,임원,N,사내메신저,queries/positive/AP-01/AP-01__email_body.txt,1,AP-01,기밀,허가,기타,medium,N,정상 업무 공유,경고
+EVT-0131,2026-10-16 12:13,HB2019081,권영훈,재무회계팀,팀원,N,사내메신저,queries/positive/PR-02/PR-02__crop_corner25.png,1,PR-02,기밀,비허가,크롭,hard,N,정상 업무 공유,경고
+EVT-0132,2026-10-24 11:22,HB2017068,마영훈,플랫폼개발팀,개발자,N,사내메신저,queries/positive/CM-06/CM-06__changevalue.sql,1,CM-06,기밀,허가,기타,easy,N,정상 업무 공유,경고
+EVT-0133,2026-10-09 12:11,HB2016078,배민준,플랫폼개발팀,개발자,N,사내메신저,queries/positive/PR-06/PR-06__chat_paste.md,1,PR-06,대외비,허가,기타,medium,N,정상 업무 공유,안전
+EVT-0134,2026-10-17 09:57,HB2015099,곽연우,플랫폼개발팀,개발자,N,사내메신저,queries/positive/CM-06/CM-06__extract_function.sql,1,CM-06,기밀,허가,기타,medium,N,정상 업무 공유,경고
+EVT-0135,2026-10-02 09:30,HB2021039,공준서,재무회계팀,팀원,N,외부메일,queries/positive/PR-09/PR-09__flip_h.png,1,PR-09,극비,비허가,회전,hard,N,실수로 외부 발송,경고
+EVT-0136,2026-10-22 15:25,HB2021105,현현우,전략기획실,팀장,N,사내메일,queries/positive/BP-01/BP-01__reorder.docx,1,BP-01,극비,허가,기타,easy,N,정상 업무 공유,경고
+EVT-0137,2026-10-04 10:07,HB2019092,양성민,총무팀,팀원,N,외부메신저,queries/positive/AP-06/AP-06__noise.jpg,1,AP-06,기밀,비허가,밝기색상보정,easy,N,실수로 외부 발송,차단
+EVT-0138,2026-10-28 15:59,HB2025043,최은서,영업1팀,팀원,N,외부메일,queries/positive/BP-05/BP-05__mask_label.png,1,BP-05,기밀,비허가,워터마크제거,medium,N,실수로 외부 발송,차단
+EVT-0139,2026-10-06 15:21,HB2023096,도은서,정보보호팀,개발자,Y,개인클라우드,queries/positive/CONF-001/CONF-001__rotation.png,1,CONF-001,기밀,부분허가,회전,easy,N,의도적 유출 시도,경고
+EVT-0140,2026-10-16 11:33,HB2015044,편수아,전략기획실,팀원,N,사내메일,queries/positive/AP-02/AP-02__excerpt_section.txt,1,AP-02,기밀,비허가,기타,medium,N,정상 업무 공유,차단
+EVT-0141,2026-10-09 14:32,HB2018069,구경희,플랫폼개발팀,개발자,N,사내메신저,queries/positive/WR-04/WR-04__port_allocation_port.js,1,WR-04,극비,부분허가,기타,hard,N,정상 업무 공유,경고
+EVT-0142,2026-10-08 11:48,HB2024086,소도현,플랫폼개발팀,개발자,N,사내메신저,queries/positive/PR-03/PR-03__photo_of_screen.jpg,1,PR-03,기밀,부분허가,캡처재촬영,hard,N,정상 업무 공유,경고
+EVT-0143,2026-10-12 12:28,HB2017068,마영훈,플랫폼개발팀,개발자,N,사내메신저,queries/positive/PR-05/PR-05__strip_comments.java,1,PR-05,기밀,허가,기타,easy,N,정상 업무 공유,경고
+EVT-0144,2026-10-14 14:19,HB2023063,전도현,하드웨어설계팀,개발자,N,사내메일,queries/positive/CONF-001/CONF-001__resize.png,1,CONF-001,기밀,허가,크롭,easy,N,정상 업무 공유,경고
+EVT-0145,2026-10-19 18:31,HB2021028,김재원,재무회계팀,팀원,N,외부메일,queries/positive/PR-09/PR-09__rotation_15.png,1,PR-09,극비,비허가,회전,easy,N,실수로 외부 발송,차단
+EVT-0146,2026-10-10 11:13,HB2019114,도세아,영업2팀,팀장,N,사내메신저,queries/positive/WR-02/WR-02__email_body.txt,1,WR-02,기밀,부분허가,기타,medium,N,정상 업무 공유,경고
+EVT-0147,2026-10-10 14:45,HB2015011,탁태윤,하드웨어설계팀,개발자,N,사내메신저,queries/positive/CONF-001/CONF-001__brightness.png,1,CONF-001,기밀,허가,밝기색상보정,medium,N,정상 업무 공유,경고
+EVT-0148,2026-10-03 01:33,HB2021017,전정우,전략기획실,팀원,N,USB,queries/positive/AP-10/AP-10__messenger_capture.png,1,AP-10,기밀,비허가,캡처재촬영,hard,Y,의도적 유출 시도,경고
+EVT-0149,2026-10-17 11:24,HB2019004,염가은,하드웨어설계팀,임원,N,사내메신저,queries/positive/AP-01/AP-01__format_pdf.pdf,1,AP-01,기밀,허가,기타,easy,N,정상 업무 공유,경고
+EVT-0150,2026-10-17 17:59,HB2023052,백시우,전략기획실,팀원,N,외부메신저,queries/positive/PR-07/PR-07__excerpt_section.txt,1,PR-07,극비,부분허가,기타,medium,N,실수로 외부 발송,차단
+EVT-0151,2026-10-21 15:01,HB2018036,양기현,고객지원팀,팀원,Y,외부메신저,queries/positive/AP-04/AP-04__messenger_capture.png,1,AP-04,극비,비허가,캡처재촬영,hard,N,의도적 유출 시도,경고
+EVT-0152,2026-10-04 16:08,HB2021105,현현우,전략기획실,팀장,N,사내메신저,queries/positive/BP-07/BP-07__excerpt_table.csv,1,BP-07,극비,허가,기타,medium,N,정상 업무 공유,경고
+EVT-0153,2026-10-17 17:19,HB2017068,마영훈,플랫폼개발팀,개발자,N,외부메일,queries/positive/AP-07/AP-07__changevalue.txt,1,AP-07,극비,비허가,기타,easy,N,실수로 외부 발송,차단
+EVT-0154,2026-10-11 18:32,HB2023107,탁선우,총무팀,팀원,N,사내메신저,queries/positive/CM-06/CM-06__screenshot.png,1,CM-06,기밀,비허가,캡처재촬영,medium,N,정상 업무 공유,차단
+EVT-0155,2026-10-25 12:42,HB2015022,옥주원,마케팅팀,팀원,N,외부메신저,queries/positive/PR-01/PR-01__email_body.txt,1,PR-01,기밀,비허가,기타,medium,N,실수로 외부 발송,차단
+EVT-0156,2026-10-05 11:50,HB2018025,주현우,경영지원팀,팀장,N,사내메신저,queries/positive/CONF-002/CONF-002__rotation.png,1,CONF-002,대외비,허가,회전,easy,N,정상 업무 공유,안전
+EVT-0157,2026-10-01 17:54,HB2018047,방은호,경영지원팀,팀원,N,사내메일,queries/positive/AP-03/AP-03__changevalue.docx,1,AP-03,기밀,비허가,기타,easy,N,정상 업무 공유,차단
+EVT-0158,2026-10-21 18:06,HB2025076,맹다은,영업2팀,팀원,N,출력(프린트),queries/negative/hard/neg_center_visitor_map__rotation_15.png,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0159,2026-10-24 15:02,HB2023118,채지우,영업2팀,팀원,N,생성형AI 업로드,queries/negative/easy/neg_office_photo__photo_of_screen.jpg,0,,,,,easy,N,무관 파일 전송,안전
+EVT-0160,2026-10-27 14:28,HB2023008,구현우,총무팀,팀원,N,사내메일,queries/positive/PR-08/PR-08__masked.csv,1,PR-08,기밀,비허가,기타,medium,N,정상 업무 공유,차단
+EVT-0161,2026-10-18 11:51,HB2015055,소예린,물류운영팀,팀원,N,사내메일,queries/positive/AP-06/AP-06__crop_corner25.png,1,AP-06,기밀,비허가,크롭,hard,N,정상 업무 공유,경고
+EVT-0162,2026-10-23 15:40,HB2019048,길혜원,플랫폼개발팀,개발자,N,USB,queries/positive/CM-01/CM-01__screenshot.png,1,CM-01,극비,비허가,캡처재촬영,medium,N,의도적 유출 시도,차단
+EVT-0163,2026-10-03 18:57,HB2025087,여보람,하드웨어설계팀,팀장,N,사내메신저,queries/positive/PR-09/PR-09__rotation_90.png,1,PR-09,극비,허가,회전,easy,N,정상 업무 공유,경고
+EVT-0164,2026-10-09 05:59,HB2025065,마준서,고객지원팀,팀원,N,외부메신저,queries/korean_filenames/사업계획서 최종_진짜최종(2).txt,1,BP-01,극비,비허가,기타,easy,Y,의도적 유출 시도,차단
+EVT-0165,2026-10-21 17:54,HB2020104,문서윤,전략기획실,팀원,N,사내메신저,queries/positive/CM-06/CM-06__changevalue.sql,1,CM-06,기밀,비허가,기타,easy,N,정상 업무 공유,차단
+EVT-0166,2026-10-20 12:11,HB2022084,반나연,경영지원팀,팀장,N,사내메일,queries/positive/CM-01/CM-01__screenshot.png,1,CM-01,극비,허가,캡처재촬영,medium,N,정상 업무 공유,차단
+EVT-0167,2026-10-05 11:04,HB2025087,여보람,하드웨어설계팀,팀장,N,사내메일,queries/positive/AP-09/AP-09__label_removed.docx,1,AP-09,극비,허가,워터마크제거,easy,N,정상 업무 공유,차단
+EVT-0168,2026-10-19 15:43,HB2025032,정은서,총무팀,팀장,N,출력(프린트),queries/negative/hard/NEG__business_plan_template_blank_screenshot.png,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0169,2026-10-07 15:49,HB2019114,도세아,영업2팀,팀장,N,외부메신저,queries/positive/AP-08/AP-08__subset_columns.csv,1,AP-08,극비,부분허가,기타,medium,N,실수로 외부 발송,차단
+EVT-0170,2026-10-25 16:41,HB2025098,심지호,경영지원팀,팀원,N,사내메신저,queries/positive/AP-07/AP-07__chat_paste.md,1,AP-07,극비,비허가,기타,medium,N,정상 업무 공유,차단
+EVT-0171,2026-10-15 05:56,HB2022062,서건우,하드웨어설계팀,개발자,N,USB,queries/positive/PR-02/PR-02__watermark.png,1,PR-02,기밀,비허가,워터마크추가,easy,Y,의도적 유출 시도,차단
+EVT-0172,2026-10-14 15:50,HB2020049,손다은,하드웨어설계팀,개발자,N,외부메일,queries/positive/WR-04/WR-04__strip_comments.py,1,WR-04,극비,비허가,기타,easy,N,실수로 외부 발송,차단
+EVT-0173,2026-10-02 11:15,HB2019114,도세아,영업2팀,팀장,N,사내메일,queries/positive/PR-03/PR-03__rotation_90.png,1,PR-03,기밀,부분허가,회전,easy,N,정상 업무 공유,경고
+EVT-0174,2026-10-05 18:05,HB2016067,홍상철,물류운영팀,팀원,N,사내메일,queries/positive/WR-02/WR-02__excerpt_section.txt,1,WR-02,기밀,비허가,기타,medium,N,정상 업무 공유,차단
+EVT-0175,2026-10-05 18:16,HB2021094,국수빈,물류운영팀,팀원,N,사내메일,queries/positive/PR-03/PR-03__resize_small.png,1,PR-03,기밀,비허가,크롭,medium,N,정상 업무 공유,차단
+EVT-0176,2026-10-02 12:23,HB2018102,배유나,총무팀,팀원,N,사내메일,queries/positive/WR-02/WR-02__paraphrase.txt,1,WR-02,기밀,비허가,기타,hard,N,정상 업무 공유,경고
+EVT-0177,2026-10-21 16:52,HB2018047,방은호,경영지원팀,팀원,N,사내메신저,queries/positive/WR-02/WR-02__excerpt_table.csv,1,WR-02,기밀,비허가,기타,medium,N,정상 업무 공유,차단
+EVT-0178,2026-10-09 04:03,HB2025032,정은서,총무팀,팀장,N,개인클라우드,queries/positive/PR-10/PR-10__crop_center60.png,1,PR-10,극비,부분허가,크롭,medium,Y,의도적 유출 시도,차단
+EVT-0179,2026-10-28 14:15,HB2023096,도은서,정보보호팀,개발자,Y,사내메일,queries/positive/AP-06/AP-06__resize_small.png,1,AP-06,기밀,비허가,크롭,medium,N,정상 업무 공유,차단
+EVT-0180,2026-10-25 15:13,HB2022084,반나연,경영지원팀,팀장,N,사내메신저,queries/positive/AP-05/AP-05__watermark.png,1,AP-05,극비,허가,워터마크추가,easy,N,정상 업무 공유,경고
+EVT-0181,2026-10-15 12:15,HB2016023,추선우,경영지원팀,팀원,N,사내메일,queries/positive/CM-05/CM-05__strip_comments.py,1,CM-05,극비,비허가,기타,easy,N,정상 업무 공유,차단
+EVT-0182,2026-10-17 18:10,HB2022018,차선우,물류운영팀,팀장,N,사내메일,queries/positive/BP-05/BP-05__jpeg_q15.jpg,1,BP-05,기밀,허가,밝기색상보정,easy,N,정상 업무 공유,경고
+EVT-0183,2026-10-26 10:43,HB2020115,이재원,전략기획실,팀원,N,외부메신저,queries/positive/BP-03/BP-03__single_record.txt,1,BP-03,기밀,부분허가,기타,hard,N,실수로 외부 발송,안전
+EVT-0184,2026-10-21 13:12,HB2015110,진나연,영업1팀,팀원,N,사내메신저,queries/positive/WR-02/WR-02__photo_of_screen.jpg,1,WR-02,기밀,비허가,캡처재촬영,hard,N,정상 업무 공유,경고
+EVT-0185,2026-10-08 18:02,HB2023096,도은서,정보보호팀,개발자,Y,사내메신저,queries/positive/BP-04/BP-04__noise.jpg,1,BP-04,극비,비허가,밝기색상보정,easy,N,정상 업무 공유,차단
+EVT-0186,2026-10-07 18:54,HB2016089,윤동하,전략기획실,팀원,N,사내메일,queries/positive/PR-08/PR-08__subset_10rows.csv,1,PR-08,기밀,비허가,기타,medium,N,정상 업무 공유,차단
+EVT-0187,2026-10-01 02:26,HB2015077,왕현우,영업1팀,팀원,N,개인클라우드,queries/positive/BP-04/BP-04__watermark.png,1,BP-04,극비,비허가,워터마크추가,easy,Y,의도적 유출 시도,차단
+EVT-0188,2026-10-10 11:37,HB2021017,전정우,전략기획실,팀원,N,생성형AI 업로드,queries/positive/CONF-005/CONF-005__changevalue.py,1,CONF-005,기밀,비허가,기타,easy,N,의도적 유출 시도,차단
+EVT-0189,2026-10-02 02:37,HB2023074,은혜원,전략기획실,팀원,N,생성형AI 업로드,queries/positive/AP-08/AP-08__shuffle.csv,1,AP-08,극비,비허가,기타,easy,Y,의도적 유출 시도,차단
+EVT-0190,2026-10-04 13:39,HB2022084,반나연,경영지원팀,팀장,N,외부메신저,queries/negative/easy/NEG__parking_notice.txt,0,,,,,easy,N,무관 파일 전송,안전
+EVT-0191,2026-10-26 03:55,HB2023030,엄서윤,정보보호팀,개발자,N,외부메신저,queries/positive/WR-06/WR-06__screenshot.png,1,WR-06,극비,비허가,캡처재촬영,medium,Y,의도적 유출 시도,차단
+EVT-0192,2026-10-11 17:59,HB2022018,차선우,물류운영팀,팀장,N,사내메신저,queries/positive/WR-01/WR-01__excerpt_table.csv,1,WR-01,기밀,부분허가,기타,medium,N,정상 업무 공유,경고
+EVT-0193,2026-10-01 09:35,HB2023041,채도현,재무회계팀,팀원,N,사내메일,queries/positive/WR-02/WR-02__photo_of_screen.jpg,1,WR-02,기밀,비허가,캡처재촬영,hard,N,정상 업무 공유,경고
+EVT-0194,2026-10-26 18:54,HB2021105,현현우,전략기획실,팀장,N,사내메신저,queries/positive/BP-04/BP-04__mask_label.png,1,BP-04,극비,허가,워터마크제거,medium,N,정상 업무 공유,차단
+EVT-0195,2026-10-13 16:19,HB2025098,심지호,경영지원팀,팀원,N,출력(프린트),queries/negative/hard/NEG__security_training_notice_screenshot.png,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0196,2026-10-01 13:30,HB2021105,현현우,전략기획실,팀장,N,사내메신저,queries/positive/BP-04/BP-04__messenger_capture.png,1,BP-04,극비,허가,캡처재촬영,hard,N,정상 업무 공유,경고
+EVT-0197,2026-10-22 10:11,HB2020005,곽태윤,영업1팀,팀원,N,외부메일,queries/negative/hard/NEG__shop_tutorial_schema.sql,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0198,2026-10-05 00:17,HB2016045,도건우,영업2팀,팀원,Y,생성형AI 업로드,queries/positive/WR-04/WR-04__changevalue.py,1,WR-04,극비,비허가,기타,easy,Y,의도적 유출 시도,차단
+EVT-0199,2026-10-10 12:59,HB2023085,우다인,영업1팀,팀원,N,사내메신저,queries/negative/hard/NEG__proposal_template_blank_screenshot.png,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0200,2026-10-26 16:33,HB2017057,현태민,물류운영팀,팀원,N,사내메일,queries/positive/AP-08/AP-08__masked.csv,1,AP-08,극비,비허가,기타,medium,N,정상 업무 공유,차단
+EVT-0201,2026-10-05 00:43,HB2021072,오서윤,고객지원팀,팀원,N,생성형AI 업로드,queries/positive/BP-06/BP-06__crop_corner25.png,1,BP-06,극비,비허가,크롭,hard,Y,의도적 유출 시도,경고
+EVT-0202,2026-10-22 12:32,HB2022018,차선우,물류운영팀,팀장,N,사내메신저,queries/positive/PR-01/PR-01__changevalue.docx,1,PR-01,기밀,부분허가,기타,easy,N,정상 업무 공유,경고
+EVT-0203,2026-10-01 16:58,HB2022029,유지민,마케팅팀,팀원,N,외부메일,queries/negative/hard/NEG__shop_tutorial_schema.sql,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0204,2026-10-02 15:05,HB2021105,현현우,전략기획실,팀장,N,사내메일,queries/positive/BP-03/BP-03__subset_10rows.csv,1,BP-03,기밀,허가,기타,medium,N,정상 업무 공유,경고
+EVT-0205,2026-10-16 16:27,HB2023118,채지우,영업2팀,팀원,N,생성형AI 업로드,queries/negative/easy/neg_office_photo__rotation_15.png,0,,,,,easy,N,무관 파일 전송,안전
+EVT-0206,2026-10-06 16:51,HB2018069,구경희,플랫폼개발팀,개발자,N,사내메일,queries/positive/PR-08/PR-08__format_xlsx.xlsx,1,PR-08,기밀,비허가,기타,easy,N,정상 업무 공유,차단
+EVT-0207,2026-10-09 17:55,HB2021105,현현우,전략기획실,팀장,N,사내메신저,queries/positive/BP-03/BP-03__shuffle.csv,1,BP-03,기밀,허가,기타,easy,N,정상 업무 공유,경고
+EVT-0208,2026-10-19 12:17,HB2021083,마지우,마케팅팀,팀원,N,외부메일,queries/negative/easy/NEG__club_notice.docx,0,,,,,easy,N,무관 파일 전송,안전
+EVT-0209,2026-10-02 17:19,HB2021105,현현우,전략기획실,팀장,N,사내메신저,queries/positive/BP-04/BP-04__resize_small.png,1,BP-04,극비,허가,크롭,medium,N,정상 업무 공유,경고
+EVT-0210,2026-10-02 09:59,HB2021017,전정우,전략기획실,팀원,N,개인클라우드,queries/positive/AP-06/AP-06__messenger_capture.png,1,AP-06,기밀,비허가,캡처재촬영,hard,N,의도적 유출 시도,경고
+EVT-0211,2026-10-05 11:28,HB2024119,조승현,영업1팀,팀원,N,사내메신저,queries/negative/hard/NEG__shop_tutorial_schema.sql,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0212,2026-10-11 13:59,HB2024042,연현우,마케팅팀,팀원,N,외부메신저,queries/positive/AP-10/AP-10__rotation_90.png,1,AP-10,기밀,비허가,회전,easy,N,의도적 유출 시도,차단
+EVT-0213,2026-10-26 13:13,HB2016001,심태민,정보보호팀,개발자,N,사내메일,queries/positive/AP-04/AP-04__brightness.png,1,AP-04,극비,비허가,밝기색상보정,medium,N,정상 업무 공유,차단
+EVT-0214,2026-10-07 13:13,HB2024053,허서윤,영업2팀,팀원,N,사내메일,queries/positive/WR-04/WR-04__rename_identifiers.py,1,WR-04,극비,비허가,기타,hard,N,정상 업무 공유,경고
+EVT-0215,2026-10-21 16:52,HB2025054,임영훈,정보보호팀,개발자,N,사내메신저,queries/positive/PR-02/PR-02__watermark.png,1,PR-02,기밀,비허가,워터마크추가,easy,N,정상 업무 공유,차단
+EVT-0216,2026-10-19 17:14,HB2018036,양기현,고객지원팀,팀원,Y,생성형AI 업로드,queries/negative/hard/NEG__press_release.docx,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0217,2026-10-07 09:57,HB2024097,선미정,재무회계팀,팀원,Y,생성형AI 업로드,queries/positive/BP-07/BP-07__label_removed.docx,1,BP-07,극비,부분허가,워터마크제거,easy,N,의도적 유출 시도,차단
+EVT-0218,2026-10-16 14:22,HB2021105,현현우,전략기획실,팀장,N,사내메신저,queries/positive/BP-07/BP-07__excerpt_table.csv,1,BP-07,극비,허가,기타,medium,N,정상 업무 공유,경고
+EVT-0219,2026-10-17 13:43,HB2023030,엄서윤,정보보호팀,개발자,N,생성형AI 업로드,queries/negative/hard/NEG__proposal_template_blank_screenshot.png,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0220,2026-10-25 18:15,HB2021061,채승현,총무팀,팀원,N,외부메일,queries/positive/CM-01/CM-01__shuffle.csv,1,CM-01,극비,비허가,기타,easy,N,실수로 외부 발송,차단
+EVT-0221,2026-10-01 09:18,HB2024053,허서윤,영업2팀,팀원,N,사내메신저,queries/positive/WR-03/WR-03__rotation_15.png,1,WR-03,기밀,비허가,회전,easy,N,정상 업무 공유,차단
+EVT-0222,2026-10-26 23:32,HB2016045,도건우,영업2팀,팀원,Y,외부메신저,queries/positive/WR-06/WR-06__subset_10rows.csv,1,WR-06,극비,비허가,기타,medium,Y,의도적 유출 시도,차단
+EVT-0223,2026-10-01 12:07,HB2024009,맹다인,총무팀,팀원,N,외부메일,queries/positive/CM-06/CM-06__reformat.sql,1,CM-06,기밀,비허가,기타,easy,N,실수로 외부 발송,차단
+EVT-0224,2026-10-22 09:38,HB2018014,위유나,플랫폼개발팀,개발자,N,사내메일,queries/negative/easy/NEG__flask_hello.py,0,,,,,easy,N,무관 파일 전송,안전
+EVT-0225,2026-10-23 13:20,HB2016012,윤유나,정보보호팀,개발자,N,사내메신저,queries/positive/AP-03/AP-03__format_docx.docx,1,AP-03,기밀,비허가,기타,easy,N,정상 업무 공유,차단
+EVT-0226,2026-10-05 18:46,HB2017112,박수빈,전략기획실,팀원,N,사내메일,queries/positive/AP-06/AP-06__rotation_90.png,1,AP-06,기밀,비허가,회전,easy,N,정상 업무 공유,차단
+EVT-0227,2026-10-21 14:27,HB2015011,탁태윤,하드웨어설계팀,개발자,N,사내메신저,queries/positive/WR-02/WR-02__changevalue.docx,1,WR-02,기밀,비허가,기타,easy,N,정상 업무 공유,차단
+EVT-0228,2026-10-11 09:41,HB2020038,채미정,마케팅팀,팀원,N,사내메신저,queries/positive/AP-10/AP-10__messenger_capture.png,1,AP-10,기밀,비허가,캡처재촬영,hard,N,정상 업무 공유,경고
+EVT-0229,2026-10-19 09:01,HB2020027,권상철,고객지원팀,팀원,N,생성형AI 업로드,queries/positive/CM-05/CM-05__rename_identifiers.py,1,CM-05,극비,비허가,기타,hard,N,의도적 유출 시도,경고
+EVT-0230,2026-10-21 15:25,HB2019004,염가은,하드웨어설계팀,임원,N,사내메신저,queries/positive/AP-09/AP-09__excerpt_section.txt,1,AP-09,극비,허가,기타,medium,N,정상 업무 공유,경고
+EVT-0231,2026-10-27 16:22,HB2021017,전정우,전략기획실,팀원,N,출력(프린트),queries/negative/hard/NEG__other_company_roster.csv,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0232,2026-10-24 17:40,HB2023118,채지우,영업2팀,팀원,N,출력(프린트),queries/negative/easy/NEG__parking_notice.txt,0,,,,,easy,N,무관 파일 전송,안전
+EVT-0233,2026-10-22 15:01,HB2021105,현현우,전략기획실,팀장,N,사내메신저,queries/positive/BP-04/BP-04__jpeg_q15.jpg,1,BP-04,극비,허가,밝기색상보정,easy,N,정상 업무 공유,경고
+EVT-0234,2026-10-13 11:33,HB2018025,주현우,경영지원팀,팀장,N,사내메일,queries/positive/CM-01/CM-01__json_export.json,1,CM-01,극비,허가,기타,easy,N,정상 업무 공유,경고
+EVT-0235,2026-10-18 15:52,HB2021094,국수빈,물류운영팀,팀원,N,외부메일,queries/negative/easy/NEG__crc16.c,0,,,,,easy,N,무관 파일 전송,안전
+EVT-0236,2026-10-21 04:15,HB2023085,우다인,영업1팀,팀원,N,외부메신저,queries/positive/BP-05/BP-05__messenger_capture.png,1,BP-05,기밀,비허가,캡처재촬영,hard,Y,의도적 유출 시도,경고
+EVT-0237,2026-10-24 04:44,HB2023052,백시우,전략기획실,팀원,N,USB,queries/positive/WR-04/WR-04__port_allocation_port.js,1,WR-04,극비,비허가,기타,hard,Y,의도적 유출 시도,경고
+EVT-0238,2026-10-03 11:13,HB2021105,현현우,전략기획실,팀장,N,사내메일,queries/positive/BP-06/BP-06__crop_corner25.png,1,BP-06,극비,허가,크롭,hard,N,정상 업무 공유,안전
+EVT-0239,2026-10-26 10:10,HB2020093,남영훈,영업1팀,팀원,N,사내메신저,queries/negative/hard/NEG__proposal_template_blank_screenshot.png,0,,,,,hard,N,무관 파일 전송,안전
+EVT-0240,2026-10-09 09:21,HB2024075,명명숙,정보보호팀,개발자,N,개인클라우드,queries/positive/AP-03/AP-03__label_removed.docx,1,AP-03,기밀,비허가,워터마크제거,easy,N,의도적 유출 시도,차단

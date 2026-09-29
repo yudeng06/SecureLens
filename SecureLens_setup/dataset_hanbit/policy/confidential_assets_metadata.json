@@ -1,0 +1,886 @@
+{
+ "BP-01": {
+  "doc_id": "BP-01",
+  "title": "2027~2029 중장기 사업계획서",
+  "content_type": "text_document",
+  "data_type": "document",
+  "doc_type": "사업계획서",
+  "confidentiality_level": "극비",
+  "department": "전략기획실",
+  "allowed_departments": [
+   "전략기획실"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/1_business_plan/BP-01_2027~2029_중장기_사업계획서.docx",
+  "page_image": "registry/_page_images/BP-01.png"
+ },
+ "BP-02": {
+  "doc_id": "BP-02",
+  "title": "물류 IT 시장 및 경쟁사 분석 보고서 (2026 하반기)",
+  "content_type": "text_document",
+  "data_type": "document",
+  "doc_type": "사업계획서",
+  "confidentiality_level": "기밀",
+  "department": "전략기획실",
+  "allowed_departments": [
+   "전략기획실"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/1_business_plan/BP-02_물류_IT_시장_및_경쟁사_분석_보고서_2026_하반기.pdf",
+  "page_image": "registry/_page_images/BP-02.png"
+ },
+ "BP-07": {
+  "doc_id": "BP-07",
+  "title": "새벽별(DAWNSTAR) 재무 추정 및 손익분기 분석",
+  "content_type": "text_document",
+  "data_type": "confidential_document",
+  "doc_type": "사업계획서",
+  "confidentiality_level": "극비",
+  "department": "재무회계팀",
+  "allowed_departments": [
+   "재무회계팀",
+   "전략기획실"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/1_business_plan/BP-07_새벽별_DAWNSTAR_재무_추정_및_손익분기_분석.docx",
+  "page_image": "registry/_page_images/BP-07.png"
+ },
+ "WR-01": {
+  "doc_id": "WR-01",
+  "title": "플랫폼개발팀 9월 월간 업무보고서",
+  "content_type": "text_document",
+  "data_type": "document",
+  "doc_type": "업무보고서",
+  "confidentiality_level": "기밀",
+  "department": "플랫폼개발팀",
+  "allowed_departments": [
+   "플랫폼개발팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/2_work_report/WR-01_플랫폼개발팀_9월_월간_업무보고서.docx",
+  "page_image": "registry/_page_images/WR-01.png"
+ },
+ "WR-02": {
+  "doc_id": "WR-02",
+  "title": "HB-WMS 서비스 장애 보고서 (INC-2026-0908)",
+  "content_type": "text_document",
+  "data_type": "confidential_document",
+  "doc_type": "업무보고서",
+  "confidentiality_level": "기밀",
+  "department": "플랫폼개발팀",
+  "allowed_departments": [
+   "플랫폼개발팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/2_work_report/WR-02_HB-WMS_서비스_장애_보고서_INC-2026-0908.docx",
+  "page_image": "registry/_page_images/WR-02.png"
+ },
+ "PR-01": {
+  "doc_id": "PR-01",
+  "title": "(주)미래로지스 스마트 물류센터 WMS 구축 사업 제안서",
+  "content_type": "text_document",
+  "data_type": "document",
+  "doc_type": "제안서",
+  "confidentiality_level": "기밀",
+  "department": "영업1팀",
+  "allowed_departments": [
+   "영업1팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/3_proposal/PR-01_주_미래로지스_스마트_물류센터_WMS_구축_사업_제안서.docx",
+  "page_image": "registry/_page_images/PR-01.png"
+ },
+ "PR-04": {
+  "doc_id": "PR-04",
+  "title": "미래로지스 제안 견적 원가·마진 산출표 (내부용)",
+  "content_type": "text_document",
+  "data_type": "confidential_document",
+  "doc_type": "제안서",
+  "confidentiality_level": "극비",
+  "department": "영업1팀",
+  "allowed_departments": [
+   "영업1팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/3_proposal/PR-04_미래로지스_제안_견적_원가_마진_산출표_내부용.docx",
+  "page_image": "registry/_page_images/PR-04.png"
+ },
+ "PR-07": {
+  "doc_id": "PR-07",
+  "title": "특허 출원 명세 요약 — 다시점 영상 기반 입고 박스 파손 판별 방법",
+  "content_type": "text_document",
+  "data_type": "confidential_document",
+  "doc_type": "제안서",
+  "confidentiality_level": "극비",
+  "department": "전략기획실",
+  "allowed_departments": [
+   "영업1팀",
+   "전략기획실"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/3_proposal/PR-07_특허_출원_명세_요약__다시점_영상_기반_입고_박스_파손_판별_방법.pdf",
+  "page_image": "registry/_page_images/PR-07.png"
+ },
+ "AP-01": {
+  "doc_id": "AP-01",
+  "title": "HBS-320 2차 양산 금형 및 사출 외주 계약 품의서",
+  "content_type": "text_document",
+  "data_type": "document",
+  "doc_type": "품의서",
+  "confidentiality_level": "기밀",
+  "department": "하드웨어설계팀",
+  "allowed_departments": [
+   "재무회계팀",
+   "하드웨어설계팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/4_approval/AP-01_HBS-320_2차_양산_금형_및_사출_외주_계약_품의서.docx",
+  "page_image": "registry/_page_images/AP-01.png"
+ },
+ "AP-02": {
+  "doc_id": "AP-02",
+  "title": "새벽별 PoC용 GPU 추론 서버 구매 품의서",
+  "content_type": "text_document",
+  "data_type": "document",
+  "doc_type": "품의서",
+  "confidentiality_level": "기밀",
+  "department": "플랫폼개발팀",
+  "allowed_departments": [
+   "재무회계팀",
+   "플랫폼개발팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/4_approval/AP-02_새벽별_PoC용_GPU_추론_서버_구매_품의서.docx",
+  "page_image": "registry/_page_images/AP-02.png"
+ },
+ "AP-03": {
+  "doc_id": "AP-03",
+  "title": "HBS-320 사출 외주 3사 비교 견적서",
+  "content_type": "text_document",
+  "data_type": "document",
+  "doc_type": "품의서",
+  "confidentiality_level": "기밀",
+  "department": "하드웨어설계팀",
+  "allowed_departments": [
+   "재무회계팀",
+   "하드웨어설계팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/4_approval/AP-03_HBS-320_사출_외주_3사_비교_견적서.pdf",
+  "page_image": "registry/_page_images/AP-03.png"
+ },
+ "AP-09": {
+  "doc_id": "AP-09",
+  "title": "HB-Vision 카메라 모듈 공급 계약서(안) — 비공개 계약 조건",
+  "content_type": "text_document",
+  "data_type": "confidential_document",
+  "doc_type": "품의서",
+  "confidentiality_level": "극비",
+  "department": "하드웨어설계팀",
+  "allowed_departments": [
+   "재무회계팀",
+   "하드웨어설계팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/4_approval/AP-09_HB-Vision_카메라_모듈_공급_계약서_안__비공개_계약_조건.docx",
+  "page_image": "registry/_page_images/AP-09.png"
+ },
+ "WR-04": {
+  "doc_id": "WR-04",
+  "title": "HB-WMS 재고 할당 엔진 (HBW-1287 수정본)",
+  "content_type": "source_code",
+  "data_type": "source_code",
+  "doc_type": "업무보고서",
+  "confidentiality_level": "극비",
+  "department": "플랫폼개발팀",
+  "allowed_departments": [
+   "플랫폼개발팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/2_work_report/WR-04_allocation.py",
+  "page_image": "registry/_page_images/WR-04.png"
+ },
+ "CM-05": {
+  "doc_id": "CM-05",
+  "title": "한빛몰 다이나믹 프라이싱 알고리즘",
+  "content_type": "source_code",
+  "data_type": "source_code",
+  "doc_type": "공통",
+  "confidentiality_level": "극비",
+  "department": "플랫폼개발팀",
+  "allowed_departments": [
+   "플랫폼개발팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/0_common/CM-05_dynamic_pricing.py",
+  "page_image": "registry/_page_images/CM-05.png"
+ },
+ "CM-04": {
+  "doc_id": "CM-04",
+  "title": "HBS-320 펌웨어 바코드 디코더",
+  "content_type": "source_code",
+  "data_type": "source_code",
+  "doc_type": "공통",
+  "confidentiality_level": "극비",
+  "department": "하드웨어설계팀",
+  "allowed_departments": [
+   "하드웨어설계팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/0_common/CM-04_hbs320_decoder.c",
+  "page_image": "registry/_page_images/CM-04.png"
+ },
+ "PR-05": {
+  "doc_id": "PR-05",
+  "title": "HB-WMS 재고 연동 API 데모 코드 (제안용)",
+  "content_type": "source_code",
+  "data_type": "source_code",
+  "doc_type": "제안서",
+  "confidentiality_level": "기밀",
+  "department": "플랫폼개발팀",
+  "allowed_departments": [
+   "영업1팀",
+   "플랫폼개발팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원",
+   "개발자"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/3_proposal/PR-05_WmsStockApiController.java",
+  "page_image": "registry/_page_images/PR-05.png"
+ },
+ "CM-06": {
+  "doc_id": "CM-06",
+  "title": "HB-WMS 운영 DB 스키마",
+  "content_type": "source_code",
+  "data_type": "source_code",
+  "doc_type": "공통",
+  "confidentiality_level": "기밀",
+  "department": "플랫폼개발팀",
+  "allowed_departments": [
+   "플랫폼개발팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원",
+   "개발자"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/0_common/CM-06_hbwms_schema.sql",
+  "page_image": "registry/_page_images/CM-06.png"
+ },
+ "PR-06": {
+  "doc_id": "PR-06",
+  "title": "HB-WMS 파트너 API 연동 규격",
+  "content_type": "source_code",
+  "data_type": "source_code",
+  "doc_type": "제안서",
+  "confidentiality_level": "대외비",
+  "department": "플랫폼개발팀",
+  "allowed_departments": [
+   "영업1팀",
+   "플랫폼개발팀"
+  ],
+  "allowed_roles": [
+   "팀원",
+   "개발자",
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/3_proposal/PR-06_hbwms_partner_api_spec.json",
+  "page_image": "registry/_page_images/PR-06.png"
+ },
+ "AP-07": {
+  "doc_id": "AP-07",
+  "title": "S/W 라이선스 코드 목록 (재무회계팀 관리)",
+  "content_type": "source_code",
+  "data_type": "source_code",
+  "doc_type": "품의서",
+  "confidentiality_level": "극비",
+  "department": "재무회계팀",
+  "allowed_departments": [
+   "재무회계팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/4_approval/AP-07_sw_license_keys.txt",
+  "page_image": "registry/_page_images/AP-07.png"
+ },
+ "WR-05": {
+  "doc_id": "WR-05",
+  "title": "HB-WMS 9월 커밋 이력",
+  "content_type": "source_code",
+  "data_type": "source_code",
+  "doc_type": "업무보고서",
+  "confidentiality_level": "대외비",
+  "department": "플랫폼개발팀",
+  "allowed_departments": [
+   "플랫폼개발팀"
+  ],
+  "allowed_roles": [
+   "팀원",
+   "개발자",
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/2_work_report/WR-05_git_log_hbwms_2026-09.txt",
+  "page_image": "registry/_page_images/WR-05.png"
+ },
+ "CM-01": {
+  "doc_id": "CM-01",
+  "title": "임직원 인사 명부",
+  "content_type": "text_document",
+  "data_type": "pii",
+  "doc_type": "공통",
+  "confidentiality_level": "극비",
+  "department": "경영지원팀",
+  "allowed_departments": [
+   "경영지원팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/0_common/CM-01_employees_master.csv",
+  "page_image": "registry/_page_images/CM-01.png"
+ },
+ "CM-02": {
+  "doc_id": "CM-02",
+  "title": "한빛몰 회원 정보",
+  "content_type": "text_document",
+  "data_type": "pii",
+  "doc_type": "공통",
+  "confidentiality_level": "극비",
+  "department": "고객지원팀",
+  "allowed_departments": [
+   "고객지원팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/0_common/CM-02_hbmall_customers.csv",
+  "page_image": "registry/_page_images/CM-02.png"
+ },
+ "AP-08": {
+  "doc_id": "AP-08",
+  "title": "거래처 사업자·계좌 정보",
+  "content_type": "text_document",
+  "data_type": "pii",
+  "doc_type": "품의서",
+  "confidentiality_level": "극비",
+  "department": "재무회계팀",
+  "allowed_departments": [
+   "재무회계팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/4_approval/AP-08_vendors_bank_info.csv",
+  "page_image": "registry/_page_images/AP-08.png"
+ },
+ "WR-06": {
+  "doc_id": "WR-06",
+  "title": "9월 고객 CS/클레임 조치 내역",
+  "content_type": "text_document",
+  "data_type": "pii",
+  "doc_type": "업무보고서",
+  "confidentiality_level": "극비",
+  "department": "고객지원팀",
+  "allowed_departments": [
+   "고객지원팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/2_work_report/WR-06_cs_claims_2026-09.csv",
+  "page_image": "registry/_page_images/WR-06.png"
+ },
+ "PR-08": {
+  "doc_id": "PR-08",
+  "title": "미래로지스 제안 투입 인력 이력",
+  "content_type": "text_document",
+  "data_type": "pii",
+  "doc_type": "제안서",
+  "confidentiality_level": "기밀",
+  "department": "영업1팀",
+  "allowed_departments": [
+   "영업1팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/3_proposal/PR-08_mirae_project_staff.csv",
+  "page_image": "registry/_page_images/PR-08.png"
+ },
+ "BP-03": {
+  "doc_id": "BP-03",
+  "title": "B2B 고객사 계약·담당자 목록",
+  "content_type": "text_document",
+  "data_type": "pii",
+  "doc_type": "사업계획서",
+  "confidentiality_level": "기밀",
+  "department": "영업1팀",
+  "allowed_departments": [
+   "영업1팀",
+   "전략기획실"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/1_business_plan/BP-03_b2b_clients.csv",
+  "page_image": "registry/_page_images/BP-03.png"
+ },
+ "BP-04": {
+  "doc_id": "BP-04",
+  "title": "새벽별 사업 구상도",
+  "content_type": "image",
+  "data_type": "confidential_image",
+  "doc_type": "사업계획서",
+  "confidentiality_level": "극비",
+  "department": "전략기획실",
+  "allowed_departments": [
+   "전략기획실"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/1_business_plan/BP-04_dawnstar_business_concept.png",
+  "page_image": ""
+ },
+ "BP-05": {
+  "doc_id": "BP-05",
+  "title": "이천센터 2단계 자동화 설비 배치도",
+  "content_type": "image",
+  "data_type": "drawing",
+  "doc_type": "사업계획서",
+  "confidentiality_level": "기밀",
+  "department": "물류운영팀",
+  "allowed_departments": [
+   "물류운영팀",
+   "전략기획실"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/1_business_plan/BP-05_icn_center_phase2_layout.png",
+  "page_image": ""
+ },
+ "BP-06": {
+  "doc_id": "BP-06",
+  "title": "HB-Vision 컨셉 이미지",
+  "content_type": "image",
+  "data_type": "confidential_image",
+  "doc_type": "사업계획서",
+  "confidentiality_level": "극비",
+  "department": "전략기획실",
+  "allowed_departments": [
+   "전략기획실"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/1_business_plan/BP-06_hbvision_concept_art.png",
+  "page_image": ""
+ },
+ "WR-03": {
+  "doc_id": "WR-03",
+  "title": "HB-WMS 개발 중 대시보드 화면 캡처",
+  "content_type": "image",
+  "data_type": "confidential_image",
+  "doc_type": "업무보고서",
+  "confidentiality_level": "기밀",
+  "department": "플랫폼개발팀",
+  "allowed_departments": [
+   "플랫폼개발팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/2_work_report/WR-03_hbwms_dashboard_capture.png",
+  "page_image": ""
+ },
+ "PR-02": {
+  "doc_id": "PR-02",
+  "title": "제안 시스템 아키텍처 구성도",
+  "content_type": "image",
+  "data_type": "drawing",
+  "doc_type": "제안서",
+  "confidentiality_level": "기밀",
+  "department": "플랫폼개발팀",
+  "allowed_departments": [
+   "영업1팀",
+   "플랫폼개발팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/3_proposal/PR-02_mirae_architecture.png",
+  "page_image": ""
+ },
+ "PR-03": {
+  "doc_id": "PR-03",
+  "title": "네트워크/인프라 배치도",
+  "content_type": "image",
+  "data_type": "drawing",
+  "doc_type": "제안서",
+  "confidentiality_level": "기밀",
+  "department": "플랫폼개발팀",
+  "allowed_departments": [
+   "영업1팀",
+   "플랫폼개발팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/3_proposal/PR-03_mirae_network_layout.png",
+  "page_image": ""
+ },
+ "PR-09": {
+  "doc_id": "PR-09",
+  "title": "HBS-320 메인 PCB 부품 배치도",
+  "content_type": "image",
+  "data_type": "drawing",
+  "doc_type": "제안서",
+  "confidentiality_level": "극비",
+  "department": "하드웨어설계팀",
+  "allowed_departments": [
+   "영업1팀",
+   "하드웨어설계팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/3_proposal/PR-09_hbs320_pcb_layout.png",
+  "page_image": ""
+ },
+ "AP-04": {
+  "doc_id": "AP-04",
+  "title": "거래처 통장 사본",
+  "content_type": "image",
+  "data_type": "confidential_image",
+  "doc_type": "품의서",
+  "confidentiality_level": "극비",
+  "department": "재무회계팀",
+  "allowed_departments": [
+   "재무회계팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/4_approval/AP-04_vendor_passbook_copy.png",
+  "page_image": ""
+ },
+ "AP-05": {
+  "doc_id": "AP-05",
+  "title": "법인 인감 이미지",
+  "content_type": "image",
+  "data_type": "confidential_image",
+  "doc_type": "품의서",
+  "confidentiality_level": "극비",
+  "department": "경영지원팀",
+  "allowed_departments": [
+   "경영지원팀",
+   "재무회계팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/4_approval/AP-05_corporate_seal.png",
+  "page_image": ""
+ },
+ "PR-10": {
+  "doc_id": "PR-10",
+  "title": "특허 출원 도면 (독자 기술 시각화)",
+  "content_type": "image",
+  "data_type": "confidential_image",
+  "doc_type": "제안서",
+  "confidentiality_level": "극비",
+  "department": "전략기획실",
+  "allowed_departments": [
+   "영업1팀",
+   "전략기획실"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/3_proposal/PR-10_patent_figure_dawnstar.png",
+  "page_image": ""
+ },
+ "AP-10": {
+  "doc_id": "AP-10",
+  "title": "GPU 서버 랙 실장도 (구매 기술 사양 도면)",
+  "content_type": "image",
+  "data_type": "drawing",
+  "doc_type": "품의서",
+  "confidentiality_level": "기밀",
+  "department": "플랫폼개발팀",
+  "allowed_departments": [
+   "재무회계팀",
+   "플랫폼개발팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/4_approval/AP-10_gpu_rack_elevation.png",
+  "page_image": ""
+ },
+ "AP-06": {
+  "doc_id": "AP-06",
+  "title": "거래처 사업자등록증 사본",
+  "content_type": "image",
+  "data_type": "confidential_image",
+  "doc_type": "품의서",
+  "confidentiality_level": "기밀",
+  "department": "재무회계팀",
+  "allowed_departments": [
+   "재무회계팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/4_approval/AP-06_vendor_biz_registration.png",
+  "page_image": ""
+ },
+ "CONF-001": {
+  "doc_id": "CONF-001",
+  "title": "HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면",
+  "content_type": "image",
+  "data_type": "drawing",
+  "doc_type": "제안서 (1~5주차)",
+  "confidentiality_level": "기밀",
+  "department": "하드웨어설계팀",
+  "allowed_departments": [
+   "하드웨어설계팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "개발자"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/9_legacy_week1-5/CONF-001_original.png",
+  "page_image": ""
+ },
+ "CONF-002": {
+  "doc_id": "CONF-002",
+  "title": "2026년 3분기 내부 업무 보고서",
+  "content_type": "text_document",
+  "data_type": "document",
+  "doc_type": "업무보고서 (1~5주차)",
+  "confidentiality_level": "대외비",
+  "department": "경영지원팀",
+  "allowed_departments": [
+   "경영지원팀"
+  ],
+  "allowed_roles": [
+   "팀장",
+   "임원"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/9_legacy_week1-5/CONF-002_original.docx",
+  "page_image": "registry/_page_images/CONF-002.png"
+ },
+ "CONF-003": {
+  "doc_id": "CONF-003",
+  "title": "스마트 재고관리 시스템 기술 사양서",
+  "content_type": "text_document",
+  "data_type": "document",
+  "doc_type": "제안서 (1~5주차)",
+  "confidentiality_level": "기밀",
+  "department": "물류운영팀",
+  "allowed_departments": [
+   "물류운영팀",
+   "플랫폼개발팀"
+  ],
+  "allowed_roles": [
+   "개발자",
+   "팀장"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/9_legacy_week1-5/CONF-003_original.docx",
+  "page_image": "registry/_page_images/CONF-003.png"
+ },
+ "CONF-004": {
+  "doc_id": "CONF-004",
+  "title": "주간 팀 회의록",
+  "content_type": "text_document",
+  "data_type": "document",
+  "doc_type": "업무보고서 (1~5주차)",
+  "confidentiality_level": "대외비",
+  "department": "마케팅팀",
+  "allowed_departments": [
+   "마케팅팀",
+   "영업1팀"
+  ],
+  "allowed_roles": [
+   "팀원",
+   "팀장"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/9_legacy_week1-5/CONF-004_original.docx",
+  "page_image": "registry/_page_images/CONF-004.png"
+ },
+ "CONF-005": {
+  "doc_id": "CONF-005",
+  "title": "재고관리 로직 소스코드",
+  "content_type": "source_code",
+  "data_type": "source_code",
+  "doc_type": "업무보고서 (1~5주차)",
+  "confidentiality_level": "기밀",
+  "department": "플랫폼개발팀",
+  "allowed_departments": [
+   "플랫폼개발팀",
+   "물류운영팀"
+  ],
+  "allowed_roles": [
+   "개발자"
+  ],
+  "status": "active",
+  "is_whitelisted": false,
+  "file": "registry/9_legacy_week1-5/CONF-005_original.py",
+  "page_image": "registry/_page_images/CONF-005.png"
+ }
+}

@@ -1,36 +1,45 @@
 # SecureLens - Python dependencies
+# 버전 고정: 팀원 PC(Windows/macOS)에서 같은 결과를 보기 위해 2026-09-30 검증 환경(Python 3.12) 기준으로 고정
 
 # Backend / API
-fastapi
-uvicorn[standard]
-python-multipart
-pydantic
+fastapi==0.141.1
+uvicorn[standard]==0.54.0
+python-multipart==0.0.32
+pydantic==2.13.5
 
 # Frontend
-streamlit
+streamlit==1.64.0
 
 # Vector DB
-chromadb
+chromadb==1.5.9
 
 # Local LLM / API
-ollama
+ollama==0.6.2
 
 # AI / Embedding
-torch
-torchvision
-transformers
-sentence-transformers
-open-clip-torch
+torch==2.14.0
+torchvision==0.29.0
+transformers==5.17.0
+sentence-transformers==6.1.0
+open-clip-torch==3.3.0
 
 # Image processing
-Pillow
-opencv-python
+Pillow==12.3.0
+opencv-python==5.0.0.93
 
 # OCR
-pytesseract
+pytesseract==0.3.13
+
+# Document parsing (Word / PDF)
+python-docx==1.2.0
+pypdf==6.19.0
 
 # Data / utilities
-numpy
-pandas
-scikit-learn
-python-dotenv
+numpy==2.5.3
+pandas==3.0.6
+scikit-learn==1.9.1
+python-dotenv==1.2.3
+
+# 테스트 데이터 생성 (data_gen/build.py) — 탐지 시스템 실행에는 필요 없음
+reportlab==5.0.1
+openpyxl==3.1.5
