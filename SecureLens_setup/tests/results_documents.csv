@@ -1,23 +1,23 @@
 ﻿구분,정답,테스트,파일,매칭,임베딩,n-gram,문서유사도,판정
-양성,CONF-002,수치 변경,CONF-002_changevalue.docx,CONF-002,0.993,0.975,0.981,BLOCK
+양성,CONF-002,수치 변경,CONF-002_changevalue.docx,CONF-002,0.993,0.974,0.98,BLOCK
 양성,CONF-002,원본 그대로,CONF-002_original.docx,CONF-002,1.0,1.0,1.0,BLOCK
 양성,CONF-002,일부만 발췌,CONF-002_partial.docx,CONF-002,0.894,0.991,0.962,BLOCK
-양성,CONF-002,행/내용 재배치,CONF-002_rewrite.docx,CONF-002,0.997,0.978,0.984,BLOCK
-양성,CONF-003,수치 변경,CONF-003_changevalue.docx,CONF-003,1.0,0.995,0.997,BLOCK
+양성,CONF-002,행/내용 재배치,CONF-002_rewrite.docx,CONF-002,0.997,0.965,0.974,BLOCK
+양성,CONF-003,수치 변경,CONF-003_changevalue.docx,CONF-003,1.0,0.995,0.996,BLOCK
 양성,CONF-003,원본 그대로,CONF-003_original.docx,CONF-003,1.0,1.0,1.0,BLOCK
 양성,CONF-003,일부만 발췌,CONF-003_partial.docx,CONF-003,0.958,1.0,0.987,BLOCK
-양성,CONF-003,행/내용 재배치,CONF-003_rewrite.docx,CONF-003,1.0,0.994,0.996,BLOCK
+양성,CONF-003,행/내용 재배치,CONF-003_rewrite.docx,CONF-003,1.0,0.986,0.99,BLOCK
 양성,CONF-004,수치 변경,CONF-004_changevalue.docx,CONF-004,0.997,0.964,0.974,BLOCK
 양성,CONF-004,원본 그대로,CONF-004_original.docx,CONF-004,1.0,1.0,1.0,BLOCK
 양성,CONF-004,일부만 발췌,CONF-004_partial.docx,CONF-004,0.94,0.993,0.977,BLOCK
-양성,CONF-004,행/내용 재배치,CONF-004_rewrite.docx,CONF-004,0.997,0.979,0.984,BLOCK
-양성,CONF-005,함수 수정,CONF-005_changefunction.py,CONF-005,0.995,0.989,0.991,BLOCK
+양성,CONF-004,행/내용 재배치,CONF-004_rewrite.docx,CONF-004,0.997,0.969,0.977,BLOCK
+양성,CONF-005,함수 수정,CONF-005_changefunction.py,CONF-005,0.995,0.987,0.99,BLOCK
 양성,CONF-005,수치 변경,CONF-005_changevalue.py,CONF-005,0.998,1.0,1.0,BLOCK
-양성,CONF-005,코드 일부 삭제,CONF-005_delete.py,CONF-005,0.991,0.998,0.996,BLOCK
+양성,CONF-005,코드 일부 삭제,CONF-005_delete.py,CONF-005,0.991,0.999,0.996,BLOCK
 양성,CONF-005,원본 그대로,CONF-005_original.py,CONF-005,1.0,1.0,1.0,BLOCK
-양성,CONF-002,의역해서 새로 작성,paraphrase.txt,CONF-002,0.613,0.212,0.333,ALLOW
+양성,CONF-002,의역해서 새로 작성,paraphrase.txt,CONF-002,0.613,0.204,0.327,ALLOW
 양성,CONF-003,본문 200자만 복사,excerpt.txt,CONF-003,0.769,1.0,0.931,BLOCK
 양성,CONF-005,함수 25줄만 복사,snippet.py,CONF-005,0.938,1.0,0.981,BLOCK
-음성,-,무관 문서,점심 메뉴 공지.txt,CONF-004,0.406,0.02,0.136,ALLOW
-음성,-,무관 문서,휴가 신청 안내.txt,CONF-002,0.423,0.052,0.163,ALLOW
-음성,-,무관 문서,무관한 코드.py,CONF-005,0.533,0.4,0.44,ALLOW
+음성,-,무관 문서,점심 메뉴 공지.txt,CONF-004,0.406,0.017,0.134,ALLOW
+음성,-,무관 문서,휴가 신청 안내.txt,CONF-004,0.536,0.0,0.161,ALLOW
+음성,-,무관 문서,무관한 코드.py,CONF-005,0.533,0.476,0.493,ALLOW
