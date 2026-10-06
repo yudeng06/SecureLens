@@ -18,7 +18,7 @@ from PIL import Image
 
 import config
 from ai import clip_model, document_parser, ocr_model, text_embedding
-from backend import risk_policy, similarity
+from backend import risk_engine, risk_policy, similarity
 from database import chroma_manager as db
 
 
@@ -74,7 +74,22 @@ def _ocr_doc_freq():
     return _ocr_freq_cache[1], _ocr_freq_cache[2]
 
 
-def detect(image: Image.Image, use_tta: bool | None = None) -> dict:
+def _apply_risk(result: dict, kind: str, user_id: str | None) -> dict:
+    """
+    유사도 판정 결과에 리스크 공식(R = 100·M·S·(0.5L+0.25P+0.25T))을 적용해 최종 판정을 바꾼다.
+    유사도 판정은 similarity_decision 으로 남겨 둔다 (비교·설명용).
+    """
+    result["similarity_decision"] = result["decision"]
+    if not config.USE_RISK_SCORER:
+        result["risk"] = None
+        return result
+    risk = (risk_engine.assess_image if kind == "image" else risk_engine.assess_file)(result, user_id)
+    d = risk["decision"]
+    result.update(risk=risk, decision=d, risk_level=config.RISK_LEVELS[d], message=config.POLICY_MESSAGES[d])
+    return result
+
+
+def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None = None) -> dict:
     t0 = time.perf_counter()
     use_tta = config.CLIP_ROTATION_TTA if use_tta is None else use_tta
     image = clip_model.rotate_white(image, 0)
@@ -147,7 +162,7 @@ def detect(image: Image.Image, use_tta: bool | None = None) -> dict:
 
     if not candidates:
         decision = risk_policy.evaluate(0.0)
-        return {
+        return _apply_risk({
             "matched": False, "matched_metadata": None,
             "clip_similarity": 0.0, "clip_best_angle": 0, "ocr_similarity": None,
             "ocr_detail": None, "final_similarity": 0.0, "score_method": "등록된 기밀 문서 없음",
@@ -155,12 +170,12 @@ def detect(image: Image.Image, use_tta: bool | None = None) -> dict:
             "message": decision.message, "query_ocr_text": ocr["text"],
             "query_ocr_angle": ocr["angle"], "candidates": [],
             "elapsed_sec": time.perf_counter() - t0,
-        }
+        }, "image", user_id)
 
     best = candidates[0]
     d = best["decision"]
     decision = risk_policy.PolicyDecision(d, config.RISK_LEVELS[d], config.POLICY_MESSAGES[d])
-    return {
+    result = {
         "matched": True,
         "matched_metadata": best["metadata"],
         "clip_similarity": best["clip_similarity"],
@@ -176,8 +191,10 @@ def detect(image: Image.Image, use_tta: bool | None = None) -> dict:
         "query_ocr_angle": ocr["angle"],
         "public_coverage": public_cov,
         "candidates": candidates,
-        "elapsed_sec": time.perf_counter() - t0,
     }
+    _apply_risk(result, "image", user_id)
+    result["elapsed_sec"] = time.perf_counter() - t0
+    return result
 
 
 _doc_freq_cache: tuple[tuple, object] | None = None
@@ -241,7 +258,7 @@ def register_file(data: bytes, document_id: str, document_name: str,
     }
 
 
-def detect_file(data: bytes, file_name: str) -> dict:
+def detect_file(data: bytes, file_name: str, user_id: str | None = None) -> dict:
     """업로드된 문서 파일이 등록된 기밀 문서와 얼마나 유사한지 판정."""
     t0 = time.perf_counter()
     text = document_parser.extract_text(data, file_name)
@@ -289,7 +306,7 @@ def detect_file(data: bytes, file_name: str) -> dict:
                     hit = {"document_id": sem["document_id"], "metadata": doc["metadata"],
                            "doc_similarity": score, "doc_detail": None}
                 best = hit
-    return {
+    result = {
         "matched": best is not None,
         "matched_metadata": best["metadata"] if best else None,
         "doc_similarity": score,
@@ -303,5 +320,7 @@ def detect_file(data: bytes, file_name: str) -> dict:
         "message": decision.message,
         "query_text": text,
         "candidates": candidates,
-        "elapsed_sec": time.perf_counter() - t0,
     }
+    _apply_risk(result, "file", user_id)
+    result["elapsed_sec"] = time.perf_counter() - t0
+    return result

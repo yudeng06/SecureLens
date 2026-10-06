@@ -15,7 +15,7 @@ from PIL import Image
 
 import config
 from ai import clip_model, text_embedding
-from backend import image_transform, ollama_client
+from backend import image_transform, ollama_client, risk_engine
 from backend.pipeline import detect, detect_file, register_document, register_file, register_public
 from database import chroma_manager as db
 
@@ -46,6 +46,28 @@ def decision_box(result: dict):
         <div style="color:#333;font-size:16px;margin-top:6px;">{result['message']}</div></div>""",
         unsafe_allow_html=True,
     )
+    risk_box(result)
+
+
+def risk_box(result: dict):
+    """리스크 공식 R = 100·M·S·(0.5L+0.25P+0.25T) 의 점수 분해 (등급·권한·우회) 표시."""
+    risk = result.get("risk")
+    if not risk:
+        return
+    top = risk["top"]
+    u = risk.get("user")
+    who = f"{u['성명']} · {u['department']} · {u['role']}" if u else "미식별 사용자 (권한 비허가로 간주)"
+    st.markdown(f"**리스크 점수 R = {risk['risk']:.1f}** → {risk['decision_ko']} "
+                f"(유사도만으로는 {result['similarity_decision']}) · 업로드: {who}")
+    if not top:
+        st.caption("기밀 자산과의 매칭 근거 없음 → R = 0")
+        return
+    bd = top["breakdown"]
+    st.progress(min(risk["risk"] / 100, 1.0), text=f"등급 {bd['등급']} + 권한 {bd['권한']} + 우회 {bd['우회']} = {risk['risk']}"
+                                                    "  (안전 < 30 ≤ 경고 < 50 ≤ 차단)")
+    st.caption(f"M(매칭 확신도) {top['M']} · L(등급) {top['L']} · P(권한) {top['P']} [{top['P_reason']}] · "
+               f"T(우회) {top['T']} [{top['variant']}] · S(상태) {top['S']}"
+               + (f" · 강제 규칙: {top['override']}" if top.get("override") else ""))
 
 
 def fmt(v):
@@ -119,6 +141,14 @@ def show_result(result: dict, test_img: Image.Image, test_label: str):
 warm_up()
 
 with st.sidebar:
+    st.header("👤 업로드 사용자")
+    _users = risk_engine.users()
+    _ids = [""] + list(_users)
+    st.session_state["user_id"] = st.selectbox(
+        "리스크 점수의 권한(P) 계산에 사용", _ids,
+        format_func=lambda i: f"{_users[i]['성명']} · {_users[i]['department']} · {_users[i]['role']}" if i
+        else "미식별 사용자 (비허가 취급)", key="user_select") or None
+    st.divider()
     st.header("⚙️ 시스템 상태")
     st.write(f"**CLIP**: {config.CLIP_MODEL_NAME} ({config.CLIP_PRETRAINED}) · Python")
     st.write(f"**OCR**: Tesseract {config.OCR_LANG} · Python")
@@ -201,7 +231,7 @@ with tab_demo:
                          width="stretch")
                 if st.button("탐지 테스트", type="primary"):
                     with st.spinner("CLIP 검색 + OCR + 유사도 계산 중..."):
-                        st.session_state["result"] = detect(st.session_state["test_img"])
+                        st.session_state["result"] = detect(st.session_state["test_img"], user_id=st.session_state.get("user_id"))
                         st.session_state["result_src"] = "demo"
                         st.session_state["ollama_text"] = None
 
@@ -215,7 +245,7 @@ with tab_upload:
     if emp and st.button("업로드 검사", type="primary"):
         img = Image.open(emp).convert("RGB")
         with st.spinner("검사 중..."):
-            st.session_state.update(result=detect(img), result_src="upload",
+            st.session_state.update(result=detect(img, user_id=st.session_state.get("user_id")), result_src="upload",
                                     test_img=img, test_label=emp.name, ollama_text=None)
     if st.session_state.get("result") and st.session_state.get("result_src") == "upload":
         show_result(st.session_state["result"], st.session_state["test_img"], st.session_state["test_label"])
@@ -306,7 +336,7 @@ with tab_files:
         if q_up and st.button("파일 검사", type="primary"):
             try:
                 with st.spinner("텍스트 추출 → 임베딩 → ChromaDB 검색 중..."):
-                    st.session_state["file_result"] = detect_file(q_up.getvalue(), q_up.name)
+                    st.session_state["file_result"] = detect_file(q_up.getvalue(), q_up.name, user_id=st.session_state.get("user_id"))
             except ValueError as e:
                 st.error(str(e))
 

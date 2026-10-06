@@ -29,7 +29,7 @@ for m in docs:
             "매칭": r["matched_metadata"]["document_id"] if r["matched"] else "-",
             "CLIP": round(r["clip_similarity"], 3),
             "OCR": None if r["ocr_similarity"] is None else round(r["ocr_similarity"], 3),
-            "최종": round(r["final_similarity"], 3), "판정": r["decision"],
+            "최종": round(r["final_similarity"], 3), "판정": r["similarity_decision"],
         })
         print(rows[-1])
 
@@ -60,7 +60,7 @@ for label, img in negatives.items():
         "매칭": r["matched_metadata"]["document_id"] if r["matched"] else "-",
         "CLIP": round(r["clip_similarity"], 3),
         "OCR": None if r["ocr_similarity"] is None else round(r["ocr_similarity"], 3),
-        "최종": round(r["final_similarity"], 3), "판정": r["decision"],
+        "최종": round(r["final_similarity"], 3), "판정": r["similarity_decision"],
     })
     print(rows[-1])
 

@@ -18,10 +18,23 @@ from database import chroma_manager as db
 app = FastAPI(title="SecureLens API")
 
 
+def _risk_summary(r: dict) -> dict:
+    """리스크 공식 결과 요약 (점수 분해 포함). 사용자 개인정보는 넣지 않는다."""
+    risk = r.get("risk")
+    if not risk:
+        return {"similarity_decision": r.get("similarity_decision"), "risk": None}
+    top = risk["top"] or {}
+    return {"similarity_decision": r["similarity_decision"],
+            "risk": {"R": risk["risk"], "decision": risk["decision"], "breakdown": top.get("breakdown"),
+                     "M": top.get("M"), "L": top.get("L"), "P": top.get("P"), "P_reason": top.get("P_reason"),
+                     "T": top.get("T"), "variant": top.get("variant"), "override": top.get("override")}}
+
+
 def _summary(r: dict) -> dict:
     out = {k: r[k] for k in ("matched", "matched_metadata", "clip_similarity", "clip_best_angle",
                              "ocr_similarity", "final_similarity", "score_method",
                              "decision", "risk_level", "message", "elapsed_sec")}
+    out.update(_risk_summary(r))
     # 기밀 문서의 OCR 원문은 업로드한 직원에게 절대 돌려주지 않는다 (API 응답을 통한 2차 유출 방지)
     if out["matched_metadata"]:
         out["matched_metadata"] = {k: v for k, v in out["matched_metadata"].items() if k != "ocr_text"}
@@ -52,9 +65,9 @@ async def register(document_id: str = Form(...), document_name: str = Form(...),
 
 
 @app.post("/detect")
-async def detect_upload(file: UploadFile = File(...), explain: bool = False):
+async def detect_upload(file: UploadFile = File(...), explain: bool = False, user_id: str | None = Form(None)):
     img = Image.open(io.BytesIO(await file.read()))
-    r = detect(img)
+    r = detect(img, user_id=user_id)
     out = _summary(r)
     if explain:
         out["llm_explanation"] = ollama_client.explain_detection(r)
@@ -91,11 +104,13 @@ async def register_public_upload(name: str = Form(...), file: UploadFile = File(
 
 
 @app.post("/detect_file")
-async def detect_file_upload(file: UploadFile = File(...)):
+async def detect_file_upload(file: UploadFile = File(...), user_id: str | None = Form(None)):
     try:
-        r = detect_file(await file.read(), file.filename)
+        r = detect_file(await file.read(), file.filename, user_id=user_id)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     # 기밀 원문·추출 텍스트는 응답에 넣지 않는다
-    return {k: r[k] for k in ("matched", "matched_metadata", "doc_similarity", "final_similarity",
-                              "score_method", "decision", "risk_level", "message", "elapsed_sec")}
+    out = {k: r[k] for k in ("matched", "matched_metadata", "doc_similarity", "final_similarity",
+                             "score_method", "decision", "risk_level", "message", "elapsed_sec")}
+    out.update(_risk_summary(r))
+    return out

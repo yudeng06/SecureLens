@@ -71,7 +71,7 @@ for kind, answer, desc, fn, data in cases:
         "구분": kind, "정답": answer, "테스트": desc, "파일": fn, "매칭": matched,
         "임베딩": round(d["embedding"], 3) if d else None,
         "n-gram": round(d["ngram"], 3) if d else None,
-        "문서유사도": round(r["doc_similarity"], 3), "판정": r["decision"],
+        "문서유사도": round(r["doc_similarity"], 3), "판정": r["similarity_decision"],
     })
     print(rows[-1])
 

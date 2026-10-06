@@ -26,6 +26,15 @@ def is_available() -> tuple[bool, str]:
         return False, f"Ollama 연결 실패: {e}"
 
 
+def _risk_line(result: dict) -> str:
+    risk = result.get("risk")
+    if not risk or not risk.get("top"):
+        return "해당 없음"
+    t = risk["top"]
+    return (f"R={risk['risk']} ({risk['decision_ko']}) = 등급 {t['breakdown']['등급']} + 권한 {t['breakdown']['권한']}"
+            f" + 우회 {t['breakdown']['우회']} / 권한: {t['P_reason']}" + (f" / 강제 규칙: {t['override']}" if t.get("override") else ""))
+
+
 def explain_detection(result: dict) -> str:
     """탐지 결과(숫자)를 바탕으로 관리자 보고용 설명문 생성. 판정 자체는 바꾸지 않는다."""
     m = result.get("matched_metadata") or {}
@@ -38,6 +47,7 @@ def explain_detection(result: dict) -> str:
 - OCR 텍스트 유사도: {f"{ocr:.3f}" if ocr is not None else "OCR 결과 없음"}
 - 최종 유사도: {result['final_similarity']:.3f} ({result['score_method']})
 - 판정: {result['decision']} (위험도 {result['risk_level']})
+- 리스크 점수: {_risk_line(result)}
 - 업로드 이미지 OCR 일부: {result.get('query_ocr_text', '')[:200]}
 
 관리자에게 보고할 내용을 한국어로 3~4문장으로 작성하세요.

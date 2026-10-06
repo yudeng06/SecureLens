@@ -171,3 +171,27 @@ KOREAN_FONT_PATH = (r"C:\Windows\Fonts\malgun.ttf" if IS_WINDOWS
 OLLAMA_HOST = "http://localhost:11434"
 OLLAMA_MODEL = "llama3"
 OLLAMA_TIMEOUT = 120
+
+# ──────────────────────────────────────────────
+# 10. 리스크 스코어 (6주차: 김유정 설계 공식 연결, backend/risk_engine.py)
+# ──────────────────────────────────────────────
+# R = 100 × M × S × (0.50·L + 0.25·P + 0.25·T),  R < 30 안전 / 30~50 경고 / ≥ 50 차단 (+ 강제 규칙)
+# 공식 구현은 저장소의 `위험도 계산 공식/risk_scorer.py` 를 그대로 사용 (가중치·임계값·규칙도 그 파일의 RiskConfig)
+USE_RISK_SCORER = True
+RISK_SCORER_PATH = BASE_DIR.parent / "위험도 계산 공식" / "risk_scorer.py"
+ASSET_METADATA_PATH = BASE_DIR / "dataset_hanbit" / "policy" / "confidential_assets_metadata.json"
+USERS_PATH = BASE_DIR / "dataset_hanbit" / "policy" / "users.csv"
+# 화면에서 새로 등록한 문서(정책 메타데이터 없음)의 등급 매핑
+SECURITY_LEVEL_TO_CONFIDENTIALITY = {"1급 기밀": "극비", "2급 기밀": "기밀", "3급 기밀": "대외비"}
+# 모델별 유사도 보정 구간 τ = (τ_low, τ_high)  — dataset_hanbit calib 세트 기준 (2026-10-06)
+#  설계안 7장 calibrate_tau()(τ_low = 음성 99백분위)를 원시 CLIP·OCR 에 그대로 쓰면 타사 인감·빈 양식 때문에
+#  "양성/음성 분리 안 됨" 경고가 남 (CLIP 0.964 > 0.870). 이런 음성은 유사도 단계 규칙이 이미 걸러내므로
+#  τ_low = 규칙을 통과하는 기준선(=WARNING 임계값), τ_high = 그 기준을 넘은 calib 양성 점수의 20백분위 로 정함.
+#  이미지는 CLIP·OCR 을 합친 최종 유사도 하나로 M 을 계산 (원시 CLIP·OCR 각각은 분리력이 없어 noisy-OR 이득이 없음)
+RISK_TAU = {
+    "image-final": (0.70, 0.814),      # CLIP×0.7 + OCR×0.3 (calib 양성 110건)
+    "CLIP-only": (0.78, 0.95),         # 글자 근거 없는 이미지 (calib 양성 1건뿐 → 상한은 CLIP_ONLY_BLOCK 값 사용)
+    "text-embed": (0.65, 0.829),       # 문서 유사도 (calib 양성 70건)
+    "code-embed": (0.65, 0.939),       # 코드 (calib 양성 14건)
+    "semantic-embed": (0.955, 0.976),  # 의미 유사도 e5 (calib 양성 81건)
+}
