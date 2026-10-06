@@ -11,7 +11,7 @@ import threading
 import numpy as np
 import open_clip
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 
 import config
 
@@ -79,12 +79,16 @@ def embed_image(image: Image.Image) -> np.ndarray:
     return embed_images([image])[0]
 
 
-def embed_image_tta(image: Image.Image, angles: list[int] | None = None) -> dict[int, np.ndarray]:
+def embed_image_tta(image: Image.Image, angles: list[int] | None = None) -> dict:
     """
-    회전 우회 대응용: 업로드 이미지를 여러 각도로 되돌려 본 임베딩들.
-    반환: {각도: 벡터}. 검색 시 가장 높은 유사도를 주는 각도를 채택한다.
+    회전·반전 우회 대응용: 업로드 이미지를 여러 각도로 되돌려 본 임베딩들.
+    반환: {각도(int) 또는 "mirror": 벡터}. 검색 시 가장 높은 유사도를 주는 쪽을 채택한다.
     """
     angles = angles or config.CLIP_TTA_ANGLES
-    rotated = [rotate_white(image, a) for a in angles]
-    vecs = embed_images(rotated)
-    return dict(zip(angles, vecs))
+    keys: list = list(angles)
+    images = [rotate_white(image, a) for a in angles]
+    if config.CLIP_TTA_MIRROR:
+        keys.append("mirror")
+        images.append(ImageOps.mirror(_to_rgb_on_white(image)))
+    vecs = embed_images(images)
+    return dict(zip(keys, vecs))

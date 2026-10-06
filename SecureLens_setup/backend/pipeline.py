@@ -6,7 +6,7 @@
         → OCR → OCR 텍스트 유사도 → 최종 유사도 → 정책 판정
 
 [문서 파일 등록]  Word/PDF/코드 → 텍스트 추출 → 텍스트 임베딩 → ChromaDB 저장
-[문서 파일 탐지]  텍스트 추출 → 텍스트 임베딩 → ChromaDB 검색 → 문서 유사도 → 정책 판정
+[문서 파일 탐지]  텍스트 추출 → 텍스트 임베딩 → ChromaDB 검색 → 문서 유사도(공통 n-gram 가중치↓) → 정책 판정
 """
 from __future__ import annotations
 
@@ -27,7 +27,11 @@ def _safe_name(name: str) -> str:
 
 
 def register_document(image: Image.Image, document_id: str, document_name: str,
-                      security_level: str, file_name: str) -> dict:
+                      security_level: str, file_name: str, ocr_text: str | None = None) -> dict:
+    """
+    기밀 이미지 등록. ocr_text 를 주면 OCR 을 건너뛰고 그 텍스트를 저장한다.
+    (회전·크롭 등 '등록용 변형본'은 OCR 이 실패하기 쉬우므로 원본의 OCR 텍스트를 함께 넣는 용도)
+    """
     t0 = time.perf_counter()
     image = clip_model.rotate_white(image, 0)
 
@@ -36,7 +40,8 @@ def register_document(image: Image.Image, document_id: str, document_name: str,
     image.save(saved)
 
     image_vec = clip_model.embed_image(image)
-    ocr = ocr_model.extract_text(image)
+    ocr = (ocr_model.extract_text(image) if ocr_text is None
+           else {"text": ocr_text, "chars": ocr_model._meaningful_len(ocr_text)})
     text_vec = text_embedding.embed_text(ocr["text"])
 
     db.add_document(document_id, document_name, security_level,
@@ -49,6 +54,24 @@ def register_document(image: Image.Image, document_id: str, document_name: str,
         "embedding_dim": int(image_vec.shape[0]),
         "elapsed_sec": time.perf_counter() - t0,
     }
+
+
+_ocr_freq_cache: tuple[tuple, object] | None = None
+
+
+def _ocr_doc_freq():
+    """등록 OCR 텍스트의 n-gram 문서 빈도. 같은 원본의 변형본('ID#변형')은 한 문서로 센다."""
+    global _ocr_freq_cache
+    texts, public = db.ocr_texts(), db.public_texts()
+    key = (tuple(sorted((k, len(v)) for k, v in texts.items())), tuple(sorted((k, len(v)) for k, v in public.items())))
+    if _ocr_freq_cache is None or _ocr_freq_cache[0] != key:
+        merged: dict[str, str] = {}
+        for k, v in texts.items():
+            base = k.split("#")[0]
+            merged[base] = merged.get(base, "") + "\n" + v
+        _ocr_freq_cache = (key, similarity.ngram_doc_freq_with_public(merged.values(), public.values()),
+                           similarity.public_grams(public.values()))
+    return _ocr_freq_cache[1], _ocr_freq_cache[2]
 
 
 def detect(image: Image.Image, use_tta: bool | None = None) -> dict:
@@ -75,15 +98,37 @@ def detect(image: Image.Image, use_tta: bool | None = None) -> dict:
 
     # 4) 후보별 유사도 계산
     candidates = []
+    ocr_freq, pub = _ocr_doc_freq() if candidate_ids else (None, set())
+    # 업로드 이미지 글자가 '제대로' 읽혔는가 → 글자 근거 규칙 적용 여부
+    text_reliable = (ocr.get("quality", 1.0) >= config.OCR_MIN_QUALITY
+                     and similarity.ngram_count(ocr["text"]) >= config.IMAGE_TEXT_MIN_NGRAMS)
+    public_cov = similarity.public_coverage(ocr["text"], pub) if text_reliable else 0.0
     for cid in candidate_ids:
         doc = db.get_document(cid)
         if doc is None:
             continue
         clip_sim, angle = similarity.clip_similarity_tta(query_vecs, doc["image_vec"])
         ocr_res = similarity.ocr_similarity(ocr["text"], query_text_vec,
-                                            doc["metadata"]["ocr_text"], doc["text_vec"])
+                                            doc["metadata"]["ocr_text"], doc["text_vec"], ocr_freq)
         ocr_sim = ocr_res["score"] if ocr_res else None
         final, method = similarity.final_similarity(clip_sim, ocr_sim)
+        decision = risk_policy.evaluate_image(final, clip_only=ocr_sim is None)
+        unique = None
+        if public_cov >= config.PUBLIC_COVERAGE_ALLOW:
+            # 규칙 ⓪: 글자 대부분이 공개 양식 → 빈 양식·공개 자료로 보고 ALLOW
+            decision = risk_policy.evaluate(0.0)
+            method += f" → 공개 양식 일치 {public_cov:.2f} (화이트리스트)"
+        elif text_reliable and ocr_res is not None:
+            # 규칙 ①: 글자는 읽혔는데 이 문서만의 내용이 거의 없음 → 다른 문서 (빈 양식·같은 템플릿)
+            unique = similarity.unique_match_ratio(ocr["text"], doc["metadata"]["ocr_text"], ocr_freq)
+            if unique < config.IMAGE_MIN_UNIQUE:
+                decision = risk_policy.evaluate(0.0)
+                method += f" → 고유 내용 일치 {unique:.2f} < {config.IMAGE_MIN_UNIQUE} (다른 문서로 판단)"
+        elif text_reliable and not doc["metadata"]["ocr_text"]:
+            # 규칙 ②: 업로드엔 글자가 있는데 후보엔 없음 → 모양만으로는 판정하지 않음
+            decision = risk_policy.evaluate(1.0 if clip_sim >= config.CLIP_ONLY_BLOCK_THRESHOLD else 0.0,
+                                            block_th=2.0, warn_th=1.0)
+            method += " → 후보에 글자 없음 (모양 단독 판정 제한)"
         candidates.append({
             "document_id": cid,
             "metadata": doc["metadata"],
@@ -93,8 +138,12 @@ def detect(image: Image.Image, use_tta: bool | None = None) -> dict:
             "ocr_detail": ocr_res,
             "final_similarity": final,
             "score_method": method,
+            "unique_match": unique,
+            "decision": decision.decision,
         })
-    candidates.sort(key=lambda c: c["final_similarity"], reverse=True)
+    # 판정이 가장 강한 후보 우선, 같으면 점수 순 (CLIP 단독과 CLIP+OCR 은 임계값이 달라 점수만으로 비교 불가)
+    candidates.sort(key=lambda c: (risk_policy.DECISION_RANK[c["decision"]], c["final_similarity"]),
+                    reverse=True)
 
     if not candidates:
         decision = risk_policy.evaluate(0.0)
@@ -109,7 +158,8 @@ def detect(image: Image.Image, use_tta: bool | None = None) -> dict:
         }
 
     best = candidates[0]
-    decision = risk_policy.evaluate(best["final_similarity"])
+    d = best["decision"]
+    decision = risk_policy.PolicyDecision(d, config.RISK_LEVELS[d], config.POLICY_MESSAGES[d])
     return {
         "matched": True,
         "matched_metadata": best["metadata"],
@@ -124,9 +174,44 @@ def detect(image: Image.Image, use_tta: bool | None = None) -> dict:
         "message": decision.message,
         "query_ocr_text": ocr["text"],
         "query_ocr_angle": ocr["angle"],
+        "public_coverage": public_cov,
         "candidates": candidates,
         "elapsed_sec": time.perf_counter() - t0,
     }
+
+
+_doc_freq_cache: tuple[tuple, object] | None = None
+
+
+def _doc_freq():
+    """등록 문서 전체의 n-gram 문서 빈도. 등록 문서 목록이 바뀔 때만 다시 계산."""
+    global _doc_freq_cache
+    texts, public = db.text_document_texts(), db.public_texts()
+    key = (tuple(sorted((k, len(v)) for k, v in texts.items())), tuple(sorted((k, len(v)) for k, v in public.items())))
+    if _doc_freq_cache is None or _doc_freq_cache[0] != key:
+        _doc_freq_cache = (key, similarity.ngram_doc_freq_with_public(texts.values(), public.values(),
+                                                                      strip=similarity.DOC_STRIP),
+                           similarity.public_grams(public.values(), strip=similarity.DOC_STRIP))
+    return _doc_freq_cache[1], _doc_freq_cache[2]
+
+
+def register_public(data: bytes, file_name: str, name: str) -> dict:
+    """
+    공개 양식(화이트리스트) 등록: 회사 표준 빈 양식·공개 자료. 기밀로 판정하지 않으며,
+    그 글자는 '흔한 글자'로 취급되어 기밀 판정 근거에서 빠진다. 이미지(OCR)·문서 파일 모두 가능.
+    """
+    ext = Path(file_name).suffix.lower()
+    if ext in (".png", ".jpg", ".jpeg", ".bmp", ".webp"):
+        import io
+        text = ocr_model.extract_text(Image.open(io.BytesIO(data)).convert("RGB"))["text"]
+    else:
+        text = document_parser.extract_text(data, file_name)
+    vec = text_embedding.embed_text(text)
+    if vec is None:
+        raise ValueError("공개 양식에서 텍스트를 추출하지 못했습니다.")
+    public_id = f"PUB-{_safe_name(Path(file_name).stem)}"
+    db.add_public(public_id, name, file_name, text, vec)
+    return {"public_id": public_id, "text_chars": len(text)}
 
 
 def register_file(data: bytes, document_id: str, document_name: str,
@@ -141,6 +226,11 @@ def register_file(data: bytes, document_id: str, document_name: str,
 
     db.add_text_document(document_id, document_name, security_level,
                          file_name, ftype, text, text_vec)
+    if config.USE_SEMANTIC:
+        sem_vec = text_embedding.embed_semantic(text)
+        db.add_semantic_vector(document_id, sem_vec, {"document_id": document_id, "document_name": document_name,
+                                                      "security_level": security_level, "file_name": file_name,
+                                                      "file_type": ftype})
     return {
         "document_id": document_id,
         "file_name": file_name,
@@ -158,10 +248,13 @@ def detect_file(data: bytes, file_name: str) -> dict:
     query_vec = text_embedding.embed_text(text)
 
     candidates = []
+    public_cov = 0.0
     if query_vec is not None:
+        doc_freq, pub = _doc_freq()
+        public_cov = similarity.public_coverage(text, pub, strip=similarity.DOC_STRIP)
         for hit in db.search_text_documents(query_vec):
             doc = db.get_text_document(hit["id"])
-            res = similarity.doc_similarity(text, query_vec, doc["text"], doc["text_vec"])
+            res = similarity.doc_similarity(text, query_vec, doc["text"], doc["text_vec"], doc_freq)
             candidates.append({
                 "document_id": hit["id"],
                 "metadata": doc["metadata"],
@@ -172,15 +265,39 @@ def detect_file(data: bytes, file_name: str) -> dict:
 
     best = candidates[0] if candidates else None
     score = best["doc_similarity"] if best else 0.0
-    decision = risk_policy.evaluate(score)
+    decision = risk_policy.evaluate(score, warn_th=config.DOC_WARNING_THRESHOLD)
+    method = (f"임베딩×{config.DOC_EMBED_WEIGHT} + n-gram×{1 - config.DOC_EMBED_WEIGHT:.1f}"
+              if best else ("텍스트 추출 실패" if query_vec is None else "등록된 기밀 문서 없음"))
+
+    if public_cov >= config.PUBLIC_COVERAGE_ALLOW:
+        # 글자 대부분이 공개 양식(화이트리스트) → 빈 양식·공개 자료
+        decision = risk_policy.evaluate(0.0)
+        method += f" → 공개 양식 일치 {public_cov:.2f} (화이트리스트)"
+
+    # 의미 보조 판정: 글자 비교로는 ALLOW 지만 내용이 같은 경우(의역·형식 변환) → WARNING 으로 올림
+    sem = None
+    if config.USE_SEMANTIC and query_vec is not None and public_cov < config.PUBLIC_COVERAGE_ALLOW:
+        hits = db.search_semantic(text_embedding.embed_semantic(text))
+        if hits:
+            sem = {"document_id": hits[0]["id"], "similarity": hits[0]["similarity"]}
+            if decision.decision == "ALLOW" and sem["similarity"] >= config.SEMANTIC_WARNING_THRESHOLD:
+                decision = risk_policy.evaluate(config.DOC_WARNING_THRESHOLD, warn_th=config.DOC_WARNING_THRESHOLD)
+                method = f"의미 유사도 {sem['similarity']:.3f} ≥ {config.SEMANTIC_WARNING_THRESHOLD} (의역·형식 변환 의심)"
+                hit = next((c for c in candidates if c["document_id"] == sem["document_id"]), None)
+                if hit is None:
+                    doc = db.get_text_document(sem["document_id"])
+                    hit = {"document_id": sem["document_id"], "metadata": doc["metadata"],
+                           "doc_similarity": score, "doc_detail": None}
+                best = hit
     return {
         "matched": best is not None,
         "matched_metadata": best["metadata"] if best else None,
         "doc_similarity": score,
         "doc_detail": best["doc_detail"] if best else None,
         "final_similarity": score,
-        "score_method": f"임베딩×{config.DOC_EMBED_WEIGHT} + n-gram×{1 - config.DOC_EMBED_WEIGHT:.1f}"
-                        if best else ("텍스트 추출 실패" if query_vec is None else "등록된 기밀 문서 없음"),
+        "score_method": method,
+        "semantic": sem,
+        "public_coverage": public_cov,
         "decision": decision.decision,
         "risk_level": decision.risk_level,
         "message": decision.message,

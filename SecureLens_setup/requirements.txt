@@ -30,8 +30,9 @@ opencv-python==5.0.0.93
 # OCR
 pytesseract==0.3.13
 
-# Document parsing (Word / PDF)
+# Document parsing (Word / Excel / PDF)
 python-docx==1.2.0
+openpyxl==3.1.5
 pypdf==6.19.0
 
 # Data / utilities
@@ -42,4 +43,3 @@ python-dotenv==1.2.3
 
 # 테스트 데이터 생성 (data_gen/build.py) — 탐지 시스템 실행에는 필요 없음
 reportlab==5.0.1
-openpyxl==3.1.5

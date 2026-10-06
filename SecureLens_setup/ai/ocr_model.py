@@ -50,6 +50,18 @@ def _join_hangul(text: str) -> str:
     return re.sub(r"(?<=[가-힣]) (?=[가-힣])", "", text)
 
 
+def text_quality(text: str) -> float:
+    """
+    문자(한글·영문) 중 단어처럼 이어진 글자(한글 2자+, 영문 4자+)의 비율 (0~1). 쓰레기 OCR 판별용.
+    숫자는 제외: 잘못된 각도에서 "131013 13807" 같은 숫자 잡음이 많이 읽히기 때문.
+    """
+    letters = len(re.findall(r"[가-힣A-Za-z]", text))
+    if letters == 0:
+        return 0.0
+    good = sum(len(m) for m in re.findall(r"[가-힣]{2,}|[A-Za-z]{4,}", text))
+    return good / letters
+
+
 def _ocr_once(img: Image.Image) -> dict:
     """
     OCR 1회. 신뢰도(conf)가 낮은 단어는 버린다.
@@ -66,29 +78,38 @@ def _ocr_once(img: Image.Image) -> dict:
         words.append(word)
         score += _meaningful_len(word) * conf / 100
     text = _join_hangul(clean_text(" ".join(words)))
-    return {"text": text, "score": score, "chars": _meaningful_len(text)}
+    quality = text_quality(text)
+    # eff: 각도 선택 기준. 쓰레기 글자가 많이 읽힌 각도보다 제대로 된 단어가 읽힌 각도를 고른다.
+    return {"text": text, "score": score, "chars": _meaningful_len(text), "quality": quality,
+            "eff": score * quality}
 
 
 def extract_text(image: Image.Image, try_rotations: bool = True) -> dict:
     """
-    반환: {"text": 정리된 텍스트, "angle": 채택된 보정 각도, "chars": 유효 글자 수}
+    반환: {"text": 정리된 텍스트, "angle": 채택된 보정 각도, "chars": 유효 글자 수,
+           "quality": 글자 품질(0~1), "mirror": 좌우 반전을 되돌렸는지}
     """
     base = _prepare(image)
-    best = {**_ocr_once(base), "angle": 0, "gamma": 1.0}
+    best = {**_ocr_once(base), "angle": 0, "gamma": 1.0, "mirror": False}
 
-    if try_rotations and best["score"] < config.OCR_MIN_CHARS:
+    if try_rotations and (best["score"] < config.OCR_MIN_CHARS or best["quality"] < config.OCR_MIN_QUALITY):
         # 재시도 후보: ① 밝기 과다로 글자가 흐려진 경우 → 감마 보정으로 어둡게
-        #             ② 회전된 경우 → 여러 각도로 되돌리기
+        #             ② 좌우 반전된 경우 → 다시 뒤집기
+        #             ③ 회전된 경우 → 여러 각도로 되돌리기
         g = config.OCR_RETRY_GAMMA
-        retries = [(0, g)] + [(a, 1.0) for a in config.OCR_RETRY_ANGLES]
-        for angle, gamma in retries:
+        retries = ([(0, g, False)] + ([(0, 1.0, True)] if config.OCR_TRY_MIRROR else [])
+                   + [(a, 1.0, False) for a in config.OCR_RETRY_ANGLES])
+        for angle, gamma, mirror in retries:
             img = base if gamma == 1.0 else base.point(lambda p: int(255 * (p / 255) ** gamma))
+            if mirror:
+                img = ImageOps.mirror(img)
             if angle:
                 img = img.rotate(angle, expand=True, fillcolor=255)
             r = _ocr_once(img)
-            if r["score"] > best["score"]:
-                best = {**r, "angle": angle, "gamma": gamma}
-            if best["score"] >= config.OCR_MIN_CHARS * 3:  # 충분히 읽혔으면 조기 종료
+            if r["eff"] > best["eff"]:
+                best = {**r, "angle": angle, "gamma": gamma, "mirror": mirror}
+            # 충분히 (제대로 된 단어로) 읽혔으면 조기 종료
+            if best["eff"] >= config.OCR_MIN_CHARS * 3 and best["quality"] >= config.OCR_MIN_QUALITY:
                 break
 
     if best["chars"] < config.OCR_EMPTY_THRESHOLD:

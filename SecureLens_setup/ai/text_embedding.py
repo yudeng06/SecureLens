@@ -32,6 +32,27 @@ def _chunks(text: str) -> list[str]:
     return [text[i:i + _CHUNK_CHARS] for i in range(0, len(text), _CHUNK_CHARS)] or [""]
 
 
+_sem_model = None
+
+
+def load_semantic_model() -> SentenceTransformer:
+    global _sem_model
+    with _lock:
+        if _sem_model is None:
+            _sem_model = SentenceTransformer(config.SEMANTIC_EMBEDDING_MODEL, device=config.DEVICE)
+    return _sem_model
+
+
+def embed_semantic(text: str) -> np.ndarray | None:
+    """의미 보조 판정용 벡터 (multilingual-e5). 빈 텍스트면 None."""
+    if not text or not text.strip():
+        return None
+    vecs = load_semantic_model().encode([config.SEMANTIC_PREFIX + c for c in _chunks(text)],
+                                        normalize_embeddings=True)
+    v = np.mean(vecs, axis=0)
+    return (v / (np.linalg.norm(v) + 1e-12)).astype(np.float32)
+
+
 def embed_text(text: str) -> np.ndarray | None:
     """텍스트 → 정규화된 벡터. 빈 텍스트면 None."""
     if not text or not text.strip():

@@ -16,7 +16,7 @@ from PIL import Image
 import config
 from ai import clip_model, text_embedding
 from backend import image_transform, ollama_client
-from backend.pipeline import detect, detect_file, register_document, register_file
+from backend.pipeline import detect, detect_file, register_document, register_file, register_public
 from database import chroma_manager as db
 
 st.set_page_config(page_title="SecureLens PoC", page_icon="🔒", layout="wide")
@@ -32,6 +32,8 @@ DECISION_STYLE = {
 def warm_up():
     clip_model.load_model()
     text_embedding.load_model()
+    if config.USE_SEMANTIC:
+        text_embedding.load_semantic_model()
     return True
 
 
@@ -74,7 +76,8 @@ def show_result(result: dict, test_img: Image.Image, test_label: str):
     detail = result["ocr_detail"]
     rows = [
         ("CLIP Image Similarity", f"{result['clip_similarity']:.3f}",
-         f"회전 보정 {result['clip_best_angle']}°" if config.CLIP_ROTATION_TTA else "TTA 꺼짐"),
+         ("좌우 반전 보정" if result['clip_best_angle'] == "mirror" else f"회전 보정 {result['clip_best_angle']}°")
+         if config.CLIP_ROTATION_TTA else "TTA 꺼짐"),
         ("OCR Similarity", fmt(result["ocr_similarity"]),
          f"임베딩 {detail['embedding']:.3f} / n-gram {detail['ngram']:.3f}" if detail else "-"),
         ("Final Similarity", f"{result['final_similarity']:.3f}", result["score_method"]),
@@ -85,7 +88,8 @@ def show_result(result: dict, test_img: Image.Image, test_label: str):
     st.table(pd.DataFrame(rows, columns=["항목", "값", "비고"]).set_index("항목"))
     decision_box(result)
     st.caption(f"처리 시간 {result['elapsed_sec']:.1f}s · "
-               f"정책: BLOCK ≥ {config.BLOCK_THRESHOLD} / WARNING ≥ {config.WARNING_THRESHOLD}")
+               f"정책: BLOCK ≥ {config.IMAGE_BLOCK_THRESHOLD} / WARNING ≥ {config.WARNING_THRESHOLD} "
+               f"(CLIP 단독: BLOCK ≥ {config.CLIP_ONLY_BLOCK_THRESHOLD} / WARNING ≥ {config.CLIP_ONLY_WARNING_THRESHOLD})")
 
     with st.expander("OCR 추출 텍스트 비교"):
         a, b = st.columns(2)
@@ -100,7 +104,7 @@ def show_result(result: dict, test_img: Image.Image, test_label: str):
             st.dataframe(pd.DataFrame([{
                 "문서": c["document_id"], "CLIP": round(c["clip_similarity"], 3),
                 "OCR": None if c["ocr_similarity"] is None else round(c["ocr_similarity"], 3),
-                "최종": round(c["final_similarity"], 3),
+                "최종": round(c["final_similarity"], 3), "판정": c["decision"],
             } for c in result["candidates"]]), hide_index=True)
 
     if st.button("🤖 Ollama(LLM)로 관리자 보고서 생성", key="ollama_btn"):
@@ -122,7 +126,9 @@ with st.sidebar:
     ok, msg = ollama_client.is_available()
     (st.success if ok else st.warning)(msg)
     st.write(f"**가중치**: CLIP {config.CLIP_WEIGHT} / OCR {config.OCR_WEIGHT}")
-    st.write(f"**정책**: BLOCK ≥ {config.BLOCK_THRESHOLD}, WARNING ≥ {config.WARNING_THRESHOLD}")
+    st.write(f"**정책(이미지)**: BLOCK ≥ {config.IMAGE_BLOCK_THRESHOLD}, WARNING ≥ {config.WARNING_THRESHOLD}"
+             f" · CLIP 단독 BLOCK ≥ {config.CLIP_ONLY_BLOCK_THRESHOLD}, WARNING ≥ {config.CLIP_ONLY_WARNING_THRESHOLD}")
+    st.write(f"**정책(문서)**: BLOCK ≥ {config.BLOCK_THRESHOLD}, WARNING ≥ {config.DOC_WARNING_THRESHOLD}")
 
     st.divider()
     st.header("📁 등록된 기밀 문서")
@@ -138,7 +144,7 @@ with st.sidebar:
         st.caption("아직 등록된 문서가 없습니다.")
     files = db.list_text_documents()
     if files:
-        st.caption("문서 파일 (Word·PDF·코드)")
+        st.caption("문서 파일 (Word·Excel·PDF·코드)")
         st.dataframe(pd.DataFrame([{"ID": d["document_id"], "파일": d["file_name"],
                                     "등급": d["security_level"]} for d in files]), hide_index=True)
 
@@ -146,7 +152,7 @@ st.title("🔒 SecureLens · 이미지 변형 우회 기밀유출 탐지 PoC")
 st.caption("CLIP 이미지 임베딩 + OCR 텍스트 유사도 → ChromaDB 검색 → 위험도 정책 판정 (테스트용 가상 문서만 사용)")
 
 tab_demo, tab_upload, tab_compare, tab_files = st.tabs(
-    ["🧪 등록 · 우회 테스트", "👤 직원 이미지 업로드", "📊 변형별 비교표", "📄 문서 파일 (Word·PDF·코드)"])
+    ["🧪 등록 · 우회 테스트", "👤 직원 이미지 업로드", "📊 변형별 비교표", "📄 문서 파일 (Word·Excel·PDF·코드)"])
 
 # ── 탭 1: 등록 + 변형 테스트 ──────────────────────
 with tab_demo:
@@ -278,6 +284,22 @@ with tab_files:
                 except ValueError as e:
                     st.error(str(e))
 
+        with st.expander("공개 양식(화이트리스트) 등록 — 표준 빈 양식·공개 자료"):
+            st.caption("여기 등록한 글자는 '모든 문서에 공통인 글자'로 취급되어 기밀 판정 근거에서 빠집니다. "
+                       "(빈 결재 양식 캡처가 기밀로 오탐되는 것을 방지)")
+            p_name = st.text_input("양식 이름", value="표준 품의서 양식", key="p_name")
+            p_up = st.file_uploader("공개 양식 파일 (문서 또는 이미지)",
+                                    type=config.DOC_UPLOAD_TYPES + ["png", "jpg", "jpeg"], key="p_up")
+            if p_up and st.button("공개 양식 등록", key="p_btn"):
+                try:
+                    r = register_public(p_up.getvalue(), p_up.name, p_name)
+                    st.success(f"✅ {r['public_id']} 등록 완료 (텍스트 {r['text_chars']}자)")
+                except ValueError as e:
+                    st.error(str(e))
+            pubs = db.list_public()
+            if pubs:
+                st.dataframe(pd.DataFrame(pubs), hide_index=True)
+
     with right:
         st.subheader("② 직원 파일 업로드 검사")
         q_up = st.file_uploader("검사할 파일", type=config.DOC_UPLOAD_TYPES, key="f_detect")
@@ -297,6 +319,8 @@ with tab_files:
             ("Document Similarity", f"{fr['doc_similarity']:.3f}", fr["score_method"]),
             ("  └ 임베딩 (의미)", f"{d['embedding']:.3f}" if d else "-", "내용이 비슷한지"),
             ("  └ n-gram 포함률", f"{d['ngram']:.3f}" if d else "-", "원문 문장이 그대로 들어있는지"),
+            ("의미 유사도 (e5)", f"{fr['semantic']['similarity']:.3f} · {fr['semantic']['document_id']}"
+             if fr.get("semantic") else "-", f"≥ {config.SEMANTIC_WARNING_THRESHOLD} 이면 WARNING (의역·형식 변환)"),
             ("Security Level", meta["security_level"] if meta else "-", ""),
             ("Decision", fr["decision"], ""),
         ]

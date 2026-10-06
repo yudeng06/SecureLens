@@ -32,6 +32,7 @@ DEVICE = "cpu"                      # GPU가 있으면 "cuda"
 # (Test-Time Augmentation). 끄면 업로드 이미지 그대로 1번만 비교한다.
 CLIP_ROTATION_TTA = True
 CLIP_TTA_ANGLES = [0, 45, -45, 90, -90, 180]
+CLIP_TTA_MIRROR = True              # 좌우 반전 이미지도 함께 임베딩 (반전 캡처 우회 대응, 키 "mirror")
 
 # ──────────────────────────────────────────────
 # 3. OCR (Tesseract - Python 내부에서 실행)
@@ -42,11 +43,17 @@ TESSERACT_CMD = (r"C:\Program Files\Tesseract-OCR\tesseract.exe" if IS_WINDOWS
 OCR_LANG = "kor+eng"
 OCR_MAX_SIDE = 2400                 # OCR 전에 긴 변을 이 크기로 축소 (CPU 속도용)
 # 0°에서 글자가 거의 안 읽히면 아래 각도들로 다시 시도 (회전 이미지 대응)
-OCR_RETRY_ANGLES = [-45, 45, 90, -90, 180]
+# ±15°·±30° 는 2026-10-05 추가: 살짝 기울인 캡처(15° 회전)가 OCR 실패 → CLIP 단독 판정으로 넘어가던 문제
+OCR_RETRY_ANGLES = [-15, 15, -30, 30, -45, 45, 90, -90, 180]
 OCR_MIN_CHARS = 60                  # 신뢰도 가중 글자 수가 이보다 적으면 "읽기 실패"로 보고 재시도
 OCR_RETRY_GAMMA = 3.0               # 밝기 과다(글자 흐림) 이미지 재시도 시 감마 보정값 (>1 이면 어둡게)
 OCR_MIN_CONF = 50                  # Tesseract 단어 신뢰도(0~100) 이 값 미만은 버림
 OCR_EMPTY_THRESHOLD = 10            # 최종 텍스트가 이보다 짧으면 "OCR 결과 없음" 처리
+# 글자 품질: 문자(한글·영문) 중 '단어처럼 이어진 글자'(한글 2자+·영문 4자+)의 비율.
+# 좌우 반전·90° 회전 이미지는 0°에서도 "fic HW Rl loly" 같은 쓰레기 글자가 신뢰도 50 이상으로 읽혀
+# 재시도를 건너뛰던 문제(2026-10-06) → 품질이 이 값보다 낮으면 재시도하고, 각도 선택도 '글자 수 × 품질'로 한다.
+OCR_MIN_QUALITY = 0.5
+OCR_TRY_MIRROR = True               # 재시도 후보에 좌우 반전 이미지 포함 (반전 캡처 우회 대응)
 
 # ──────────────────────────────────────────────
 # 4. Text Embedding (OCR 텍스트 → 벡터)
@@ -61,17 +68,31 @@ TEXT_EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12
 #     반면 n-gram 포함률은 무관 문서 0.0~0.03 / 실제 유출 0.4~0.9 로 변별력이 높음 → n-gram 비중을 높게
 OCR_EMBED_WEIGHT = 0.3
 CHAR_NGRAM = 3
+# OCR n-gram 도 문서 경로처럼 1/sqrt(문서 빈도) 가중 → 빈 결재 양식처럼 '양식 문구만 같은' 이미지의 OCR 점수 감소
 
 # ──────────────────────────────────────────────
-# 4-1. 문서 파일 (Word / PDF / 소스코드) 텍스트 탐지
+# 4-1. 문서 파일 (Word / Excel / PDF / 소스코드) 텍스트 탐지
 # ──────────────────────────────────────────────
 # 이미지가 아닌 첨부파일은 파일 안의 텍스트를 직접 추출해서 OCR 유사도와 같은 방식으로 비교한다.
 #   문서 유사도 = 임베딩 코사인 × W + 글자 n-gram 포함률 × (1-W)
 # ※ 실측(step10): 변형 문서 0.96~1.00 / 무관 문서 0.05~0.27
 DOC_EMBED_WEIGHT = 0.3
+# n-gram 은 1/sqrt(문서 빈도) 로 가중 (similarity.ngram_containment) → 양식·문법 공통 조각의 영향 감소
+# 문서 경로 WARNING 임계값: 가중 후 점수가 전체적으로 낮아지므로 별도 값 사용
+#   실측(dataset_hanbit, 2026-10-05): 무관 문서 최대 0.64 (가중 전 0.72) → 0.65 에서 탐지율 유지·오탐 0%
+DOC_WARNING_THRESHOLD = 0.65
+
+# 의미(semantic) 보조 판정: 의역·형식 변환처럼 글자는 달라졌지만 내용이 같은 유출 대응 (2026-10-06)
+#  - 위 MiniLM 은 무관 문서끼리도 0.8 이 나와 의역(평균 0.74)과 구분이 안 됨
+#  - multilingual-e5-small 은 hard 변형(의역·번역·이식·JSON 변환)의 정답 원본을 100% 1순위로 찾음
+#  - 실측: 무관 문서 최대 0.951 → 0.955 이상이면 WARNING (calib·test 모두 오탐 0%), 의미 근거만으로는 BLOCK 하지 않음
+USE_SEMANTIC = True
+SEMANTIC_EMBEDDING_MODEL = "intfloat/multilingual-e5-small"
+SEMANTIC_PREFIX = "query: "          # e5 모델 규칙: 대칭 비교는 양쪽 모두 "query: " 접두어
+SEMANTIC_WARNING_THRESHOLD = 0.955
 CODE_EXTENSIONS = [".py", ".java", ".js", ".ts", ".c", ".cpp", ".h", ".cs", ".go", ".kt", ".sql"]
 TEXT_EXTENSIONS = [".txt", ".md", ".csv", ".json"]
-DOC_UPLOAD_TYPES = ["docx", "pdf"] + [e[1:] for e in CODE_EXTENSIONS + TEXT_EXTENSIONS]
+DOC_UPLOAD_TYPES = ["docx", "xlsx", "pdf"] + [e[1:] for e in CODE_EXTENSIONS + TEXT_EXTENSIONS]
 
 # ──────────────────────────────────────────────
 # 5. 최종 유사도 가중치
@@ -83,8 +104,32 @@ OCR_WEIGHT = 0.3
 # ──────────────────────────────────────────────
 # 6. 위험도 정책 (임계값만 바꾸면 정책이 바뀜)
 # ──────────────────────────────────────────────
-BLOCK_THRESHOLD = 0.85
-WARNING_THRESHOLD = 0.70
+BLOCK_THRESHOLD = 0.85            # 문서 파일 경로 BLOCK
+WARNING_THRESHOLD = 0.70          # 이미지(CLIP+OCR) 경로 WARNING (문서 경로는 DOC_WARNING_THRESHOLD)
+
+# 이미지 경로 (dataset_hanbit 실측으로 보정, 2026-10-05 / 근거: README_PoC.md "6주차 개선")
+#  - 글자 증거가 있는(CLIP+OCR) 경우: OCR 가중 n-gram 으로 양식 오탐이 줄어 BLOCK 을 0.80 으로 낮춰도 음성 BLOCK 이 늘지 않음
+#  - 글자 증거가 없는(CLIP 단독) 경우: 무관 사진·빈 종이도 0.70~0.74 가 나오므로 별도 임계값.
+#    0.95 이상(거의 동일한 이미지)일 때만 BLOCK, 그 외는 관리자 승인(WARNING)으로 보냄
+IMAGE_BLOCK_THRESHOLD = 0.80
+CLIP_ONLY_WARNING_THRESHOLD = 0.78
+CLIP_ONLY_BLOCK_THRESHOLD = 0.95
+
+# 글자 근거 규칙 (2026-10-06, 이미지 경로)
+#  업로드 이미지의 글자가 '제대로' 읽혔을 때(품질 ≥ OCR_MIN_QUALITY, 3-gram ≥ IMAGE_TEXT_MIN_NGRAMS)
+#  ① 후보와 겹치는 글자 중 '그 문서에만 있는 내용'(문서 빈도 1, 공개 양식 제외)이 IMAGE_MIN_UNIQUE 미만
+#     → 모양이 비슷해도 다른 문서(빈 양식·같은 템플릿의 다른 문서)로 보고 ALLOW
+#  ② 후보 쪽에 글자가 없으면 모양(CLIP)만으로는 판정하지 않음 (CLIP_ONLY_BLOCK 이상일 때만 WARNING)
+#  값은 dataset_hanbit calib 세트로 정함 (README_PoC.md "6주차 개선 2")
+IMAGE_TEXT_MIN_NGRAMS = 10
+IMAGE_MIN_UNIQUE = 0.04
+
+# 공개 양식 화이트리스트: 회사 표준 빈 양식·공개 자료를 등록하면, 그 글자는 '모든 문서에 공통인 글자'로 취급
+# (문서 빈도에 WHITELIST_DF 를 더함 → 가중치↓, 고유 내용에서 제외). 설계안의 '공개 자료 화이트리스트' 구현
+WHITELIST_DF = 10
+# 업로드 글자의 이 비율 이상이 공개 양식에 들어 있으면 공개 양식 자체(빈 양식)로 보고 ALLOW
+#  실측: 기밀 변형본은 최대 0.15(문서)/0.32(이미지), 빈 양식은 0.70~1.0
+PUBLIC_COVERAGE_ALLOW = 0.6
 
 POLICY_MESSAGES = {
     "BLOCK": "기밀정보 유출 위험이 높아 업로드가 차단되었습니다.",
@@ -101,6 +146,8 @@ SECURITY_LEVELS = ["1급 기밀", "2급 기밀", "3급 기밀"]
 CHROMA_IMAGE_COLLECTION = "confidential_images"   # CLIP 이미지 벡터
 CHROMA_TEXT_COLLECTION = "confidential_texts"     # OCR 텍스트 벡터
 CHROMA_DOC_COLLECTION = "confidential_docs"       # 문서 파일(Word/PDF/코드) 텍스트 벡터
+CHROMA_SEM_COLLECTION = "confidential_docs_sem"   # 문서 파일 의미 벡터 (multilingual-e5, 의역 대응)
+CHROMA_PUBLIC_COLLECTION = "public_whitelist"     # 공개 양식·공개 자료 (기밀 아님, 문서 빈도 보정용)
 SEARCH_TOP_K = 3
 
 # ──────────────────────────────────────────────

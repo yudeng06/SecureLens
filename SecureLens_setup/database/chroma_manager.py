@@ -45,6 +45,49 @@ def doc_collection():
     return _collection(config.CHROMA_DOC_COLLECTION)
 
 
+def sem_collection():
+    return _collection(config.CHROMA_SEM_COLLECTION)
+
+
+def public_collection():
+    return _collection(config.CHROMA_PUBLIC_COLLECTION)
+
+
+def add_public(public_id: str, name: str, file_name: str, text: str, vec: np.ndarray) -> None:
+    """공개 양식(화이트리스트) 1건 등록."""
+    public_collection().upsert(ids=[public_id], embeddings=[vec.tolist()], documents=[text],
+                               metadatas=[{"public_id": public_id, "name": name, "file_name": file_name}])
+
+
+def public_texts() -> dict[str, str]:
+    r = public_collection().get(include=["documents"])
+    return dict(zip(r["ids"], r["documents"]))
+
+
+def list_public() -> list[dict]:
+    r = public_collection().get(include=["metadatas"])
+    return sorted(r["metadatas"], key=lambda m: m["public_id"])
+
+
+def delete_public(public_id: str) -> None:
+    public_collection().delete(ids=[public_id])
+
+
+def add_semantic_vector(document_id: str, vec: np.ndarray, metadata: dict) -> None:
+    sem_collection().upsert(ids=[document_id], embeddings=[vec.tolist()], metadatas=[metadata])
+
+
+def search_semantic(query_vec: np.ndarray, top_k: int = 1) -> list[dict]:
+    """의미 벡터 검색. 등록 시 의미 벡터를 만들지 않은 예전 DB 라면 빈 목록."""
+    col = sem_collection()
+    n = col.count()
+    if n == 0:
+        return []
+    res = col.query(query_embeddings=[query_vec.tolist()], n_results=min(top_k, n))
+    return [{"id": i, "similarity": 1.0 - d, "metadata": m}
+            for i, d, m in zip(res["ids"][0], res["distances"][0], res["metadatas"][0])]
+
+
 def add_document(
     document_id: str,
     document_name: str,
@@ -158,6 +201,18 @@ def get_text_document(document_id: str) -> dict | None:
     }
 
 
+def ocr_texts() -> dict[str, str]:
+    """등록된 기밀 이미지의 {ID: OCR 텍스트} (OCR 결과가 있는 것만)."""
+    r = text_collection().get(include=["documents"])
+    return dict(zip(r["ids"], r["documents"]))
+
+
+def text_document_texts() -> dict[str, str]:
+    """등록된 문서 파일 전체의 {ID: 원문} (n-gram 문서 빈도 계산용)."""
+    r = doc_collection().get(include=["documents"])
+    return dict(zip(r["ids"], r["documents"]))
+
+
 def list_text_documents() -> list[dict]:
     r = doc_collection().get(include=["metadatas"])
     return sorted(r["metadatas"], key=lambda m: m["document_id"])
@@ -172,12 +227,13 @@ def delete_document(document_id: str) -> None:
     image_collection().delete(ids=[document_id])
     text_collection().delete(ids=[document_id])
     doc_collection().delete(ids=[document_id])
+    sem_collection().delete(ids=[document_id])
 
 
 def reset_all() -> None:
     client = get_client()
     for name in (config.CHROMA_IMAGE_COLLECTION, config.CHROMA_TEXT_COLLECTION,
-                 config.CHROMA_DOC_COLLECTION):
+                 config.CHROMA_DOC_COLLECTION, config.CHROMA_SEM_COLLECTION, config.CHROMA_PUBLIC_COLLECTION):
         try:
             client.delete_collection(name)
         except Exception:

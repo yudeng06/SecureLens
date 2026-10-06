@@ -12,7 +12,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from PIL import Image
 
 from backend import ollama_client
-from backend.pipeline import detect, detect_file, register_document, register_file
+from backend.pipeline import detect, detect_file, register_document, register_file, register_public
 from database import chroma_manager as db
 
 app = FastAPI(title="SecureLens API")
@@ -61,7 +61,7 @@ async def detect_upload(file: UploadFile = File(...), explain: bool = False):
     return out
 
 
-# ── 문서 파일 (Word / PDF / 소스코드) ──────────────────
+# ── 문서 파일 (Word / Excel / PDF / 소스코드) ──────────────────
 @app.get("/files")
 def files():
     return db.list_text_documents()
@@ -72,6 +72,20 @@ async def register_file_upload(document_id: str = Form(...), document_name: str 
                                security_level: str = Form(...), file: UploadFile = File(...)):
     try:
         return register_file(await file.read(), document_id, document_name, security_level, file.filename)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+# ── 공개 양식 화이트리스트 (기밀 아님: 표준 빈 양식·공개 자료) ──────────
+@app.get("/public")
+def public_list():
+    return db.list_public()
+
+
+@app.post("/register_public")
+async def register_public_upload(name: str = Form(...), file: UploadFile = File(...)):
+    try:
+        return register_public(await file.read(), file.filename, name)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 

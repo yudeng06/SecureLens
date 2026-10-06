@@ -1,12 +1,14 @@
 """
-문서 파일 텍스트 추출 모듈 (Word / PDF / 소스코드·텍스트)
+문서 파일 텍스트 추출 모듈 (Word / Excel / PDF / 소스코드·텍스트)
 
 - 이미지가 아닌 첨부파일은 CLIP·OCR 대신 '파일 안의 텍스트'를 직접 꺼내 비교한다.
 - .docx 는 본문 문단과 표를 문서 순서대로 읽는다. (표 안의 수치가 기밀인 경우가 많음)
+- .xlsx 는 모든 시트의 셀 값을 행 단위로 읽는다. (.docx 표와 같은 "a | b | c" 형식 → n-gram 비교가 일관됨)
 - 문서 안에 삽입된 그림은 현재 읽지 않는다. (필요하면 이미지 탐지 경로로 별도 검사)
 """
 from __future__ import annotations
 
+import datetime
 import io
 from pathlib import Path
 
@@ -29,6 +31,33 @@ def _docx_text(data: bytes) -> str:
     return "\n".join(line for line in lines if line.strip())
 
 
+def _cell_str(v) -> str:
+    if v is None:
+        return ""
+    if isinstance(v, float) and v.is_integer():
+        return str(int(v))  # 엑셀이 정수를 1234.0 으로 돌려주는 경우 → 원문(csv/docx)과 같은 "1234"
+    if isinstance(v, datetime.datetime) and v.time() == datetime.time(0):
+        return v.date().isoformat()  # 날짜 셀 "2020-08-27 00:00:00" → "2020-08-27"
+    return str(v).strip()
+
+
+def _xlsx_text(data: bytes) -> str:
+    from openpyxl import load_workbook
+
+    # data_only=True: 수식 대신 마지막으로 계산·저장된 값을 읽음
+    wb = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+    lines = []
+    for ws in wb.worksheets:
+        for row in ws.iter_rows(values_only=True):
+            cells = [_cell_str(v) for v in row]
+            while cells and not cells[-1]:
+                cells.pop()
+            if any(cells):
+                lines.append(" | ".join(cells))
+    wb.close()
+    return "\n".join(lines)
+
+
 def _pdf_text(data: bytes) -> str:
     from pypdf import PdfReader
 
@@ -48,7 +77,7 @@ def _plain_text(data: bytes) -> str:
 def file_type(file_name: str) -> str:
     """확장자로 문서 종류 판별: document / code / text. 지원하지 않으면 ValueError."""
     ext = Path(file_name).suffix.lower()
-    if ext in (".docx", ".pdf"):
+    if ext in (".docx", ".xlsx", ".pdf"):
         return "document"
     if ext in config.CODE_EXTENSIONS:
         return "code"
@@ -63,6 +92,8 @@ def extract_text(data: bytes, file_name: str) -> str:
     file_type(file_name)  # 지원 형식 검사
     if ext == ".docx":
         return _docx_text(data)
+    if ext == ".xlsx":
+        return _xlsx_text(data)
     if ext == ".pdf":
         return _pdf_text(data)
     return _plain_text(data)

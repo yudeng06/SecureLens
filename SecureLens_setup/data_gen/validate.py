@@ -1,7 +1,7 @@
 """
 dataset_hanbit 검증 + 베이스라인 측정 (현재 SecureLens 파이프라인 그대로 사용)
 - 임시 ChromaDB(스크래치 폴더)에 등록하므로 git 으로 관리되는 database/chroma_db 는 건드리지 않는다.
-실행: python data_gen/validate.py text     # 문서·코드·개인정보 (수 분)
+실행: python data_gen/validate.py text     # 문서·코드·개인정보 (수 분)  [--no-whitelist: 공개 양식 등록 없이]
       python data_gen/validate.py image    # 이미지 CLIP+OCR (수십 분)
       python data_gen/validate.py image_variants   # 등록용 변형본까지 함께 등록 (팀 리스크 공식의 T 계산용)
 결과: dataset_hanbit/baseline/results_{text|image}.csv + 콘솔 요약
@@ -28,7 +28,23 @@ from backend import pipeline  # noqa: E402
 
 DS = ROOT / "dataset_hanbit"
 OUT = DS / "baseline"
-SUPPORTED = {".docx", ".pdf", ".txt", ".md", ".csv", ".json", *config.CODE_EXTENSIONS}
+# 공개 양식 화이트리스트 (회사가 표준 빈 양식을 '공개'로 등록했다는 가정, 2026-10-06~)
+# ※ 이 3개 파일 자체도 음성 쿼리이므로, 화이트리스트 조건의 결과임을 보고서에 명시할 것. 끄려면 --no-whitelist
+WHITELIST = ["queries/negative/hard/NEG__approval_template_blank.docx",
+             "queries/negative/hard/NEG__proposal_template_blank.docx",
+             "queries/negative/hard/NEG__business_plan_template_blank.txt"]
+USE_WHITELIST = "--no-whitelist" not in sys.argv
+
+
+def register_whitelist():
+    if USE_WHITELIST:
+        for f in WHITELIST:
+            p = DS / f
+            pipeline.register_public(p.read_bytes(), p.name, "표준 양식 (공개)")
+        print(f"공개 양식 화이트리스트 {len(WHITELIST)}건 등록", flush=True)
+
+
+SUPPORTED = {".docx", ".xlsx", ".pdf", ".txt", ".md", ".csv", ".json", *config.CODE_EXTENSIONS}
 
 
 def summarize(df: pd.DataFrame, name: str):
@@ -49,6 +65,7 @@ def summarize(df: pd.DataFrame, name: str):
 
 
 def run_text():
+    register_whitelist()
     assets = pd.read_csv(DS / "manifest/assets.csv")
     queries = pd.read_csv(DS / "manifest/queries.csv")
     for a in assets.itertuples():
@@ -77,14 +94,20 @@ def run_text():
 
 def run_image(with_variants: bool = False):
     """with_variants=True: 원본 + 등록용 변형본(회전·크롭·밝기·캡처재촬영)을 'asset_id#변형' ID로 함께 등록."""
+    register_whitelist()
     assets = pd.read_csv(DS / "manifest/assets.csv").fillna("")
     queries = pd.read_csv(DS / "manifest/queries.csv")
     if with_variants:
         title = dict(zip(assets.asset_id, assets.title))
         level = dict(zip(assets.asset_id, assets.confidentiality_level))
-        for v in pd.read_csv(DS / "manifest/registry_variants.csv").itertuples():
-            pipeline.register_document(Image.open(DS / v.file).convert("RGB"), f"{v.asset_id}#{v.variant_type}",
-                                       title[v.asset_id], level[v.asset_id], Path(v.file).name)
+        orig_ocr = {}  # 변형본은 원본 OCR 텍스트를 공유 (회전·크롭 변형본은 OCR 이 실패해 CLIP 단독 판정이 되던 문제)
+        rv = pd.read_csv(DS / "manifest/registry_variants.csv")
+        for v in sorted(rv.itertuples(), key=lambda v: v.variant_type != "원본"):
+            r = pipeline.register_document(Image.open(DS / v.file).convert("RGB"), f"{v.asset_id}#{v.variant_type}",
+                                           title[v.asset_id], level[v.asset_id], Path(v.file).name,
+                                           ocr_text=orig_ocr.get(v.asset_id))
+            if v.variant_type == "원본":
+                orig_ocr[v.asset_id] = r["ocr_text"]
     else:
         for a in assets.itertuples():
             src = DS / a.file if a.file.endswith(".png") else (DS / a.page_image if a.page_image else None)
