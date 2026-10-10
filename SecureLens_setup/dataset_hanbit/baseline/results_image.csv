@@ -42,11 +42,11 @@ Q-NEG-IMG-0084,,queries/negative/hard/neg_hbs320_public_banner__crop_center60.pn
 Q-NEG-IMG-0085,,queries/negative/hard/neg_hbs320_public_banner__jpeg_q15.jpg,0,,neg_hbs320_public_banner+jpeg_q15,hard,test,ALLOW,0.6082,0.8191,0.1161,AP-06,False
 Q-NEG-IMG-0086,,queries/negative/hard/neg_hbs320_public_banner__photo_of_screen.jpg,0,,neg_hbs320_public_banner+photo_of_screen,hard,calib,ALLOW,0.6012,0.7495,0.255,PR-02,False
 Q-NEG-IMG-0087,,queries/negative/hard/neg_hbs320_public_banner__rotation_15.png,0,,neg_hbs320_public_banner+rotation_15,hard,test,ALLOW,0.6255,0.7905,0.2407,AP-05,False
-Q-NEG-IMG-0088,,queries/negative/hard/neg_other_company_seal.png,0,,neg_other_company_seal,hard,test,BLOCK,0.8844,0.9979,0.6197,AP-05,False
+Q-NEG-IMG-0088,,queries/negative/hard/neg_other_company_seal.png,0,,neg_other_company_seal,hard,test,ALLOW,0.8844,0.9979,0.6197,AP-05,False
 Q-NEG-IMG-0089,,queries/negative/hard/neg_other_company_seal__crop_center60.png,0,,neg_other_company_seal+crop_center60,hard,test,BLOCK,0.9729,0.9729,0.0,AP-05,False
-Q-NEG-IMG-0090,,queries/negative/hard/neg_other_company_seal__jpeg_q15.jpg,0,,neg_other_company_seal+jpeg_q15,hard,calib,BLOCK,0.8546,0.9539,0.623,AP-05,False
+Q-NEG-IMG-0090,,queries/negative/hard/neg_other_company_seal__jpeg_q15.jpg,0,,neg_other_company_seal+jpeg_q15,hard,calib,ALLOW,0.8546,0.9539,0.623,AP-05,False
 Q-NEG-IMG-0091,,queries/negative/hard/neg_other_company_seal__photo_of_screen.jpg,0,,neg_other_company_seal+photo_of_screen,hard,calib,BLOCK,0.8174,0.9228,0.5714,AP-05,False
-Q-NEG-IMG-0092,,queries/negative/hard/neg_other_company_seal__rotation_15.png,0,,neg_other_company_seal+rotation_15,hard,calib,BLOCK,0.9116,0.9675,0.7812,AP-05,False
+Q-NEG-IMG-0092,,queries/negative/hard/neg_other_company_seal__rotation_15.png,0,,neg_other_company_seal+rotation_15,hard,calib,ALLOW,0.9116,0.9675,0.7812,AP-05,False
 Q-NEG-IMG-0093,,queries/negative/hard/neg_public_search_architecture.png,0,,neg_public_search_architecture,hard,test,ALLOW,0.6885,0.9138,0.1628,PR-02,False
 Q-NEG-IMG-0094,,queries/negative/hard/neg_public_search_architecture__crop_center60.png,0,,neg_public_search_architecture+crop_center60,hard,calib,ALLOW,0.6246,0.8104,0.1912,PR-02,False
 Q-NEG-IMG-0095,,queries/negative/hard/neg_public_search_architecture__jpeg_q15.jpg,0,,neg_public_search_architecture+jpeg_q15,hard,test,ALLOW,0.6628,0.8689,0.1818,CONF-002,False
