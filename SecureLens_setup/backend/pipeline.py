@@ -18,7 +18,7 @@ from PIL import Image
 
 import config
 from ai import clip_model, document_parser, ocr_model, text_embedding
-from backend import risk_engine, risk_policy, similarity
+from backend import audit_log, risk_engine, risk_policy, similarity
 from database import chroma_manager as db
 
 
@@ -56,6 +56,20 @@ def register_document(image: Image.Image, document_id: str, document_name: str,
     }
 
 
+def _company_mismatch(query_text: str, asset_text: str) -> bool:
+    """회사명 불일치 규칙 (7주차): 인감·로고처럼 글자가 짧은 자산에 우리 회사명이 있는데,
+    업로드 글자에는 회사 표기(주식회사·대표이사 등)만 있고 우리 회사명 조각(2글자)이 하나도 없으면 다른 회사로 본다."""
+    q = re.sub(r"\s+", "", query_text or "")
+    a = re.sub(r"\s+", "", asset_text or "")
+    if not q or not a or len(a) > config.SHORT_ASSET_MAX_CHARS or not re.search(config.COMPANY_MARKERS, q):
+        return False
+    ours = [n for n in config.COMPANY_NAMES if n.lower() in a.lower()]
+    if not ours:
+        return False
+    pieces = {n.lower()[i:i + 2] for n in ours for i in range(len(n) - 1)}
+    return not any(p in q.lower() for p in pieces)
+
+
 _ocr_freq_cache: tuple[tuple, object] | None = None
 
 
@@ -74,6 +88,13 @@ def _ocr_doc_freq():
     return _ocr_freq_cache[1], _ocr_freq_cache[2]
 
 
+def _log(result: dict, kind: str, user_id: str | None, file_name: str | None, data: bytes | None,
+         channel: str | None) -> dict:
+    """보안팀 감사 로그 기록 (요구사항 다). 기록 항목은 result["audit"] 로도 돌려준다."""
+    result["audit"] = audit_log.record(result, kind, user_id, file_name, data, channel)
+    return result
+
+
 def _apply_risk(result: dict, kind: str, user_id: str | None) -> dict:
     """
     유사도 판정 결과에 리스크 공식(R = 100·M·S·(0.5L+0.25P+0.25T))을 적용해 최종 판정을 바꾼다.
@@ -89,7 +110,20 @@ def _apply_risk(result: dict, kind: str, user_id: str | None) -> dict:
     return result
 
 
-def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None = None) -> dict:
+def reassess(result: dict, user_id: str | None, file_name: str | None = None, data: bytes | None = None,
+             channel: str | None = None) -> dict:
+    """같은 파일을 다른 사람이 보낸 경우: 유사도 단계(CLIP·OCR·n-gram)는 그대로 쓰고 리스크 공식만 다시 계산.
+    (시연·일괄 평가에서 같은 이미지를 사용자 수만큼 다시 임베딩하지 않기 위함. 감사 로그는 건마다 남긴다)"""
+    kind = "image" if "clip_similarity" in result else "file"
+    d = result.get("similarity_decision", result["decision"])
+    r = {**result, "decision": d, "risk_level": config.RISK_LEVELS[d], "message": config.POLICY_MESSAGES[d]}
+    _apply_risk(r, kind, user_id)
+    return _log(r, kind, user_id, file_name, data, channel)
+
+
+def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None = None,
+           file_name: str | None = None, data: bytes | None = None, channel: str | None = None) -> dict:
+    """이미지 탐지. file_name·data(원본 바이트, 해시용)·channel 은 감사 로그에만 쓰인다."""
     t0 = time.perf_counter()
     use_tta = config.CLIP_ROTATION_TTA if use_tta is None else use_tta
     image = clip_model.rotate_white(image, 0)
@@ -133,6 +167,10 @@ def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None 
             # 규칙 ⓪: 글자 대부분이 공개 양식 → 빈 양식·공개 자료로 보고 ALLOW
             decision = risk_policy.evaluate(0.0)
             method += f" → 공개 양식 일치 {public_cov:.2f} (화이트리스트)"
+        elif ocr.get("quality", 1.0) >= config.OCR_MIN_QUALITY and _company_mismatch(ocr["text"], doc["metadata"]["ocr_text"]):
+            # 규칙 ⓪-1 (7주차): 인감·로고류 자산인데 업로드 글자의 회사명이 다름 → 타사 인감·로고
+            decision = risk_policy.evaluate(0.0)
+            method += " → 회사명 불일치 (타사 인감·로고로 판단)"
         elif text_reliable and ocr_res is not None:
             # 규칙 ①: 글자는 읽혔는데 이 문서만의 내용이 거의 없음 → 다른 문서 (빈 양식·같은 템플릿)
             unique = similarity.unique_match_ratio(ocr["text"], doc["metadata"]["ocr_text"], ocr_freq)
@@ -162,7 +200,7 @@ def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None 
 
     if not candidates:
         decision = risk_policy.evaluate(0.0)
-        return _apply_risk({
+        result = _apply_risk({
             "matched": False, "matched_metadata": None,
             "clip_similarity": 0.0, "clip_best_angle": 0, "ocr_similarity": None,
             "ocr_detail": None, "final_similarity": 0.0, "score_method": "등록된 기밀 문서 없음",
@@ -171,6 +209,7 @@ def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None 
             "query_ocr_angle": ocr["angle"], "candidates": [],
             "elapsed_sec": time.perf_counter() - t0,
         }, "image", user_id)
+        return _log(result, "image", user_id, file_name, data, channel)
 
     best = candidates[0]
     d = best["decision"]
@@ -194,7 +233,7 @@ def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None 
     }
     _apply_risk(result, "image", user_id)
     result["elapsed_sec"] = time.perf_counter() - t0
-    return result
+    return _log(result, "image", user_id, file_name, data, channel)
 
 
 _doc_freq_cache: tuple[tuple, object] | None = None
@@ -258,7 +297,7 @@ def register_file(data: bytes, document_id: str, document_name: str,
     }
 
 
-def detect_file(data: bytes, file_name: str, user_id: str | None = None) -> dict:
+def detect_file(data: bytes, file_name: str, user_id: str | None = None, channel: str | None = None) -> dict:
     """업로드된 문서 파일이 등록된 기밀 문서와 얼마나 유사한지 판정."""
     t0 = time.perf_counter()
     text = document_parser.extract_text(data, file_name)
@@ -323,4 +362,4 @@ def detect_file(data: bytes, file_name: str, user_id: str | None = None) -> dict
     }
     _apply_risk(result, "file", user_id)
     result["elapsed_sec"] = time.perf_counter() - t0
-    return result
+    return _log(result, "file", user_id, file_name, data, channel)

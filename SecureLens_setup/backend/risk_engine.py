@@ -20,6 +20,7 @@ import sys
 from functools import lru_cache
 
 import config
+from backend import policy_settings
 
 _RISK_DECISION = {"차단": "BLOCK", "경고": "WARNING", "안전": "ALLOW"}
 
@@ -35,10 +36,10 @@ def scorer():
 
 
 def risk_config():
-    """RiskConfig 기본값 + 실측으로 보정한 τ (config.RISK_TAU) 로 덮어쓴 설정."""
+    """RiskConfig 기본값 + 실측으로 보정한 τ (config.RISK_TAU) + 관리자 화면에서 바꾼 설정 (runtime/policy_settings.json)."""
     cfg = scorer().RiskConfig()
     cfg.tau = {**cfg.tau, **config.RISK_TAU}
-    return cfg
+    return policy_settings.apply(cfg)
 
 
 @lru_cache(maxsize=1)

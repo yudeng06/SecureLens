@@ -24,6 +24,9 @@ _tmp = Path(tempfile.mkdtemp(prefix="securelens_validate_"))
 config.CHROMA_DIR = _tmp / "chroma"
 config.CONFIDENTIAL_DIR = _tmp / "confidential"
 config.CONFIDENTIAL_DIR.mkdir(parents=True)
+# 측정 중 판정은 실제 감사 로그에 남기지 않고, 관리자 화면에서 바꾼 정책 설정도 적용하지 않는다 (기본값 기준 측정)
+config.AUDIT_LOG_PATH = _tmp / "audit_log.jsonl"
+config.POLICY_SETTINGS_PATH = _tmp / "policy_settings.json"
 
 from backend import pipeline  # noqa: E402
 
@@ -182,7 +185,7 @@ def run_events():
     df.to_csv(OUT / "results_events.csv", index=False, encoding="utf-8-sig")
     order = ["안전", "경고", "차단"]
     print(f"\n===== 반출 시나리오 {len(df)}건 (정답 = 팀 정책표) =====")
-    for col, name in (("similarity_decision", "유사도만 (5주차 방식)"), ("risk_decision", "리스크 공식 (6주차)")):
+    for col, name in (("similarity_decision", "유사도만 (5주차 방식)"), ("risk_decision", f"리스크 공식 v{pipeline.risk_engine.scorer().VERSION}")):
         agree = (df[col] == df.desired).mean()
         under = ((df.desired == "차단") & (df[col] == "안전")).mean()
         fp = ((df.label == 0) & (df[col] != "안전")).sum() / max((df.label == 0).sum(), 1)

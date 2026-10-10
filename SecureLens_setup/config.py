@@ -131,9 +131,18 @@ WHITELIST_DF = 10
 #  실측: 기밀 변형본은 최대 0.15(문서)/0.32(이미지), 빈 양식은 0.70~1.0
 PUBLIC_COVERAGE_ALLOW = 0.6
 
+# 회사명 불일치 규칙 (7주차, 이미지 경로) — 남은 이미지 오탐 5건이 전부 '타사 인감'(도장 모양·문구 동일, 회사명만 다름)
+#  등록 자산의 글자가 짧고(인감·로고류) 우리 회사명이 들어 있는데, 업로드 글자에는 회사 표기(주식회사·대표이사 등)만 있고
+#  우리 회사명 조각(2글자)이 하나도 없으면 다른 회사의 인감·로고로 보고 ALLOW
+#  ※ OCR 이 첫 글자를 자주 놓쳐("식회사론전자") 회사명은 2글자 조각 단위로 비교
+COMPANY_NAMES = ["한빛테크", "Hanbit"]
+COMPANY_MARKERS = r"주식회사|식회사|㈜|\(주\)|대표이사|Co\.|Ltd"
+SHORT_ASSET_MAX_CHARS = 60          # 등록 OCR 글자 수가 이 이하인 자산(인감·로고·명판)에만 적용
+
 POLICY_MESSAGES = {
-    "BLOCK": "기밀정보 유출 위험이 높아 업로드가 차단되었습니다.",
-    "WARNING": "기밀정보와 유사한 이미지가 탐지되었습니다. 관리자 승인이 필요합니다.",
+    # 주제 2 요구사항 (다): 위험 기준치 초과 시 즉시 차단 안내 문구 + 보안팀 감사 로그 (backend/audit_log.py)
+    "BLOCK": "요청하신 내용은 사내 핵심 기밀로 분류된 자료입니다. 외부 전송이 차단되었으며 보안팀 감사 로그에 기록되었습니다.",
+    "WARNING": "기밀정보와 유사한 자료가 탐지되었습니다. 관리자 승인이 필요합니다.",
     "ALLOW": "기밀정보와의 유사성이 낮습니다.",
 }
 RISK_LEVELS = {"BLOCK": "HIGH", "WARNING": "MEDIUM", "ALLOW": "LOW"}
@@ -195,3 +204,14 @@ RISK_TAU = {
     "code-embed": (0.65, 0.939),       # 코드 (calib 양성 14건)
     "semantic-embed": (0.955, 0.976),  # 의미 유사도 e5 (calib 양성 81건)
 }
+
+# ──────────────────────────────────────────────
+# 11. 감사 로그 · 관리자 정책 설정 (7주차)
+# ──────────────────────────────────────────────
+# 실행할 때마다 쌓이는 파일이라 git 으로 관리하지 않는다 (.gitignore: SecureLens_setup/runtime/)
+RUNTIME_DIR = BASE_DIR / "runtime"
+# 판정 1건 = JSON 1줄. 파일 내용·추출 텍스트는 남기지 않고 해시·판정 근거(R 분해)만 기록 (로그를 통한 2차 유출 방지)
+AUDIT_LOG_ENABLED = True
+AUDIT_LOG_PATH = RUNTIME_DIR / "audit_log.jsonl"
+# 관리자 화면에서 바꾼 리스크 공식 설정 (RiskConfig 필드 덮어쓰기). 파일을 지우면 risk_scorer.py 기본값으로 돌아감
+POLICY_SETTINGS_PATH = RUNTIME_DIR / "policy_settings.json"

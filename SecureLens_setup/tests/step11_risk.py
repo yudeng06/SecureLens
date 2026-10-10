@@ -42,7 +42,7 @@ secret = next(k for k, m in meta.items() if m["confidentiality_level"] == "기�
 cases = [
     # (설명, 결과, 사용자, 기대 판정)
     ("극비 문서 화면캡처, 비허가 사용자", risk_engine.assess_image(image_result(top_secret, 0.95), pick_user(top_secret, False)), "BLOCK"),
-    ("극비 문서 강한 매칭, 허가 사용자 (강제 규칙 4)", risk_engine.assess_image(image_result(top_secret, 0.95), pick_user(top_secret, True)), "BLOCK"),
+    ("극비 문서 강한 매칭, 허가 사용자 (v0.2: 허가자 최대 경고)", risk_engine.assess_image(image_result(top_secret, 0.95), pick_user(top_secret, True)), "WARNING"),
     ("기밀 문서 파일 그대로, 비허가", risk_engine.assess_file(file_result(secret, 0.97), pick_user(secret, False)), "BLOCK"),
     ("기밀 문서 파일 그대로, 허가", risk_engine.assess_file(file_result(secret, 0.97), pick_user(secret, True)), "WARNING"),
     ("기밀 문서 애매한 매칭(0.70), 허가", risk_engine.assess_file(file_result(secret, 0.70), pick_user(secret, True)), "ALLOW"),

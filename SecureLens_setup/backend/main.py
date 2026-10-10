@@ -11,7 +11,7 @@ import io
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from PIL import Image
 
-from backend import ollama_client
+from backend import audit_log, ollama_client, policy_settings
 from backend.pipeline import detect, detect_file, register_document, register_file, register_public
 from database import chroma_manager as db
 
@@ -35,6 +35,7 @@ def _summary(r: dict) -> dict:
                              "ocr_similarity", "final_similarity", "score_method",
                              "decision", "risk_level", "message", "elapsed_sec")}
     out.update(_risk_summary(r))
+    out["audit_log_id"] = (r.get("audit") or {}).get("log_id")
     # 기밀 문서의 OCR 원문은 업로드한 직원에게 절대 돌려주지 않는다 (API 응답을 통한 2차 유출 방지)
     if out["matched_metadata"]:
         out["matched_metadata"] = {k: v for k, v in out["matched_metadata"].items() if k != "ocr_text"}
@@ -65,9 +66,11 @@ async def register(document_id: str = Form(...), document_name: str = Form(...),
 
 
 @app.post("/detect")
-async def detect_upload(file: UploadFile = File(...), explain: bool = False, user_id: str | None = Form(None)):
-    img = Image.open(io.BytesIO(await file.read()))
-    r = detect(img, user_id=user_id)
+async def detect_upload(file: UploadFile = File(...), explain: bool = False, user_id: str | None = Form(None),
+                        channel: str | None = Form(None)):
+    data = await file.read()
+    img = Image.open(io.BytesIO(data))
+    r = detect(img, user_id=user_id, file_name=file.filename, data=data, channel=channel)
     out = _summary(r)
     if explain:
         out["llm_explanation"] = ollama_client.explain_detection(r)
@@ -104,13 +107,34 @@ async def register_public_upload(name: str = Form(...), file: UploadFile = File(
 
 
 @app.post("/detect_file")
-async def detect_file_upload(file: UploadFile = File(...), user_id: str | None = Form(None)):
+async def detect_file_upload(file: UploadFile = File(...), user_id: str | None = Form(None),
+                             channel: str | None = Form(None)):
     try:
-        r = detect_file(await file.read(), file.filename, user_id=user_id)
+        r = detect_file(await file.read(), file.filename, user_id=user_id, channel=channel)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     # 기밀 원문·추출 텍스트는 응답에 넣지 않는다
     out = {k: r[k] for k in ("matched", "matched_metadata", "doc_similarity", "final_similarity",
                              "score_method", "decision", "risk_level", "message", "elapsed_sec")}
     out.update(_risk_summary(r))
+    out["audit_log_id"] = (r.get("audit") or {}).get("log_id")
     return out
+
+
+# ── 보안팀 감사 로그 · 관리자 정책 설정 (7주차) ──────────────────
+@app.get("/audit_log")
+def audit_log_list(limit: int = 100, decision: str | None = None):
+    return audit_log.read(limit, decision)
+
+
+@app.get("/policy")
+def policy_get():
+    return {"overrides": policy_settings.load(), "editable": list(policy_settings.EDITABLE)}
+
+
+@app.post("/policy")
+def policy_set(values: dict):
+    try:
+        return policy_settings.save(values)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
