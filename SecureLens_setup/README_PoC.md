@@ -266,10 +266,30 @@ CONF-001 (도면) 기준:
 - **차단 안내 문구** (요구사항 다): "요청하신 내용은 사내 핵심 기밀로 분류된 자료입니다…"
 - **보안팀 감사 로그** (`backend/audit_log.py` → `runtime/audit_log.jsonl`): 판정 1건 = 1줄. 사용자·부서·채널·파일명·SHA-256·판정·R 분해·강제 규칙. 파일 내용·OCR 텍스트는 저장하지 않음. API `GET /audit_log`
 - **관리자 정책 설정** (`backend/policy_settings.py` → `runtime/policy_settings.json`): 차단·경고 기준, 가중치, M 바닥값, 허가자 상한을 화면에서 바꾸면 다음 판정부터 적용. `risk_scorer.py` 는 수정하지 않음. API `GET/POST /policy`
-- **Streamlit 🎬 시연 탭** (`frontend/demo_scenarios.py`): 실제 데이터셋 파일 10개 시나리오. 같은 파일을 여러 사용자가 보내는 경우 `pipeline.reassess()` 로 유사도는 한 번만 계산
 - **Streamlit 🛡️ 관리자 탭**: 정책 설정 + 등급×권한 판정표 미리보기(팀 정책표와 다르면 ✗) + 공개 양식 관리 + 감사 로그 조회·CSV
 - **시연 준비** `python tools/demo_setup.py --reset`: 한빛테크 43개 자산 + 공개 양식 3건을 실제 앱 DB에 등록 (약 3분)
 - 테스트: `python tests/step12_admin_audit.py` (모델 없이 23개 확인)
+
+## 7주차 2 (2026-10-13) — 남은 미탐 개선 · 속도
+
+### 결과 (dataset_hanbit, macOS CPU, `python data_gen/validate.py text|image|events`)
+| 항목 | 7주차 (10-10) | 7주차 2 (10-13) |
+|---|---:|---:|
+| 이미지 탐지율 (양성 220) / BLOCK | 90.5% / 73.6% | **93.2% / 76.8%** |
+| 이미지 오탐률 (음성 53) | 3.8% | **1.9%** (타사 인감 중앙 크롭 1건) |
+| 모니터 촬영 탐지 (24건) / 정답 원본 매칭 | 54.2% / 12건 | **79.2% / 20건** |
+| 문서·코드 탐지율 (양성 193) / 오탐 | 90.2% / 0% | **93.3% / 0%** |
+| 개인정보·거래처 1건 발췌 (6건) | 0/6 | **5/6** |
+| 반출 시나리오 240건 정책표 일치 | 79.2% | **80.0%** (차단 대상 통과 1.2%, 무관 오탐 5.1%) |
+| 평균 판정 시간 (240건) | 1.58s | **1.08s** |
+| 이미지 1건 (무작위 60건 A/B) | 2.55s | **1.58s** (판정 결과 동일) |
+
+### 추가 기능
+- **원근 보정** (`ai/rectify.py`, `config.USE_RECTIFY`): 모니터·종이 촬영 사진에서 밝은 문서 영역의 네 꼭짓점을 찾아 직사각형으로 펴고 선명화. 원본 OCR 이 약할 때만 보정본을 읽고(`ocr_model.extract_text(rectified=)`), 보정본이 채택되면 CLIP 비교에 `"rect"` 키를 추가 (회전·반전 비교는 유지 — 보정본만 쓰면 반전·90° 캡처가 약해지는 것을 측정으로 확인)
+- **식별값 일치 규칙** (`similarity.identifiers/identifier_match`, `config.IDENTIFIER_PATTERNS`): 전화·이메일·주민번호·계좌·사업자번호·사번/회원ID·접수번호가 기밀 문서 1~2곳(`ID_MAX_DOCS`)에 그대로 있고 2개(`ID_MATCH_MIN`) 이상 일치하면 그 문서의 발췌로 보고 WARNING 이상 (리스크 공식에는 text-embed M = 경고 기준값으로 입력)
+- **속도**: OCR 재시도(감마·반전·9각도)를 `OCR_WORKERS`(4)개씩 동시 실행 — 순서대로 비교·같은 조기 종료라 결과 동일. 0°에서 글자가 충분히 읽히면 CLIP 회전·반전 TTA 생략(`SKIP_TTA_IF_UPRIGHT`)
+- Streamlit '🎬 시연' 탭 제거 (발표 시연은 기존 탭으로 진행)
+- 테스트: `python tests/step13_week7_misses.py` (모델 없이 11개 확인)
 
 ## 시연 결과를 조절하는 방법 (숫자 조작 없이)
 

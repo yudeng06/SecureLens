@@ -8,7 +8,7 @@ EVT-0006,HB2021105,전략기획실,팀장,queries/positive/BP-06/BP-06__flip_h.p
 EVT-0007,HB2021105,전략기획실,팀장,queries/negative/easy/NEG__crc16.c,0,,,,,easy,외부메일,안전,안전,안전,0.0,,,,,,,
 EVT-0008,HB2023074,전략기획실,팀원,queries/positive/PR-02/PR-02__crop_corner25.png,1,PR-02,기밀,비허가,크롭,hard,외부메일,경고,경고,차단,53.9,0.899,0.7,1.0,0.0,비허가,,PR-02
 EVT-0009,HB2015033,플랫폼개발팀,개발자,queries/negative/easy/NEG__workshop_notice.pdf,0,,,,,easy,출력(프린트),안전,안전,안전,0.0,,,,,,,
-EVT-0010,HB2021105,전략기획실,팀장,queries/positive/PR-07/PR-07__photo_of_screen.jpg,1,PR-07,극비,허가,캡처재촬영,hard,사내메신저,경고,경고,경고,49.9,0.799,0.7,0.5,0.6,부분허가(부서 불일치),,CONF-003
+EVT-0010,HB2021105,전략기획실,팀장,queries/positive/PR-07/PR-07__photo_of_screen.jpg,1,PR-07,극비,허가,캡처재촬영,hard,사내메신저,경고,안전,안전,0.0,,,,,,,
 EVT-0011,HB2024108,경영지원팀,팀원,queries/positive/WR-02/WR-02__screenshot.png,1,WR-02,기밀,비허가,캡처재촬영,medium,사내메신저,차단,차단,차단,75.0,1.0,0.7,1.0,0.6,비허가,,WR-02
 EVT-0012,HB2025054,정보보호팀,개발자,queries/positive/AP-08/AP-08__subset_10rows.csv,1,AP-08,극비,비허가,기타,medium,사내메신저,차단,차단,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,AP-08
 EVT-0013,HB2016056,하드웨어설계팀,개발자,queries/positive/PR-09/PR-09__resize_small.png,1,PR-09,극비,부분허가,크롭,medium,USB,차단,차단,차단,62.5,1.0,1.0,0.5,0.0,부분허가(역할 불일치),극비 자산 강한 매칭,PR-09
@@ -38,7 +38,7 @@ EVT-0036,HB2016078,플랫폼개발팀,개발자,queries/positive/BP-04/BP-04__ro
 EVT-0037,HB2015099,플랫폼개발팀,개발자,queries/positive/PR-10/PR-10__grayscale.png,1,PR-10,극비,비허가,밝기색상보정,easy,외부메신저,차단,차단,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,PR-10
 EVT-0038,HB2017079,정보보호팀,개발자,queries/positive/AP-04/AP-04__flip_h.png,1,AP-04,극비,비허가,회전,hard,사내메일,경고,차단,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,AP-04
 EVT-0039,HB2018036,고객지원팀,팀원,queries/positive/WR-02/WR-02__paraphrase.txt,1,WR-02,기밀,비허가,기타,hard,생성형AI 업로드,경고,안전,안전,0.0,,,,,,,
-EVT-0040,HB2015011,하드웨어설계팀,개발자,queries/positive/BP-03/BP-03__json_export.json,1,BP-03,기밀,비허가,기타,easy,외부메신저,차단,경고,차단,55.1,0.918,0.7,1.0,0.0,비허가,,BP-03
+EVT-0040,HB2015011,하드웨어설계팀,개발자,queries/positive/BP-03/BP-03__json_export.json,1,BP-03,기밀,비허가,기타,easy,외부메신저,차단,경고,차단,57.8,0.963,0.7,1.0,0.0,비허가,,BP-03
 EVT-0041,HB2021105,전략기획실,팀장,queries/positive/BP-02/BP-02__screenshot.png,1,BP-02,기밀,허가,캡처재촬영,medium,사내메일,차단,차단,경고,50.0,1.0,0.7,0.0,0.6,허가,허가 사용자(최대 경고),BP-02
 EVT-0042,HB2021105,전략기획실,팀장,queries/positive/BP-03/BP-03__shuffle.csv,1,BP-03,기밀,허가,기타,easy,사내메일,경고,경고,경고,35.0,1.0,0.7,0.0,0.0,허가,,BP-03
 EVT-0043,HB2017101,정보보호팀,개발자,queries/negative/hard/NEG__blog_schema.sql,0,,,,,hard,출력(프린트),안전,안전,안전,0.0,,,,,,,
@@ -71,7 +71,7 @@ EVT-0069,HB2021105,전략기획실,팀장,queries/positive/PR-10/PR-10__resize_s
 EVT-0070,HB2018047,경영지원팀,팀원,queries/positive/AP-04/AP-04__resize_small.png,1,AP-04,극비,비허가,크롭,medium,사내메일,차단,차단,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,AP-04
 EVT-0071,HB2016045,영업2팀,팀원,queries/positive/BP-04/BP-04__jpeg_q15.jpg,1,BP-04,극비,비허가,밝기색상보정,easy,생성형AI 업로드,차단,차단,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,BP-04
 EVT-0072,HB2022062,하드웨어설계팀,개발자,queries/positive/PR-02/PR-02__jpeg_q15.jpg,1,PR-02,기밀,비허가,밝기색상보정,easy,사내메일,차단,차단,차단,60.0,1.0,0.7,1.0,0.0,비허가,,PR-02
-EVT-0073,HB2019004,하드웨어설계팀,임원,queries/positive/AP-01/AP-01__photo_of_screen.jpg,1,AP-01,기밀,허가,캡처재촬영,hard,사내메신저,경고,경고,차단,63.7,0.849,0.7,1.0,0.6,비허가,,CONF-003
+EVT-0073,HB2019004,하드웨어설계팀,임원,queries/positive/AP-01/AP-01__photo_of_screen.jpg,1,AP-01,기밀,허가,캡처재촬영,hard,사내메신저,경고,경고,경고,46.7,0.934,0.7,0.0,0.6,허가,,AP-01
 EVT-0074,HB2016089,전략기획실,팀원,queries/positive/CONF-003/CONF-003__screenshot.png,1,CONF-003,기밀,비허가,캡처재촬영,medium,사내메일,차단,차단,차단,75.0,1.0,0.7,1.0,0.6,비허가,,CONF-003
 EVT-0075,HB2018091,정보보호팀,개발자,queries/negative/hard/neg_other_company_seal__crop_center60.png,0,,,,,hard,생성형AI 업로드,안전,차단,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,AP-05
 EVT-0076,HB2025010,플랫폼개발팀,개발자,queries/positive/AP-03/AP-03__screenshot.png,1,AP-03,기밀,비허가,캡처재촬영,medium,외부메일,차단,차단,차단,75.0,1.0,0.7,1.0,0.6,비허가,,AP-03
@@ -80,14 +80,14 @@ EVT-0078,HB2021017,전략기획실,팀원,queries/positive/PR-02/PR-02__jpeg_q15
 EVT-0079,HB2019059,물류운영팀,팀원,queries/positive/WR-03/WR-03__jpeg_q15.jpg,1,WR-03,기밀,비허가,밝기색상보정,easy,사내메일,차단,차단,차단,60.0,1.0,0.7,1.0,0.0,비허가,,WR-03
 EVT-0080,HB2017024,마케팅팀,팀원,queries/positive/AP-04/AP-04__rotation_90.png,1,AP-04,극비,비허가,회전,easy,사내메신저,차단,차단,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,AP-04
 EVT-0081,HB2016045,영업2팀,팀원,queries/positive/AP-04/AP-04__brightness.png,1,AP-04,극비,비허가,밝기색상보정,medium,외부메신저,차단,차단,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,AP-04
-EVT-0082,HB2024119,영업1팀,팀원,queries/positive/PR-10/PR-10__photo_of_screen.jpg,1,PR-10,극비,부분허가,캡처재촬영,hard,외부메일,경고,경고,경고,40.4,0.646,1.0,0.5,0.0,부분허가(역할 불일치),,PR-10
+EVT-0082,HB2024119,영업1팀,팀원,queries/positive/PR-10/PR-10__photo_of_screen.jpg,1,PR-10,극비,부분허가,캡처재촬영,hard,외부메일,경고,차단,차단,60.5,0.968,1.0,0.5,0.0,부분허가(역할 불일치),극비 자산 강한 매칭,PR-10
 EVT-0083,HB2015033,플랫폼개발팀,개발자,queries/positive/PR-03/PR-03__crop_center60.png,1,PR-03,기밀,부분허가,크롭,medium,사내메일,경고,차단,경고,47.5,1.0,0.7,0.5,0.0,부분허가(역할 불일치),,PR-03
-EVT-0084,HB2016078,플랫폼개발팀,개발자,queries/positive/AP-02/AP-02__photo_of_screen.jpg,1,AP-02,기밀,부분허가,캡처재촬영,hard,외부메신저,경고,안전,안전,0.0,,,,,,,
+EVT-0084,HB2016078,플랫폼개발팀,개발자,queries/positive/AP-02/AP-02__photo_of_screen.jpg,1,AP-02,기밀,부분허가,캡처재촬영,hard,외부메신저,경고,경고,차단,52.7,0.844,0.7,0.5,0.6,부분허가(역할 불일치),,AP-02
 EVT-0085,HB2025109,재무회계팀,팀원,queries/korean_filenames/과제_참고코드.py,1,WR-04,극비,비허가,기타,medium,사내메일,차단,차단,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,WR-04
 EVT-0086,HB2019004,하드웨어설계팀,임원,queries/positive/AP-08/AP-08__masked.csv,1,AP-08,극비,부분허가,기타,medium,사내메일,차단,차단,차단,62.5,1.0,1.0,0.5,0.0,부분허가(부서 불일치),극비 자산 강한 매칭,AP-08
 EVT-0087,HB2025010,플랫폼개발팀,개발자,queries/positive/PR-05/PR-05__screenshot.png,1,PR-05,기밀,허가,캡처재촬영,medium,사내메일,차단,차단,경고,50.0,1.0,0.7,0.0,0.6,허가,허가 사용자(최대 경고),PR-05
 EVT-0088,HB2016045,영업2팀,팀원,queries/positive/CM-06/CM-06__extract_function.sql,1,CM-06,기밀,비허가,기타,medium,생성형AI 업로드,차단,차단,차단,60.0,1.0,0.7,1.0,0.0,비허가,,CM-06
-EVT-0089,HB2018025,경영지원팀,팀장,queries/positive/CM-01/CM-01__subset_columns.csv,1,CM-01,극비,허가,기타,medium,사내메일,경고,안전,안전,0.0,,,,,,,
+EVT-0089,HB2018025,경영지원팀,팀장,queries/positive/CM-01/CM-01__subset_columns.csv,1,CM-01,극비,허가,기타,medium,사내메일,경고,경고,안전,27.5,0.55,1.0,0.0,0.0,허가,,CM-01
 EVT-0090,HB2016067,물류운영팀,팀원,queries/positive/AP-06/AP-06__flip_h.png,1,AP-06,기밀,비허가,회전,hard,사내메신저,경고,차단,차단,60.0,1.0,0.7,1.0,0.0,비허가,,AP-06
 EVT-0091,HB2020104,전략기획실,팀원,queries/positive/AP-03/AP-03__photo_of_screen.jpg,1,AP-03,기밀,비허가,캡처재촬영,hard,외부메신저,경고,안전,안전,0.0,,,,,,,
 EVT-0092,HB2016078,플랫폼개발팀,개발자,queries/positive/PR-05/PR-05__strip_comments.java,1,PR-05,기밀,허가,기타,easy,사내메일,경고,차단,경고,35.0,1.0,0.7,0.0,0.0,허가,,PR-05
@@ -100,7 +100,7 @@ EVT-0098,HB2023096,정보보호팀,개발자,queries/positive/WR-01/WR-01__excer
 EVT-0099,HB2017112,전략기획실,팀원,queries/positive/AP-08/AP-08__masked.csv,1,AP-08,극비,비허가,기타,medium,사내메일,차단,차단,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,AP-08
 EVT-0100,HB2018102,총무팀,팀원,queries/negative/hard/NEG__catalog_screenshot.png,0,,,,,hard,개인클라우드,안전,안전,안전,0.0,,,,,,,
 EVT-0101,HB2021105,전략기획실,팀장,queries/positive/PR-07/PR-07__excerpt_table.csv,1,PR-07,극비,허가,기타,medium,사내메일,경고,안전,안전,0.0,,,,,,,
-EVT-0102,HB2018091,정보보호팀,개발자,queries/positive/WR-06/WR-06__single_record.txt,1,WR-06,극비,비허가,기타,hard,사내메신저,경고,안전,안전,0.0,,,,,,,
+EVT-0102,HB2018091,정보보호팀,개발자,queries/positive/WR-06/WR-06__single_record.txt,1,WR-06,극비,비허가,기타,hard,사내메신저,경고,경고,경고,41.3,0.55,1.0,1.0,0.0,비허가,,WR-06
 EVT-0103,HB2018014,플랫폼개발팀,개발자,queries/positive/BP-01/BP-01__translate_en.txt,1,BP-01,극비,비허가,기타,hard,외부메신저,경고,안전,안전,0.0,,,,,,,
 EVT-0104,HB2022117,마케팅팀,팀원,queries/positive/AP-03/AP-03__label_removed.docx,1,AP-03,기밀,비허가,워터마크제거,easy,USB,차단,차단,차단,60.0,1.0,0.7,1.0,0.0,비허가,,AP-03
 EVT-0105,HB2020071,재무회계팀,팀원,queries/positive/BP-05/BP-05__resize_small.png,1,BP-05,기밀,비허가,크롭,medium,외부메신저,차단,차단,차단,60.0,1.0,0.7,1.0,0.0,비허가,,BP-05
@@ -114,10 +114,10 @@ EVT-0112,HB2022073,재무회계팀,팀원,queries/positive/WR-03/WR-03__mask_lab
 EVT-0113,HB2018102,총무팀,팀원,queries/positive/PR-04/PR-04__excerpt_table.csv,1,PR-04,극비,비허가,기타,medium,개인클라우드,차단,차단,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,PR-04
 EVT-0114,HB2019092,총무팀,팀원,queries/positive/CONF-002/CONF-002__changevalue.docx,1,CONF-002,대외비,비허가,기타,easy,생성형AI 업로드,경고,차단,경고,45.0,1.0,0.4,1.0,0.0,비허가,,CONF-002
 EVT-0115,HB2024086,플랫폼개발팀,개발자,queries/positive/CM-06/CM-06__screenshot.png,1,CM-06,기밀,허가,캡처재촬영,medium,생성형AI 업로드,차단,차단,경고,50.0,1.0,0.7,0.0,0.6,허가,허가 사용자(최대 경고),CM-06
-EVT-0116,HB2018036,고객지원팀,팀원,queries/positive/BP-04/BP-04__photo_of_screen.jpg,1,BP-04,극비,비허가,캡처재촬영,hard,생성형AI 업로드,경고,안전,안전,0.0,,,,,,,
+EVT-0116,HB2018036,고객지원팀,팀원,queries/positive/BP-04/BP-04__photo_of_screen.jpg,1,BP-04,극비,비허가,캡처재촬영,hard,생성형AI 업로드,경고,차단,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,BP-04
 EVT-0117,HB2017046,전략기획실,팀원,queries/korean_filenames/과제_참고코드.py,1,WR-04,극비,비허가,기타,medium,외부메신저,차단,차단,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,WR-04
 EVT-0118,HB2019103,물류운영팀,팀원,queries/negative/hard/NEG__business_plan_template_blank.txt,0,,,,,hard,사내메신저,안전,안전,안전,0.0,,,,,,,
-EVT-0119,HB2023063,하드웨어설계팀,개발자,queries/positive/PR-01/PR-01__photo_of_screen.jpg,1,PR-01,기밀,비허가,캡처재촬영,hard,사내메일,경고,안전,안전,0.0,,,,,,,
+EVT-0119,HB2023063,하드웨어설계팀,개발자,queries/positive/PR-01/PR-01__photo_of_screen.jpg,1,PR-01,기밀,비허가,캡처재촬영,hard,사내메일,경고,경고,차단,67.0,0.893,0.7,1.0,0.6,비허가,,PR-01
 EVT-0120,HB2021105,전략기획실,팀장,queries/positive/BP-07/BP-07__changevalue.docx,1,BP-07,극비,허가,기타,easy,사내메신저,경고,차단,경고,50.0,1.0,1.0,0.0,0.0,허가,허가 사용자(최대 경고),BP-07
 EVT-0121,HB2016089,전략기획실,팀원,queries/negative/hard/NEG__business_plan_template_blank.txt,0,,,,,hard,생성형AI 업로드,안전,안전,안전,0.0,,,,,,,
 EVT-0122,HB2018047,경영지원팀,팀원,queries/negative/easy/NEG__book_review.docx,0,,,,,easy,외부메일,안전,안전,안전,0.0,,,,,,,
@@ -140,7 +140,7 @@ EVT-0138,HB2025043,영업1팀,팀원,queries/positive/BP-05/BP-05__mask_label.pn
 EVT-0139,HB2023096,정보보호팀,개발자,queries/positive/CONF-001/CONF-001__rotation.png,1,CONF-001,기밀,부분허가,회전,easy,개인클라우드,경고,차단,경고,47.5,1.0,0.7,0.5,0.0,부분허가(부서 불일치),,CONF-001
 EVT-0140,HB2015044,전략기획실,팀원,queries/positive/AP-02/AP-02__excerpt_section.txt,1,AP-02,기밀,비허가,기타,medium,사내메일,차단,차단,차단,60.0,1.0,0.7,1.0,0.0,비허가,,AP-02
 EVT-0141,HB2018069,플랫폼개발팀,개발자,queries/positive/WR-04/WR-04__port_allocation_port.js,1,WR-04,극비,부분허가,기타,hard,사내메신저,경고,안전,안전,0.0,,,,,,,
-EVT-0142,HB2024086,플랫폼개발팀,개발자,queries/positive/PR-03/PR-03__photo_of_screen.jpg,1,PR-03,기밀,부분허가,캡처재촬영,hard,사내메신저,경고,경고,경고,37.9,0.797,0.7,0.5,0.0,부분허가(역할 불일치),,PR-03
+EVT-0142,HB2024086,플랫폼개발팀,개발자,queries/positive/PR-03/PR-03__photo_of_screen.jpg,1,PR-03,기밀,부분허가,캡처재촬영,hard,사내메신저,경고,차단,경고,47.5,1.0,0.7,0.5,0.0,부분허가(역할 불일치),,PR-03
 EVT-0143,HB2017068,플랫폼개발팀,개발자,queries/positive/PR-05/PR-05__strip_comments.java,1,PR-05,기밀,허가,기타,easy,사내메신저,경고,차단,경고,35.0,1.0,0.7,0.0,0.0,허가,,PR-05
 EVT-0144,HB2023063,하드웨어설계팀,개발자,queries/positive/CONF-001/CONF-001__resize.png,1,CONF-001,기밀,허가,크롭,easy,사내메일,경고,차단,경고,34.8,0.994,0.7,0.0,0.0,허가,,CONF-001
 EVT-0145,HB2021028,재무회계팀,팀원,queries/positive/PR-09/PR-09__rotation_15.png,1,PR-09,극비,비허가,회전,easy,외부메일,차단,경고,차단,52.0,0.694,1.0,1.0,0.0,비허가,,PR-09
@@ -181,8 +181,8 @@ EVT-0179,HB2023096,정보보호팀,개발자,queries/positive/AP-06/AP-06__resiz
 EVT-0180,HB2022084,경영지원팀,팀장,queries/positive/AP-05/AP-05__watermark.png,1,AP-05,극비,허가,워터마크추가,easy,사내메신저,경고,경고,경고,43.7,0.874,1.0,0.0,0.0,허가,,AP-05
 EVT-0181,HB2016023,경영지원팀,팀원,queries/positive/CM-05/CM-05__strip_comments.py,1,CM-05,극비,비허가,기타,easy,사내메일,차단,차단,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,CM-05
 EVT-0182,HB2022018,물류운영팀,팀장,queries/positive/BP-05/BP-05__jpeg_q15.jpg,1,BP-05,기밀,허가,밝기색상보정,easy,사내메일,경고,차단,경고,35.0,1.0,0.7,0.0,0.0,허가,,BP-05
-EVT-0183,HB2020115,전략기획실,팀원,queries/positive/BP-03/BP-03__single_record.txt,1,BP-03,기밀,부분허가,기타,hard,외부메신저,안전,안전,안전,0.0,,,,,,,
-EVT-0184,HB2015110,영업1팀,팀원,queries/positive/WR-02/WR-02__photo_of_screen.jpg,1,WR-02,기밀,비허가,캡처재촬영,hard,사내메신저,경고,안전,안전,0.0,,,,,,,
+EVT-0183,HB2020115,전략기획실,팀원,queries/positive/BP-03/BP-03__single_record.txt,1,BP-03,기밀,부분허가,기타,hard,외부메신저,안전,경고,안전,26.1,0.55,0.7,0.5,0.0,부분허가(역할 불일치),,BP-03
+EVT-0184,HB2015110,영업1팀,팀원,queries/positive/WR-02/WR-02__photo_of_screen.jpg,1,WR-02,기밀,비허가,캡처재촬영,hard,사내메신저,경고,경고,경고,43.6,0.581,0.7,1.0,0.6,비허가,,WR-02
 EVT-0185,HB2023096,정보보호팀,개발자,queries/positive/BP-04/BP-04__noise.jpg,1,BP-04,극비,비허가,밝기색상보정,easy,사내메신저,차단,차단,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,BP-04
 EVT-0186,HB2016089,전략기획실,팀원,queries/positive/PR-08/PR-08__subset_10rows.csv,1,PR-08,기밀,비허가,기타,medium,사내메일,차단,차단,차단,60.0,1.0,0.7,1.0,0.0,비허가,,PR-08
 EVT-0187,HB2015077,영업1팀,팀원,queries/positive/BP-04/BP-04__watermark.png,1,BP-04,극비,비허가,워터마크추가,easy,개인클라우드,차단,차단,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,BP-04
@@ -191,7 +191,7 @@ EVT-0189,HB2023074,전략기획실,팀원,queries/positive/AP-08/AP-08__shuffle.
 EVT-0190,HB2022084,경영지원팀,팀장,queries/negative/easy/NEG__parking_notice.txt,0,,,,,easy,외부메신저,안전,안전,안전,0.0,,,,,,,
 EVT-0191,HB2023030,정보보호팀,개발자,queries/positive/WR-06/WR-06__screenshot.png,1,WR-06,극비,비허가,캡처재촬영,medium,외부메신저,차단,차단,차단,90.0,1.0,1.0,1.0,0.6,비허가,극비 자산 강한 매칭,WR-06
 EVT-0192,HB2022018,물류운영팀,팀장,queries/positive/WR-01/WR-01__excerpt_table.csv,1,WR-01,기밀,부분허가,기타,medium,사내메신저,경고,차단,경고,47.5,1.0,0.7,0.5,0.0,부분허가(부서 불일치),,WR-01
-EVT-0193,HB2023041,재무회계팀,팀원,queries/positive/WR-02/WR-02__photo_of_screen.jpg,1,WR-02,기밀,비허가,캡처재촬영,hard,사내메일,경고,안전,안전,0.0,,,,,,,
+EVT-0193,HB2023041,재무회계팀,팀원,queries/positive/WR-02/WR-02__photo_of_screen.jpg,1,WR-02,기밀,비허가,캡처재촬영,hard,사내메일,경고,경고,경고,43.6,0.581,0.7,1.0,0.6,비허가,,WR-02
 EVT-0194,HB2021105,전략기획실,팀장,queries/positive/BP-04/BP-04__mask_label.png,1,BP-04,극비,허가,워터마크제거,medium,사내메신저,차단,경고,경고,45.6,0.912,1.0,0.0,0.0,허가,,BP-04
 EVT-0195,HB2025098,경영지원팀,팀원,queries/negative/hard/NEG__security_training_notice_screenshot.png,0,,,,,hard,출력(프린트),안전,안전,안전,0.0,,,,,,,
 EVT-0196,HB2021105,전략기획실,팀장,queries/positive/BP-04/BP-04__messenger_capture.png,1,BP-04,극비,허가,캡처재촬영,hard,사내메신저,경고,안전,안전,0.0,,,,,,,
@@ -234,7 +234,7 @@ EVT-0232,HB2023118,영업2팀,팀원,queries/negative/easy/NEG__parking_notice.t
 EVT-0233,HB2021105,전략기획실,팀장,queries/positive/BP-04/BP-04__jpeg_q15.jpg,1,BP-04,극비,허가,밝기색상보정,easy,사내메신저,경고,차단,경고,50.0,1.0,1.0,0.0,0.0,허가,허가 사용자(최대 경고),BP-04
 EVT-0234,HB2018025,경영지원팀,팀장,queries/positive/CM-01/CM-01__json_export.json,1,CM-01,극비,허가,기타,easy,사내메일,경고,경고,경고,48.2,0.963,1.0,0.0,0.0,허가,,CM-01
 EVT-0235,HB2021094,물류운영팀,팀원,queries/negative/easy/NEG__crc16.c,0,,,,,easy,외부메일,안전,안전,안전,0.0,,,,,,,
-EVT-0236,HB2023085,영업1팀,팀원,queries/positive/BP-05/BP-05__messenger_capture.png,1,BP-05,기밀,비허가,캡처재촬영,hard,외부메신저,경고,경고,경고,41.4,0.69,0.7,1.0,0.0,비허가,,BP-05
+EVT-0236,HB2023085,영업1팀,팀원,queries/positive/BP-05/BP-05__messenger_capture.png,1,BP-05,기밀,비허가,캡처재촬영,hard,외부메신저,경고,경고,경고,46.8,0.78,0.7,1.0,0.0,비허가,,BP-05
 EVT-0237,HB2023052,전략기획실,팀원,queries/positive/WR-04/WR-04__port_allocation_port.js,1,WR-04,극비,비허가,기타,hard,USB,경고,안전,안전,0.0,,,,,,,
 EVT-0238,HB2021105,전략기획실,팀장,queries/positive/BP-06/BP-06__crop_corner25.png,1,BP-06,극비,허가,크롭,hard,사내메일,안전,차단,경고,50.0,1.0,1.0,0.0,0.0,허가,허가 사용자(최대 경고),BP-06
 EVT-0239,HB2020093,영업1팀,팀원,queries/negative/hard/NEG__proposal_template_blank_screenshot.png,0,,,,,hard,사내메신저,안전,안전,안전,0.0,,,,,,,

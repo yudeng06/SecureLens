@@ -71,7 +71,7 @@ Q-POS-TXT-0173,queries/positive/AP-08/AP-08__format_xlsx.xlsx,1,AP-08,format_xls
 Q-POS-TXT-0174,queries/positive/AP-08/AP-08__json_export.json,1,AP-08,json_export,easy,calib,WARNING,0.4278,AP-08,True
 Q-POS-TXT-0175,queries/positive/AP-08/AP-08__masked.csv,1,AP-08,masked,medium,calib,BLOCK,0.9716,AP-08,True
 Q-POS-TXT-0177,queries/positive/AP-08/AP-08__shuffle.csv,1,AP-08,shuffle,easy,calib,WARNING,0.6725,AP-08,True
-Q-POS-TXT-0178,queries/positive/AP-08/AP-08__single_record.txt,1,AP-08,single_record,hard,calib,ALLOW,0.6096,AP-08,True
+Q-POS-TXT-0178,queries/positive/AP-08/AP-08__single_record.txt,1,AP-08,single_record,hard,calib,WARNING,0.6096,AP-08,True
 Q-POS-TXT-0179,queries/positive/AP-08/AP-08__subset_10rows.csv,1,AP-08,subset_rows,medium,calib,BLOCK,0.9687,AP-08,True
 Q-POS-TXT-0180,queries/positive/AP-08/AP-08__subset_columns.csv,1,AP-08,subset_columns,medium,calib,WARNING,0.7819,AP-08,True
 Q-POS-TXT-0181,queries/positive/AP-09/AP-09__changevalue.docx,1,AP-09,changevalue,easy,calib,BLOCK,0.9282,AP-09,True
@@ -103,7 +103,7 @@ Q-POS-TXT-0226,queries/positive/BP-03/BP-03__format_xlsx.xlsx,1,BP-03,format_xls
 Q-POS-TXT-0227,queries/positive/BP-03/BP-03__json_export.json,1,BP-03,json_export,easy,calib,WARNING,0.644,BP-03,True
 Q-POS-TXT-0228,queries/positive/BP-03/BP-03__masked.csv,1,BP-03,masked,medium,calib,BLOCK,0.9805,BP-03,True
 Q-POS-TXT-0230,queries/positive/BP-03/BP-03__shuffle.csv,1,BP-03,shuffle,easy,calib,WARNING,0.7688,BP-03,True
-Q-POS-TXT-0231,queries/positive/BP-03/BP-03__single_record.txt,1,BP-03,single_record,hard,calib,ALLOW,0.5803,BP-03,True
+Q-POS-TXT-0231,queries/positive/BP-03/BP-03__single_record.txt,1,BP-03,single_record,hard,calib,WARNING,0.5803,BP-03,True
 Q-POS-TXT-0232,queries/positive/BP-03/BP-03__subset_10rows.csv,1,BP-03,subset_rows,medium,calib,BLOCK,0.9749,BP-03,True
 Q-POS-TXT-0233,queries/positive/BP-03/BP-03__subset_columns.csv,1,BP-03,subset_columns,medium,calib,WARNING,0.8344,BP-03,True
 Q-POS-TXT-0276,queries/positive/BP-07/BP-07__changevalue.docx,1,BP-07,changevalue,easy,test,BLOCK,0.8686,BP-07,True
@@ -117,14 +117,14 @@ Q-POS-TXT-0285,queries/positive/CM-01/CM-01__format_xlsx.xlsx,1,CM-01,format_xls
 Q-POS-TXT-0286,queries/positive/CM-01/CM-01__json_export.json,1,CM-01,json_export,easy,test,WARNING,0.664,CM-01,True
 Q-POS-TXT-0287,queries/positive/CM-01/CM-01__masked.csv,1,CM-01,masked,medium,test,BLOCK,0.9847,CM-01,True
 Q-POS-TXT-0289,queries/positive/CM-01/CM-01__shuffle.csv,1,CM-01,shuffle,easy,test,WARNING,0.7551,CM-01,True
-Q-POS-TXT-0290,queries/positive/CM-01/CM-01__single_record.txt,1,CM-01,single_record,hard,test,ALLOW,0.4572,CM-02,False
+Q-POS-TXT-0290,queries/positive/CM-01/CM-01__single_record.txt,1,CM-01,single_record,hard,test,WARNING,0.4572,CM-01,True
 Q-POS-TXT-0291,queries/positive/CM-01/CM-01__subset_10rows.csv,1,CM-01,subset_rows,medium,test,BLOCK,0.9923,CM-01,True
-Q-POS-TXT-0292,queries/positive/CM-01/CM-01__subset_columns.csv,1,CM-01,subset_columns,medium,test,ALLOW,0.6339,CM-02,False
+Q-POS-TXT-0292,queries/positive/CM-01/CM-01__subset_columns.csv,1,CM-01,subset_columns,medium,test,WARNING,0.6339,CM-01,True
 Q-POS-TXT-0293,queries/positive/CM-02/CM-02__format_xlsx.xlsx,1,CM-02,format_xlsx,easy,calib,BLOCK,0.9801,CM-02,True
 Q-POS-TXT-0294,queries/positive/CM-02/CM-02__json_export.json,1,CM-02,json_export,easy,calib,WARNING,0.6923,CM-02,True
 Q-POS-TXT-0295,queries/positive/CM-02/CM-02__masked.csv,1,CM-02,masked,medium,calib,BLOCK,0.994,CM-02,True
 Q-POS-TXT-0297,queries/positive/CM-02/CM-02__shuffle.csv,1,CM-02,shuffle,easy,calib,WARNING,0.6808,CM-02,True
-Q-POS-TXT-0298,queries/positive/CM-02/CM-02__single_record.txt,1,CM-02,single_record,hard,calib,ALLOW,0.6493,CM-02,True
+Q-POS-TXT-0298,queries/positive/CM-02/CM-02__single_record.txt,1,CM-02,single_record,hard,calib,WARNING,0.6493,CM-02,True
 Q-POS-TXT-0299,queries/positive/CM-02/CM-02__subset_10rows.csv,1,CM-02,subset_rows,medium,calib,BLOCK,0.9961,CM-02,True
 Q-POS-TXT-0300,queries/positive/CM-02/CM-02__subset_columns.csv,1,CM-02,subset_columns,medium,calib,BLOCK,0.9196,CM-02,True
 Q-POS-TXT-0301,queries/positive/CM-04/CM-04__changevalue.c,1,CM-04,changevalue,easy,calib,BLOCK,0.9172,CM-04,True
@@ -227,6 +227,6 @@ Q-POS-TXT-0497,queries/positive/WR-06/WR-06__format_xlsx.xlsx,1,WR-06,format_xls
 Q-POS-TXT-0498,queries/positive/WR-06/WR-06__json_export.json,1,WR-06,json_export,easy,test,WARNING,0.5553,WR-06,True
 Q-POS-TXT-0499,queries/positive/WR-06/WR-06__masked.csv,1,WR-06,masked,medium,test,BLOCK,0.9841,WR-06,True
 Q-POS-TXT-0501,queries/positive/WR-06/WR-06__shuffle.csv,1,WR-06,shuffle,easy,test,WARNING,0.6477,WR-06,True
-Q-POS-TXT-0502,queries/positive/WR-06/WR-06__single_record.txt,1,WR-06,single_record,hard,test,ALLOW,0.5598,WR-06,True
+Q-POS-TXT-0502,queries/positive/WR-06/WR-06__single_record.txt,1,WR-06,single_record,hard,test,WARNING,0.5598,WR-06,True
 Q-POS-TXT-0503,queries/positive/WR-06/WR-06__subset_10rows.csv,1,WR-06,subset_rows,medium,test,BLOCK,0.9864,WR-06,True
 Q-POS-TXT-0504,queries/positive/WR-06/WR-06__subset_columns.csv,1,WR-06,subset_columns,medium,test,BLOCK,0.9184,WR-06,True
