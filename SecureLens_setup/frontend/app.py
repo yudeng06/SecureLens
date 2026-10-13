@@ -16,9 +16,8 @@ from PIL import Image
 import config
 from ai import clip_model, text_embedding
 from backend import audit_log, image_transform, ollama_client, policy_settings, risk_engine
-from backend.pipeline import detect, detect_file, reassess, register_document, register_file, register_public
+from backend.pipeline import detect, detect_file, register_document, register_file, register_public
 from database import chroma_manager as db
-from frontend.demo_scenarios import SCENARIOS
 
 st.set_page_config(page_title="SecureLens PoC", page_icon="🔒", layout="wide")
 
@@ -99,7 +98,8 @@ def show_result(result: dict, test_img: Image.Image, test_label: str):
     detail = result["ocr_detail"]
     rows = [
         ("CLIP Image Similarity", f"{result['clip_similarity']:.3f}",
-         ("좌우 반전 보정" if result['clip_best_angle'] == "mirror" else f"회전 보정 {result['clip_best_angle']}°")
+         {"mirror": "좌우 반전 보정", "rect": "원근 보정 (모니터 촬영)"}.get(result['clip_best_angle'],
+                                                                   f"회전 보정 {result['clip_best_angle']}°")
          if config.CLIP_ROTATION_TTA else "TTA 꺼짐"),
         ("OCR Similarity", fmt(result["ocr_similarity"]),
          f"임베딩 {detail['embedding']:.3f} / n-gram {detail['ngram']:.3f}" if detail else "-"),
@@ -118,7 +118,8 @@ def show_result(result: dict, test_img: Image.Image, test_label: str):
         a, b = st.columns(2)
         a.markdown("**원본 (등록 시 OCR)**")
         a.text_area("orig", meta["ocr_text"] if meta else "", height=180, label_visibility="collapsed")
-        b.markdown(f"**업로드 이미지 OCR** (보정 {result['query_ocr_angle']}°)")
+        b.markdown("**업로드 이미지 OCR** (" + ("원근 보정본" if result.get("query_rectified")
+                                               else f"보정 {result['query_ocr_angle']}°") + ")")
         b.text_area("query", result["query_ocr_text"] or "(OCR 결과 없음)", height=180,
                     label_visibility="collapsed")
 
@@ -208,8 +209,8 @@ with st.sidebar:
 st.title("🔒 SecureLens · 이미지 변형 우회 기밀유출 탐지 PoC")
 st.caption("CLIP 이미지 임베딩 + OCR 텍스트 유사도 → ChromaDB 검색 → 위험도 정책 판정 (테스트용 가상 문서만 사용)")
 
-tab_show, tab_demo, tab_upload, tab_compare, tab_files, tab_admin = st.tabs(
-    ["🎬 시연", "🧪 등록 · 우회 테스트", "👤 직원 이미지 업로드", "📊 변형별 비교표", "📄 문서 파일 (Word·Excel·PDF·코드)",
+tab_demo, tab_upload, tab_compare, tab_files, tab_admin = st.tabs(
+    ["🧪 등록 · 우회 테스트", "👤 직원 이미지 업로드", "📊 변형별 비교표", "📄 문서 파일 (Word·Excel·PDF·코드)",
      "🛡️ 관리자 (정책 · 감사 로그)"])
 
 # ── 탭 1: 등록 + 변형 테스트 ──────────────────────
@@ -376,126 +377,6 @@ with tab_files:
         show_file_result(st.session_state["file_result"])
 
 
-# ── 시연 탭 (7주차 중간발표) ──────────────────────
-DS_DIR = ROOT / "dataset_hanbit"
-IMG_EXT = (".png", ".jpg", ".jpeg", ".bmp", ".webp")
-PERM_LABEL = {"허가": "허가", "부분허가": "부분허가", "비허가": "비허가", None: "미식별"}
-
-
-def pick_demo_user(asset_id: str | None, perm: str | None) -> str | None:
-    """자산의 허용 부서·역할 기준으로 권한이 perm 인 사용자 1명 (무관 파일이면 아무 사용자)."""
-    if perm is None:
-        return None
-    users = risk_engine.users()
-    meta = risk_engine._asset_meta().get(asset_id or "")
-    if not meta:
-        return next(iter(users), None)
-    for uid, u in users.items():
-        dept_ok = u["department"] in meta["allowed_departments"] or u["department"] == meta["department"]
-        role_ok = u["role"] in meta["allowed_roles"]
-        p = "허가" if dept_ok and role_ok else ("부분허가" if dept_ok or role_ok else "비허가")
-        if p == perm:
-            return uid
-    return None
-
-
-def run_scenario(sc: dict, uids: list) -> list[dict]:
-    """첫 사용자는 전체 판정, 나머지는 같은 유사도 결과로 리스크만 다시 계산 (판정 근거는 동일, 시간 절약)."""
-    p = DS_DIR / sc["file"]
-    data = p.read_bytes()
-    if p.suffix.lower() in IMG_EXT:
-        first = detect(Image.open(p).convert("RGB"), user_id=uids[0], file_name=p.name, data=data, channel="시연")
-    else:
-        first = detect_file(data, p.name, user_id=uids[0], channel="시연")
-    return [first] + [reassess(first, u, p.name, data, "시연") for u in uids[1:]]
-
-
-def who(uid: str | None) -> str:
-    u = risk_engine.users().get(uid or "")
-    return f"{u['성명']} · {u['department']} · {u['role']}" if u else "미식별 사용자"
-
-
-def result_card(r: dict, title: str):
-    bg, fg, icon = DECISION_STYLE[r["decision"]]
-    risk = r.get("risk") or {}
-    top = risk.get("top") or {}
-    bd = top.get("breakdown")
-    detail = (f"R = {risk.get('risk', 0):.1f} = 등급 {bd['등급']} + 권한 {bd['권한']} + 우회 {bd['우회']}"
-              f"<br>M {top['M']} · L {top['L']} · P {top['P']} ({top['P_reason']}) · T {top['T']}"
-              + (f"<br>강제 규칙: {top['override']}" if top.get("override") else "")) if bd else "기밀 자산과의 매칭 근거 없음 → R = 0"
-    asset = top.get("doc_id")
-    st.markdown(
-        f"""<div style="background:{bg};border:2px solid {fg};border-radius:10px;padding:12px 14px;margin:6px 0;">
-        <div style="font-size:14px;color:#333;">{title}</div>
-        <div style="color:{fg};font-size:24px;font-weight:800;">{icon} {r['decision']}
-        <span style="font-size:14px;color:#555;font-weight:400;">(유사도만으로는 {r.get('similarity_decision', '-')})</span></div>
-        <div style="font-size:13px;color:#333;margin-top:4px;">{detail}</div>
-        <div style="font-size:13px;color:#333;margin-top:4px;">매칭 자산: <b>{asset or '-'}</b> · 근거: {r['score_method']}</div>
-        <div style="font-size:13px;color:#111;margin-top:6px;">💬 {r['message']}</div></div>""",
-        unsafe_allow_html=True)
-
-
-with tab_show:
-    st.subheader("🎬 중간발표 시연 — 실제 데이터셋 파일로 즉석 판정")
-    if not db.list_documents():
-        st.warning("등록된 기밀 자산이 없습니다. 터미널에서 `python tools/demo_setup.py --reset` 을 먼저 실행하세요.")
-    names = {sc["title"]: sc for sc in SCENARIOS}
-    sc = names[st.selectbox("시나리오", list(names), key="show_sel")]
-    st.info(f"**발표 포인트** · {sc['point']}")
-    left, right = st.columns([2, 3], gap="large")
-    path = DS_DIR / sc["file"]
-    with left:
-        st.markdown(f"**업로드할 파일** · `{path.name}`")
-        if path.suffix.lower() in IMG_EXT:
-            st.image(str(path), width="stretch")
-        else:
-            try:
-                from ai import document_parser
-                preview = document_parser.extract_text(path.read_bytes(), path.name)
-            except Exception as e:  # 미리보기 실패는 시연을 막지 않음
-                preview = f"(미리보기 실패: {e})"
-            st.code(preview[:1200] + (" …" if len(preview) > 1200 else ""), language=None)
-    with right:
-        uids = [(perm, pick_demo_user(sc["asset"], perm)) for perm in sc["users"]]
-        st.markdown("**보내는 사람** · " + " / ".join(f"{PERM_LABEL[p]}: {who(u)}" for p, u in uids))
-        if st.button("▶ 판정 실행", type="primary", key="show_run"):
-            with st.spinner("판정 중... (이미지는 CLIP 회전·반전 비교 + OCR 로 수 초 걸립니다)"):
-                rs = run_scenario(sc, [u for _, u in uids])
-                st.session_state["show_out"] = (sc["key"], [(p, u, r) for (p, u), r in zip(uids, rs)])
-        out = st.session_state.get("show_out")
-        if out and out[0] == sc["key"]:
-            for p, u, r in out[1]:
-                result_card(r, f"{PERM_LABEL[p]} · {who(u)}")
-            r0 = out[1][0][2]
-            meta = r0.get("matched_metadata")
-            if meta and r0.get("similarity_decision") != "ALLOW" and meta.get("file_name") \
-                    and (config.CONFIDENTIAL_DIR / meta["file_name"]).exists():
-                with st.expander(f"매칭된 원본 기밀 자산 보기 · {meta['document_id']} {meta['document_name']}"):
-                    st.image(str(config.CONFIDENTIAL_DIR / meta["file_name"]), width="stretch")
-            st.caption(f"처리 시간 {out[1][0][2]['elapsed_sec']:.1f}s · 판정마다 감사 로그 1건 기록 "
-                       f"(🛡️ 관리자 탭) · 마지막 로그 ID {(out[1][-1][2].get('audit') or {}).get('log_id', '-')}")
-
-    st.divider()
-    st.markdown("**전체 시나리오 한 번에 실행** (발표 전 리허설·백업용)")
-    if st.button("전체 실행", key="show_all"):
-        rows, bar = [], st.progress(0.0)
-        for i, s_ in enumerate(SCENARIOS):
-            uids = [pick_demo_user(s_["asset"], perm) for perm in s_["users"]]
-            for perm, uid, r in zip(s_["users"], uids, run_scenario(s_, uids)):
-                top = (r.get("risk") or {}).get("top") or {}
-                rows.append({"시나리오": s_["title"].split(" — ")[0], "보낸 사람": f"{PERM_LABEL[perm]} · {who(uid)}",
-                             "유사도 판정": r.get("similarity_decision"), "최종 판정": r["decision"],
-                             "R": (r.get("risk") or {}).get("risk"), "매칭 자산": top.get("doc_id"),
-                             "근거": r["score_method"], "시간(s)": round(r["elapsed_sec"], 2)})
-            bar.progress((i + 1) / len(SCENARIOS))
-        st.session_state["show_all_df"] = pd.DataFrame(rows)
-    if st.session_state.get("show_all_df") is not None:
-        colors = {k: f"background-color:{v[0]};color:{v[1]};font-weight:700" for k, v in DECISION_STYLE.items()}
-        st.dataframe(st.session_state["show_all_df"].style.map(lambda v: colors.get(v, ""), subset=["유사도 판정", "최종 판정"])
-                     .format({"R": "{:.1f}", "시간(s)": "{:.2f}"}, na_rep="-"),
-                     hide_index=True, width="stretch")
-
-
 # ── 관리자 탭: 정책 설정 · 공개 양식 · 감사 로그 (7주차) ──────────
 POLICY_TABLE = {"대외비": ["안전", "경고", "경고"], "기밀": ["경고", "경고", "차단"], "극비": ["경고", "차단", "차단"]}
 
@@ -540,7 +421,7 @@ with tab_admin:
     if do_save:
         try:
             policy_settings.save(vals)
-            st.success("저장했습니다. 🎬 시연 탭에서 같은 파일을 다시 판정하면 바뀐 정책이 적용됩니다.")
+            st.success("저장했습니다. 같은 파일을 다시 판정하면 바뀐 정책이 적용됩니다.")
             st.rerun()
         except ValueError as e:
             st.error(str(e))

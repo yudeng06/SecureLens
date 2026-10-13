@@ -55,7 +55,7 @@ def main(reset: bool):
         print(f"  [{i:2d}/{len(assets)}] {a.asset_id} {a.title}", flush=True)
     print(f"\n완료: 이미지 {len(db.list_documents())}건 · 문서 {len(db.list_text_documents())}건 · "
           f"공개 양식 {len(db.list_public())}건 ({time.perf_counter() - t0:.0f}s)")
-    print("다음: python -m streamlit run frontend/app.py → '🎬 시연' 탭")
+    print("다음: python -m streamlit run frontend/app.py")
 
 
 if __name__ == "__main__":
