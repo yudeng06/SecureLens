@@ -17,7 +17,7 @@ from pathlib import Path
 from PIL import Image
 
 import config
-from ai import clip_model, document_parser, ocr_model, text_embedding
+from ai import clip_model, document_parser, ocr_model, rectify, text_embedding
 from backend import audit_log, risk_engine, risk_policy, similarity
 from database import chroma_manager as db
 
@@ -128,15 +128,22 @@ def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None 
     use_tta = config.CLIP_ROTATION_TTA if use_tta is None else use_tta
     image = clip_model.rotate_white(image, 0)
 
-    # 1) CLIP 임베딩 (회전 우회 대응 TTA)
-    if use_tta:
+    # 1) OCR (모니터 촬영이면 원근 보정본도 읽어 봄) + 텍스트 임베딩
+    rect = rectify.rectify(image) if config.USE_RECTIFY else None
+    ocr = ocr_model.extract_text(image, rectified=rect)
+    query_text_vec = text_embedding.embed_text(ocr["text"])
+
+    # 2) CLIP 임베딩 (회전·반전 우회 대응 TTA)
+    #    속도 개선(7주차): 0° 원본에서 글자가 충분히 제대로 읽혔으면 회전·반전된 이미지가 아니므로 TTA 생략
+    upright = (ocr["angle"] == 0 and not ocr["mirror"] and not ocr["rectified"]
+               and ocr["eff"] >= config.OCR_MIN_CHARS * 3 and ocr["quality"] >= config.OCR_MIN_QUALITY)
+    if use_tta and not (config.SKIP_TTA_IF_UPRIGHT and upright):
         query_vecs = clip_model.embed_image_tta(image)
     else:
         query_vecs = {0: clip_model.embed_image(image)}
-
-    # 2) OCR + 텍스트 임베딩
-    ocr = ocr_model.extract_text(image)
-    query_text_vec = text_embedding.embed_text(ocr["text"])
+    if ocr["rectified"]:
+        # 원근 보정본으로 읽혔으면 보정본 모양도 비교 (반전·회전 비교는 그대로 유지: 반전된 화면 촬영본 대비)
+        query_vecs["rect"] = clip_model.embed_image(rect)
 
     # 3) ChromaDB 후보 검색 (이미지 벡터 검색 ∪ 텍스트 벡터 검색)
     candidate_ids: set[str] = set()
@@ -206,7 +213,7 @@ def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None 
             "ocr_detail": None, "final_similarity": 0.0, "score_method": "등록된 기밀 문서 없음",
             "decision": decision.decision, "risk_level": decision.risk_level,
             "message": decision.message, "query_ocr_text": ocr["text"],
-            "query_ocr_angle": ocr["angle"], "candidates": [],
+            "query_ocr_angle": ocr["angle"], "query_rectified": ocr["rectified"], "candidates": [],
             "elapsed_sec": time.perf_counter() - t0,
         }, "image", user_id)
         return _log(result, "image", user_id, file_name, data, channel)
@@ -228,6 +235,7 @@ def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None 
         "message": decision.message,
         "query_ocr_text": ocr["text"],
         "query_ocr_angle": ocr["angle"],
+        "query_rectified": ocr["rectified"],
         "public_coverage": public_cov,
         "candidates": candidates,
     }
@@ -345,6 +353,22 @@ def detect_file(data: bytes, file_name: str, user_id: str | None = None, channel
                     hit = {"document_id": sem["document_id"], "metadata": doc["metadata"],
                            "doc_similarity": score, "doc_detail": None}
                 best = hit
+    # 고유 식별값 일치 규칙(7주차): 개인정보·거래처 1건만 문장으로 옮긴 경우
+    ident = None
+    if config.USE_ID_MATCH and query_vec is not None and public_cov < config.PUBLIC_COVERAGE_ALLOW:
+        ident = similarity.identifier_match(text, db.text_document_texts())
+        if ident and len(ident["matched"]) >= config.ID_MATCH_MIN:
+            if decision.decision == "ALLOW":
+                decision = risk_policy.evaluate(config.DOC_WARNING_THRESHOLD, warn_th=config.DOC_WARNING_THRESHOLD)
+                method = f"고유 식별값 {len(ident['matched'])}개 일치 (개인정보·거래처 1건 발췌 의심)"
+                hit = next((c for c in candidates if c["document_id"] == ident["document_id"]), None)
+                if hit is None:
+                    doc = db.get_text_document(ident["document_id"])
+                    hit = {"document_id": ident["document_id"], "metadata": doc["metadata"],
+                           "doc_similarity": score, "doc_detail": None}
+                best = hit
+        else:
+            ident = None
     result = {
         "matched": best is not None,
         "matched_metadata": best["metadata"] if best else None,
@@ -353,6 +377,7 @@ def detect_file(data: bytes, file_name: str, user_id: str | None = None, channel
         "final_similarity": score,
         "score_method": method,
         "semantic": sem,
+        "identifier": ident,
         "public_coverage": public_cov,
         "decision": decision.decision,
         "risk_level": decision.risk_level,

@@ -84,13 +84,34 @@ def _ocr_once(img: Image.Image) -> dict:
             "eff": score * quality}
 
 
-def extract_text(image: Image.Image, try_rotations: bool = True) -> dict:
+_executor = None
+
+
+def _pool():
+    global _executor
+    if _executor is None:
+        from concurrent.futures import ThreadPoolExecutor
+        _executor = ThreadPoolExecutor(max_workers=config.OCR_WORKERS)
+    return _executor
+
+
+def extract_text(image: Image.Image, try_rotations: bool = True, rectified: Image.Image | None = None) -> dict:
     """
     반환: {"text": 정리된 텍스트, "angle": 채택된 보정 각도, "chars": 유효 글자 수,
-           "quality": 글자 품질(0~1), "mirror": 좌우 반전을 되돌렸는지}
+           "quality": 글자 품질(0~1), "mirror": 좌우 반전을 되돌렸는지, "rectified": 원근 보정본을 읽었는지}
+    rectified: 원근 보정한 이미지(ai/rectify.py). 원본이 잘 안 읽힐 때 회전 재시도보다 먼저 읽어 본다.
     """
     base = _prepare(image)
-    best = {**_ocr_once(base), "angle": 0, "gamma": 1.0, "mirror": False}
+    best = {**_ocr_once(base), "angle": 0, "gamma": 1.0, "mirror": False, "rectified": False}
+    weak = best["score"] < config.OCR_MIN_CHARS or best["quality"] < config.OCR_MIN_QUALITY
+
+    if weak and rectified is not None:
+        # 모니터 촬영: 보정본이 제대로 읽히면 원본의 회전·반전 재시도는 생략 (정확도·속도 모두 개선)
+        r = {**extract_text(rectified, try_rotations), "rectified": True}
+        if r["eff"] > best["eff"]:
+            best = r
+        if best["score"] >= config.OCR_MIN_CHARS and best["quality"] >= config.OCR_MIN_QUALITY:
+            try_rotations = False
 
     if try_rotations and (best["score"] < config.OCR_MIN_CHARS or best["quality"] < config.OCR_MIN_QUALITY):
         # 재시도 후보: ① 밝기 과다로 글자가 흐려진 경우 → 감마 보정으로 어둡게
@@ -99,17 +120,32 @@ def extract_text(image: Image.Image, try_rotations: bool = True) -> dict:
         g = config.OCR_RETRY_GAMMA
         retries = ([(0, g, False)] + ([(0, 1.0, True)] if config.OCR_TRY_MIRROR else [])
                    + [(a, 1.0, False) for a in config.OCR_RETRY_ANGLES])
-        for angle, gamma, mirror in retries:
+        def variant(angle, gamma, mirror):
             img = base if gamma == 1.0 else base.point(lambda p: int(255 * (p / 255) ** gamma))
             if mirror:
                 img = ImageOps.mirror(img)
             if angle:
                 img = img.rotate(angle, expand=True, fillcolor=255)
-            r = _ocr_once(img)
-            if r["eff"] > best["eff"]:
-                best = {**r, "angle": angle, "gamma": gamma, "mirror": mirror}
-            # 충분히 (제대로 된 단어로) 읽혔으면 조기 종료
-            if best["eff"] >= config.OCR_MIN_CHARS * 3 and best["quality"] >= config.OCR_MIN_QUALITY:
+            return img
+
+        # 속도 개선(7주차): 재시도를 OCR_WORKERS 개씩 동시에 실행 (Tesseract 는 별도 프로세스라 코어를 나눠 씀).
+        # 결과는 순서대로 비교하고 조기 종료 지점도 같으므로, 한 개씩 돌릴 때와 같은 결과가 나온다.
+        k = max(1, config.OCR_WORKERS)
+        done = False
+        for i in range(0, len(retries), k):
+            chunk = retries[i:i + k]
+            if k == 1:
+                outs = [_ocr_once(variant(*chunk[0]))]
+            else:
+                outs = list(_pool().map(lambda c: _ocr_once(variant(*c)), chunk))
+            for (angle, gamma, mirror), r in zip(chunk, outs):
+                if r["eff"] > best["eff"]:
+                    best = {**r, "angle": angle, "gamma": gamma, "mirror": mirror, "rectified": False}
+                # 충분히 (제대로 된 단어로) 읽혔으면 조기 종료
+                if best["eff"] >= config.OCR_MIN_CHARS * 3 and best["quality"] >= config.OCR_MIN_QUALITY:
+                    done = True
+                    break
+            if done:
                 break
 
     if best["chars"] < config.OCR_EMPTY_THRESHOLD:

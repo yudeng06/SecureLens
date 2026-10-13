@@ -39,11 +39,13 @@ def explain_detection(result: dict) -> str:
     """탐지 결과(숫자)를 바탕으로 관리자 보고용 설명문 생성. 판정 자체는 바꾸지 않는다."""
     m = result.get("matched_metadata") or {}
     ocr = result.get("ocr_similarity")
+    a = result.get("clip_best_angle", 0)
+    fix = {"mirror": "좌우 반전", "rect": "원근 보정"}.get(a, f"회전 {a}°")
     prompt = f"""당신은 기업 DLP(정보유출방지) 시스템의 보안 분석 보조자입니다.
 아래는 직원이 업로드한 이미지에 대한 자동 탐지 결과입니다. 수치는 이미 계산된 실제 값이며, 수치를 바꾸거나 새로 만들지 마세요.
 
 - 가장 유사한 기밀 문서: {m.get('document_id', '-')} / {m.get('document_name', '-')} ({m.get('security_level', '-')})
-- CLIP 이미지 유사도: {result['clip_similarity']:.3f} (보정: {"좌우 반전" if result.get('clip_best_angle') == "mirror" else f"회전 {result.get('clip_best_angle', 0)}°"})
+- CLIP 이미지 유사도: {result['clip_similarity']:.3f} (보정: {fix})
 - OCR 텍스트 유사도: {f"{ocr:.3f}" if ocr is not None else "OCR 결과 없음"}
 - 최종 유사도: {result['final_similarity']:.3f} ({result['score_method']})
 - 판정: {result['decision']} (위험도 {result['risk_level']})

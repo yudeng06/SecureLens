@@ -148,3 +148,33 @@ def final_similarity(clip_sim: float, ocr_sim: float | None) -> tuple[float, str
         return clip_sim, "CLIP only (OCR 결과 없음)"
     score = clip_sim * config.CLIP_WEIGHT + ocr_sim * config.OCR_WEIGHT
     return score, f"CLIP×{config.CLIP_WEIGHT} + OCR×{config.OCR_WEIGHT}"
+
+
+def identifiers(text: str) -> set[str]:
+    """전화번호·이메일·주민번호·계좌·사번 같은 식별값 (config.IDENTIFIER_PATTERNS)."""
+    # 앞뒤가 글자·숫자로 이어지지 않는 경우만 (더 긴 번호의 일부를 잘못 뽑지 않도록)
+    return {m.lower() for p in config.IDENTIFIER_PATTERNS
+            for m in re.findall(rf"(?<![A-Za-z0-9\-]){p}(?![A-Za-z0-9\-])", text or "")}
+
+
+def identifier_match(query_text: str, texts: dict[str, str]) -> dict | None:
+    """
+    업로드 글자의 식별값이 등록 문서에 그대로 있는지 문서별로 센다.
+    여러 문서에 흔한 값(회사 대표번호·공용 메일 등, ID_MAX_DOCS 개 문서 초과)은 제외.
+    (같은 고객이 고객 명부와 CS 클레임 대장에 함께 있는 것처럼 2개 문서에 있는 값은 둘 다 센다)
+    반환: {"document_id", "matched": [식별값...]} — 가장 많이 일치한 문서. 없으면 None.
+    """
+    ids = identifiers(query_text)
+    if not ids:
+        return None
+    flat = {k: re.sub(r"\s+", "", v or "").lower() for k, v in texts.items()}
+    hits: dict[str, list[str]] = {}
+    for i in ids:
+        where = [k for k, v in flat.items() if i in v]
+        if 0 < len(where) <= config.ID_MAX_DOCS:
+            for k in where:
+                hits.setdefault(k, []).append(i)
+    if not hits:
+        return None
+    doc_id = max(hits, key=lambda k: (len(hits[k]), -len(flat[k])))  # 같으면 짧은 문서(발췌 비중이 큰 쪽)
+    return {"document_id": doc_id, "matched": sorted(hits[doc_id])}
