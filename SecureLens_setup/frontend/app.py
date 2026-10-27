@@ -1,7 +1,13 @@
 """
 SecureLens - 이미지 변형 우회 기밀유출 탐지 PoC (Streamlit)
 실행 (프로젝트 루트에서):  python -m streamlit run frontend/app.py
+
+로그인 (8주차): 사번 + 비밀번호 (시연용 목록 dataset_hanbit/policy/demo_accounts.csv)
+ - config.ADMIN_DEPARTMENTS(정보보호팀) 소속 → 관리자 화면 (대시보드 · 기밀자료 · 정책 · 우회 테스트 · 감사 로그)
+ - 그 외 직원 → 업로드 검사 화면만 (관리자 페이지는 메뉴에도 없고 실행되지도 않음)
 """
+import base64
+import io
 import sys
 from pathlib import Path
 
@@ -15,17 +21,21 @@ from PIL import Image
 
 import config
 from ai import clip_model, text_embedding
-from backend import audit_log, image_transform, ollama_client, policy_settings, risk_engine
+from backend import audit_log, auth, image_transform, ollama_client, policy_settings, risk_engine
 from backend.pipeline import detect, detect_file, register_document, register_file, register_public
 from database import chroma_manager as db
+from frontend import ui
+from frontend.ui import esc
 
-st.set_page_config(page_title="SecureLens PoC", page_icon="🔒", layout="wide")
+st.set_page_config(page_title="SecureLens", page_icon="🔒", layout="wide")
+ui.inject_css()
 
-DECISION_STYLE = {
-    "BLOCK": ("#fdecea", "#d32f2f", "⛔"),
-    "WARNING": ("#fff8e1", "#f9a825", "⚠️"),
-    "ALLOW": ("#e8f5e9", "#2e7d32", "✅"),
-}
+IMAGE_TYPES = ["png", "jpg", "jpeg", "bmp", "webp"]
+DECISION_CELL = {"BLOCK": "background-color:#fdecec;color:#dc2626;font-weight:700",
+                 "WARNING": "background-color:#fff4e0;color:#d97706;font-weight:700",
+                 "ALLOW": "background-color:#e7f6ec;color:#16a34a;font-weight:700"}
+LEVEL_CELL = {"1급 기밀": "color:#dc2626;font-weight:700", "2급 기밀": "color:#d97706;font-weight:700",
+              "3급 기밀": "color:#2563eb;font-weight:700"}
 
 
 @st.cache_resource(show_spinner="AI 모델 로딩 중 (CLIP / Text Embedding)...")
@@ -37,358 +47,486 @@ def warm_up():
     return True
 
 
-def decision_box(result: dict):
-    bg, fg, icon = DECISION_STYLE[result["decision"]]
-    st.markdown(
-        f"""<div style="background:{bg};border:3px solid {fg};border-radius:10px;padding:18px 22px;margin:8px 0;">
-        <div style="color:{fg};font-size:28px;font-weight:800;">{icon} {result['risk_level']} RISK → {result['decision']}</div>
-        <div style="color:#222;font-size:18px;margin-top:4px;">Final Similarity: <b>{result['final_similarity']:.3f}</b></div>
-        <div style="color:#333;font-size:16px;margin-top:6px;">{result['message']}</div></div>""",
-        unsafe_allow_html=True,
-    )
-    risk_box(result)
+def user_label(u: dict | None) -> str:
+    return f"{u['성명']} · {u['department']} · {u['role']}" if u else "미식별 사용자 (비허가 취급)"
 
 
-def risk_box(result: dict):
-    """리스크 공식 R = 100·M·S·(0.5L+0.25P+0.25T) 의 점수 분해 (등급·권한·우회) 표시."""
-    risk = result.get("risk")
-    if not risk:
-        return
-    top = risk["top"]
-    u = risk.get("user")
-    who = f"{u['성명']} · {u['department']} · {u['role']}" if u else "미식별 사용자 (권한 비허가로 간주)"
-    st.markdown(f"**리스크 점수 R = {risk['risk']:.1f}** → {risk['decision_ko']} "
-                f"(유사도만으로는 {result['similarity_decision']}) · 업로드: {who}")
-    if not top:
-        st.caption("기밀 자산과의 매칭 근거 없음 → R = 0")
-        return
-    bd = top["breakdown"]
-    st.progress(min(risk["risk"] / 100, 1.0), text=f"등급 {bd['등급']} + 권한 {bd['권한']} + 우회 {bd['우회']} = {risk['risk']}"
-                                                    "  (안전 < 30 ≤ 경고 < 50 ≤ 차단)")
-    st.caption(f"M(매칭 확신도) {top['M']} · L(등급) {top['L']} · P(권한) {top['P']} [{top['P_reason']}] · "
-               f"T(우회) {top['T']} [{top['variant']}] · S(상태) {top['S']}"
-               + (f" · 강제 규칙: {top['override']}" if top.get("override") else ""))
+def card(key: str):
+    return st.container(border=True, key=f"card_{key}")
 
 
 def fmt(v):
     return "OCR 결과 없음" if v is None else f"{v:.3f}"
 
 
-def show_result(result: dict, test_img: Image.Image, test_label: str):
-    st.divider()
-    st.subheader("🔎 탐지 결과 (현재 모델에서 측정된 실제 값)")
-    meta = result["matched_metadata"]
-
-    c1, c2 = st.columns(2)
-    with c1:
-        st.markdown("**[원본 기밀 문서]**")
-        if meta:
-            st.image(str(config.CONFIDENTIAL_DIR / meta["file_name"]), width="stretch")
-            st.markdown(f"### {meta['document_id']}")
-            st.caption(meta["document_name"])
-        else:
-            st.info("매칭된 기밀 문서 없음")
-    with c2:
-        st.markdown("**[변형된 테스트 이미지]**")
-        st.image(test_img, width="stretch")
-        st.markdown(f"### {test_label}")
-
-    st.markdown("<div style='text-align:center;font-size:32px;'>↓</div>", unsafe_allow_html=True)
-
-    detail = result["ocr_detail"]
-    rows = [
-        ("CLIP Image Similarity", f"{result['clip_similarity']:.3f}",
-         {"mirror": "좌우 반전 보정", "rect": "원근 보정 (모니터 촬영)"}.get(result['clip_best_angle'],
-                                                                   f"회전 보정 {result['clip_best_angle']}°")
-         if config.CLIP_ROTATION_TTA else "TTA 꺼짐"),
-        ("OCR Similarity", fmt(result["ocr_similarity"]),
-         f"임베딩 {detail['embedding']:.3f} / n-gram {detail['ngram']:.3f}" if detail else "-"),
-        ("Final Similarity", f"{result['final_similarity']:.3f}", result["score_method"]),
-        ("Security Level", meta["security_level"] if meta else "-", ""),
-        ("Risk Level", result["risk_level"], ""),
-        ("Decision", result["decision"], ""),
-    ]
-    st.table(pd.DataFrame(rows, columns=["항목", "값", "비고"]).set_index("항목"))
-    decision_box(result)
-    st.caption(f"처리 시간 {result['elapsed_sec']:.1f}s · "
-               f"정책: BLOCK ≥ {config.IMAGE_BLOCK_THRESHOLD} / WARNING ≥ {config.WARNING_THRESHOLD} "
-               f"(CLIP 단독: BLOCK ≥ {config.CLIP_ONLY_BLOCK_THRESHOLD} / WARNING ≥ {config.CLIP_ONLY_WARNING_THRESHOLD})")
-
-    with st.expander("OCR 추출 텍스트 비교"):
-        a, b = st.columns(2)
-        a.markdown("**원본 (등록 시 OCR)**")
-        a.text_area("orig", meta["ocr_text"] if meta else "", height=180, label_visibility="collapsed")
-        b.markdown("**업로드 이미지 OCR** (" + ("원근 보정본" if result.get("query_rectified")
-                                               else f"보정 {result['query_ocr_angle']}°") + ")")
-        b.text_area("query", result["query_ocr_text"] or "(OCR 결과 없음)", height=180,
-                    label_visibility="collapsed")
-
-    if len(result["candidates"]) > 1:
-        with st.expander("다른 후보 문서와의 유사도"):
-            st.dataframe(pd.DataFrame([{
-                "문서": c["document_id"], "CLIP": round(c["clip_similarity"], 3),
-                "OCR": None if c["ocr_similarity"] is None else round(c["ocr_similarity"], 3),
-                "최종": round(c["final_similarity"], 3), "판정": c["decision"],
-            } for c in result["candidates"]]), hide_index=True)
-
-    if st.button("🤖 Ollama(LLM)로 관리자 보고서 생성", key="ollama_btn"):
-        with st.spinner(f"Ollama {config.OLLAMA_MODEL} 호출 중..."):
-            st.session_state["ollama_text"] = ollama_client.explain_detection(result)
-    if st.session_state.get("ollama_text"):
-        st.info(st.session_state["ollama_text"])
-        st.caption("※ 판정은 CLIP·OCR 수치로 결정되며, Ollama는 설명문만 생성합니다.")
-
-
-
-
-def show_file_result(fr: dict):
-    st.divider()
-    meta, d = fr["matched_metadata"], fr["doc_detail"]
-    rows = [
-        ("매칭 문서", f"{meta['document_id']} · {meta['document_name']}" if meta else "-", ""),
-        ("Document Similarity", f"{fr['doc_similarity']:.3f}", fr["score_method"]),
-        ("  └ 임베딩 (의미)", f"{d['embedding']:.3f}" if d else "-", "내용이 비슷한지"),
-        ("  └ n-gram 포함률", f"{d['ngram']:.3f}" if d else "-", "원문 문장이 그대로 들어있는지"),
-        ("의미 유사도 (e5)", f"{fr['semantic']['similarity']:.3f} · {fr['semantic']['document_id']}"
-         if fr.get("semantic") else "-", f"≥ {config.SEMANTIC_WARNING_THRESHOLD} 이면 WARNING (의역·형식 변환)"),
-        ("Security Level", meta["security_level"] if meta else "-", ""),
-        ("Decision", fr["decision"], ""),
-    ]
-    st.table(pd.DataFrame(rows, columns=["항목", "값", "비고"]).set_index("항목"))
-    decision_box(fr)
-    st.caption(f"처리 시간 {fr['elapsed_sec']:.2f}s")
-    if len(fr["candidates"]) > 1:
-        with st.expander("다른 후보 문서와의 유사도"):
-            st.dataframe(pd.DataFrame([{
-                "문서": c["document_id"], "임베딩": round(c["doc_detail"]["embedding"], 3),
-                "n-gram": round(c["doc_detail"]["ngram"], 3), "문서 유사도": round(c["doc_similarity"], 3),
-            } for c in fr["candidates"]]), hide_index=True)
+def f3(v):
+    return "없음" if v is None else f"{v:.3f}"
 
 
 # ════════════════════════════════════════════════
-warm_up()
+# 정책 기준 (판정 카드 · 미터 · 안내창 공통)
+# ════════════════════════════════════════════════
+def risk_scale(formula: str | None = None):
+    """(경고 기준, 차단 기준, 미터 최대값) — 현재 저장된 정책 기준."""
+    cfg = risk_engine.risk_config()
+    if (formula or cfg.formula) == "stage":
+        return cfg.stage_warn, cfg.stage_block, cfg.stage_block + cfg.stage_step
+    return cfg.th_warn, cfg.th_block, 100.0
 
-with st.sidebar:
-    st.header("👤 업로드 사용자")
-    _users = risk_engine.users()
-    _ids = [""] + list(_users)
-    st.session_state["user_id"] = st.selectbox(
-        "리스크 점수의 권한(P) 계산에 사용", _ids,
-        format_func=lambda i: f"{_users[i]['성명']} · {_users[i]['department']} · {_users[i]['role']}" if i
-        else "미식별 사용자 (비허가 취급)", key="user_select") or None
-    st.divider()
-    st.header("⚙️ 시스템 상태")
-    st.write(f"**CLIP**: {config.CLIP_MODEL_NAME} ({config.CLIP_PRETRAINED}) · Python")
-    st.write(f"**OCR**: Tesseract {config.OCR_LANG} · Python")
-    st.write(f"**Text Emb.**: {config.TEXT_EMBEDDING_MODEL.split('/')[-1]}")
-    ok, msg = ollama_client.is_available()
-    (st.success if ok else st.warning)(msg)
-    st.write(f"**가중치**: CLIP {config.CLIP_WEIGHT} / OCR {config.OCR_WEIGHT}")
-    st.write(f"**정책(이미지)**: BLOCK ≥ {config.IMAGE_BLOCK_THRESHOLD}, WARNING ≥ {config.WARNING_THRESHOLD}"
-             f" · CLIP 단독 BLOCK ≥ {config.CLIP_ONLY_BLOCK_THRESHOLD}, WARNING ≥ {config.CLIP_ONLY_WARNING_THRESHOLD}")
-    st.write(f"**정책(문서)**: BLOCK ≥ {config.BLOCK_THRESHOLD}, WARNING ≥ {config.DOC_WARNING_THRESHOLD}")
 
-    st.divider()
-    st.header("📁 등록된 기밀 문서")
-    docs = db.list_documents()
-    if docs:
-        st.dataframe(pd.DataFrame([{"ID": d["document_id"], "문서명": d["document_name"],
-                                    "등급": d["security_level"]} for d in docs]), hide_index=True)
-        del_id = st.selectbox("삭제할 문서", ["-"] + [d["document_id"] for d in docs])
-        if st.button("선택 문서 삭제") and del_id != "-":
-            db.delete_document(del_id)
-            st.rerun()
+def similarity_rules() -> str:
+    return (f"이미지 BLOCK ≥ {config.IMAGE_BLOCK_THRESHOLD} / WARNING ≥ {config.WARNING_THRESHOLD} "
+            f"(CLIP 단독: BLOCK ≥ {config.CLIP_ONLY_BLOCK_THRESHOLD} / WARNING ≥ {config.CLIP_ONLY_WARNING_THRESHOLD})"
+            f" · 문서 BLOCK ≥ {config.BLOCK_THRESHOLD} / WARNING ≥ {config.DOC_WARNING_THRESHOLD}")
+
+
+@st.dialog("판단 정책 안내", width="large")
+def policy_dialog(admin: bool):
+    warn, block, _ = risk_scale()
+    cfg = risk_engine.risk_config()
+    if not admin:
+        ui.caption("현재 적용된 보안 정책 기준은 다음과 같습니다.")
+        ui.table(["리스크 점수", "판정"], [
+            [ui.pill(f"{block:g} 이상", "bad"), "차단"],
+            [ui.pill(f"{warn:g} ~ {block:g} 미만", "warn"), "경고 (관리자 승인 요청)"],
+            [ui.pill(f"{warn:g} 미만", "ok"), "허용"]])
+        ui.md('<div class="sl-guide"><ul>'
+              "<li><b>보안 등급</b>: 1급 기밀(극비) &gt; 2급 기밀(기밀) &gt; 3급 기밀(대외비). 높을수록 점수가 커집니다.</li>"
+              "<li><b>권한</b>: 내 부서·역할이 그 자료의 허가 대상이 아니면 점수가 올라갑니다.</li>"
+              "<li><b>우회 흔적</b>: 회전·크롭·워터마크 등으로 변형한 흔적이 있으면 점수가 올라갑니다.</li>"
+              f"<li><b>유사도 기준</b>: {esc(similarity_rules())}</li></ul></div>")
     else:
-        st.caption("아직 등록된 문서가 없습니다.")
-    files = db.list_text_documents()
-    if files:
-        st.caption("문서 파일 (Word·Excel·PDF·코드)")
-        st.dataframe(pd.DataFrame([{"ID": d["document_id"], "파일": d["file_name"],
-                                    "등급": d["security_level"]} for d in files]), hide_index=True)
+        ui.md(f"""
+<div class="sl-guide"><h4><span class="sl-step">1</span>계산 방식</h4><ul>
+<li><b>정책표 단계 점수</b>: R = G 등급 단계 + A 권한 불일치 수 + 2·(E 우회 흔적 − U 불확실 매칭)</li>
+<li><b>가중합 (v0.2)</b>: R = 100·M·S·(w_L·L + w_P·P + w_T·T)</li>
+<li>지금 적용 중: <b>{esc(policy_settings.FORMULAS[cfg.formula])}</b></li></ul></div>
+<div class="sl-guide"><h4><span class="sl-step">2</span>임계치 및 차단 단계</h4><ul>
+<li><b>위험 / 차단</b> (R ≥ {block:g}): 외부 전송을 막고 보안팀 감사 로그에 남깁니다.</li>
+<li><b>주의 / 승인</b> (R ≥ {warn:g}): 관리자 승인이 필요하다고 안내합니다.</li>
+<li><b>안전 / 허용</b>: 그대로 업로드합니다.</li></ul></div>
+<div class="sl-guide"><h4><span class="sl-step">3</span>보정 모듈 · 강제 규칙</h4><ul>
+<li><b>우회 흔적</b>: 변형본으로 매칭되면 한 단계 올립니다.</li>
+<li><b>불확실 매칭</b>: 유사도가 τ 구간 아래쪽(x &lt; 기준)이면 한 단계 내립니다.</li>
+<li><b>폐기 자산 · 다중 자산</b>: 상황에 맞게 켜고 끕니다.</li>
+<li><b>허가 사용자 상한 · 극비 강제 차단</b>: 가중합(v0.2) 방식의 강제 규칙입니다.</li></ul></div>
+<div class="sl-guide"><h4><span class="sl-step">4</span>공개 양식 (화이트리스트)</h4><ul>
+<li>등록한 공개 양식의 글자는 '모든 문서에 공통인 글자'로 취급되어 판정 근거에서 빠집니다.</li></ul></div>
+<div class="sl-guide"><h4><span class="sl-step">5</span>유사도 기준</h4><ul><li>{esc(similarity_rules())}</li></ul></div>""")
+    if st.button("확인", type="primary"):
+        st.rerun()
 
-st.title("🔒 SecureLens · 이미지 변형 우회 기밀유출 탐지 PoC")
-st.caption("CLIP 이미지 임베딩 + OCR 텍스트 유사도 → ChromaDB 검색 → 위험도 정책 판정 (테스트용 가상 문서만 사용)")
 
-tab_demo, tab_upload, tab_compare, tab_files, tab_admin = st.tabs(
-    ["🧪 등록 · 우회 테스트", "👤 직원 이미지 업로드", "📊 변형별 비교표", "📄 문서 파일 (Word·Excel·PDF·코드)",
-     "🛡️ 관리자 (정책 · 감사 로그)"])
+# ════════════════════════════════════════════════
+# 검사 결과 화면 (직원 업로드 · 관리자 우회 테스트 공통)
+# ════════════════════════════════════════════════
+def result_header(result: dict, title_sub: str, file_label: str, uploader: str, admin: bool, key: str,
+                  thumb: Image.Image | None = None):
+    risk = result.get("risk") or {}
+    _, block, _ = risk_scale(risk.get("formula"))
+    kind = ui.DECISION[result["decision"]][0]
+    with card(f"{key}_head"):
+        h1, h2 = st.columns([8, 1])
+        with h1:
+            ui.section("검사 결과", sub=title_sub)
+        if not admin and h2.button("?", key=f"{key}_help", help="판단 정책 안내"):
+            policy_dialog(False)
+        c1, c2 = st.columns([1.7, 1], vertical_alignment="center")
+        with c1:
+            if thumb is not None:
+                a, b = st.columns([1, 2], vertical_alignment="center")
+                a.image(thumb, width="stretch")
+                box = b
+            else:
+                box = st
+            box.markdown(f'<div class="sl-file"><b>{esc(file_label)}</b>'
+                         f'<span>처리 시간 {result["elapsed_sec"]:.2f}s</span>'
+                         f'<span>업로드 사용자 · {esc(uploader)}</span></div>', unsafe_allow_html=True)
+        with c2:
+            ui.verdict(result["decision"], risk.get("risk"), block if risk else None)
+        ui.msg(result["message"], kind)
 
-# ── 탭 1: 등록 + 변형 테스트 ──────────────────────
-with tab_demo:
-    left, right = st.columns(2, gap="large")
 
+def risk_detail(result: dict):
+    """리스크 점수 분해: 미터 + 공식 줄 + 근거 캡션 (정책표 단계 점수 = G·A·E·U, 가중합 v0.2 = 등급·권한·우회)."""
+    risk = result.get("risk")
+    if not risk:
+        return
+    warn, block, top_v = risk_scale(risk.get("formula"))
+    ui.meter(risk["risk"], warn, block, top_v)
+    top = risk["top"]
+    if not top:
+        ui.formula(f"R = {risk['risk']:g}")
+        ui.caption("기밀 자산과의 매칭 근거 없음 → R = 0")
+        return
+    bd = top["breakdown"]
+    if risk.get("formula") == "stage":
+        terms = " ".join(f"{'+' if v >= 0 else '−'} {k} {abs(v)}" for k, v in bd.items() if v or k in ("등급", "권한"))
+        ui.formula(f"R = {terms.lstrip('+ ')} = {risk['risk']:g}")
+        ui.caption(f"G 등급 단계 {top['G']} ({['일반', '대외비', '기밀', '극비'][top['G']]}) · "
+                   f"A 권한 불일치 수 {top['A']} [{top['P_reason']}] · "
+                   f"E 우회 흔적 {top['E']} [{top['variant']}] · U 불확실 매칭 {top['U']} (τ 구간 위치 x = {top['M']})"
+                   + (f" · 관문 규칙: {top['override']}" if top.get("override") else ""))
+    else:
+        ui.formula(f"R = 등급 {bd['등급']} + 권한 {bd['권한']} + 우회 {bd['우회']} = {risk['risk']:g}")
+        ui.caption(f"M(매칭 확신도) {top['M']} · L(등급) {top['L']} · P(권한) {top['P']} [{top['P_reason']}] · "
+                   f"T(우회) {top['T']} [{top['variant']}] · S(상태) {top['S']}"
+                   + (f" · 강제 규칙: {top['override']}" if top.get("override") else ""))
+
+
+def summary_stats(result: dict, sim_label: str, sim_sub: str):
+    risk = result.get("risk") or {}
+    kind, _, _, short = ui.DECISION[result["decision"]]
+    _, block, _ = risk_scale(risk.get("formula"))
+    ui.stats([
+        (sim_label, f"{result['final_similarity']:.3f}", sim_sub, kind),
+        ("리스크 점수", f"{risk['risk']:g} / 차단 {block:g}" if risk else "-",
+         f"유사도만으로는 {result.get('similarity_decision', result['decision'])}", kind),
+        ("판단 결과", short, f"Risk Level {result['risk_level']} · {result['decision']}", kind),
+    ])
+
+
+def show_image_result(result: dict, img: Image.Image, label: str, uploader: str, admin: bool, key: str):
+    meta = result["matched_metadata"]
+    result_header(result, "업로드한 이미지와 회사의 기밀자료를 비교한 결과입니다." if not admin
+                  else "변형 이미지와 회사의 기밀자료를 비교한 결과입니다.", label, uploader, admin, key, img)
+
+    cands = result["candidates"]
+    if cands:
+        with card(f"{key}_cands"):
+            ui.section("유사도 상위 기밀자료")
+            ui.table(["순위", "문서", "보안 등급", "CLIP", "OCR", "최종 유사도", "", "판정"], [
+                [str(i + 1), f'<b class="m">{esc(c["document_id"])}</b> {esc(c["metadata"].get("document_name"))}',
+                 ui.level_pill(c["metadata"].get("security_level")), f3(c["clip_similarity"]), f3(c["ocr_similarity"]),
+                 f3(c["final_similarity"]),
+                 ui.bar(c["final_similarity"], config.WARNING_THRESHOLD, config.IMAGE_BLOCK_THRESHOLD),
+                 ui.decision_pill(c["decision"])]
+                for i, c in enumerate(cands[:5])], num_cols=(3, 4, 5))
+
+    with card(f"{key}_detail"):
+        ui.section("상세 분석")
+        summary_stats(result, "유사도 (최고값)", result["score_method"])
+        risk_detail(result)
+
+        detail = result["ocr_detail"]
+        angle = result["clip_best_angle"]
+        clip_note = ({"mirror": "좌우 반전 보정", "rect": "원근 보정 (모니터 촬영)"}.get(angle, f"회전 보정 {angle}°")
+                     if config.CLIP_ROTATION_TTA else "TTA 꺼짐")
+        ui.table(["항목", "값", "비고"], [
+            ["CLIP Image Similarity", f'<span class="m">{result["clip_similarity"]:.3f}</span>', esc(clip_note)],
+            ["OCR Similarity", f'<span class="m">{fmt(result["ocr_similarity"])}</span>',
+             esc(f"임베딩 {detail['embedding']:.3f} / n-gram {detail['ngram']:.3f}" if detail else "-")],
+            ["Final Similarity", f'<span class="m">{result["final_similarity"]:.3f}</span>', esc(result["score_method"])],
+            ["Security Level", ui.level_pill(meta["security_level"]) if meta else "-", ""],
+            ["Risk Level", f'<span class="m">{result["risk_level"]}</span>', ""],
+            ["Decision", ui.decision_pill(result["decision"]), ""],
+        ], wrap_cols=(2,))
+        ui.caption(f"처리 시간 {result['elapsed_sec']:.1f}s · 정책: BLOCK ≥ {config.IMAGE_BLOCK_THRESHOLD} / "
+                   f"WARNING ≥ {config.WARNING_THRESHOLD} (CLIP 단독: BLOCK ≥ {config.CLIP_ONLY_BLOCK_THRESHOLD} / "
+                   f"WARNING ≥ {config.CLIP_ONLY_WARNING_THRESHOLD})")
+
+        c1, c2 = st.columns(2)
+        with c1:
+            st.markdown("**매칭된 원본 기밀 문서**")
+            path = config.CONFIDENTIAL_DIR / meta["file_name"] if meta else None
+            if path and path.exists():
+                st.image(str(path), caption=f"{meta['document_id']} · {meta['document_name']}", width="stretch")
+            else:
+                ui.msg("매칭된 기밀 문서 없음", "info")
+        with c2:
+            st.markdown("**업로드 이미지**")
+            st.image(img, caption=label, width="stretch")
+
+        with st.expander("OCR 추출 텍스트 비교"):
+            a, b = st.columns(2)
+            a.markdown("**원본 (등록 시 OCR)**")
+            a.text_area("orig", meta["ocr_text"] if meta else "", height=180, label_visibility="collapsed",
+                        key=f"{key}_ocr_a")
+            b.markdown("**업로드 이미지 OCR** (" + ("원근 보정본" if result.get("query_rectified")
+                                                   else f"보정 {result['query_ocr_angle']}°") + ")")
+            b.text_area("query", result["query_ocr_text"] or "(OCR 결과 없음)", height=180,
+                        label_visibility="collapsed", key=f"{key}_ocr_b")
+
+        if admin:
+            with st.container(border=True):
+                l, r = st.columns([3, 2], vertical_alignment="center")
+                l.markdown("**LLM 관리자 보고서**")
+                if r.button("Ollama(LLM)로 관리자 보고서 생성", key=f"{key}_ollama", width="stretch"):
+                    with st.spinner(f"Ollama {config.OLLAMA_MODEL} 호출 중..."):
+                        st.session_state[f"{key}_ollama_text"] = ollama_client.explain_detection(result)
+                if st.session_state.get(f"{key}_ollama_text"):
+                    ui.msg(st.session_state[f"{key}_ollama_text"], "info")
+                ui.caption("※ 판정은 CLIP·OCR 수치로 결정되며, Ollama는 설명문만 생성합니다.")
+
+
+def show_file_result(fr: dict, file_label: str, uploader: str, admin: bool, key: str):
+    meta, d = fr["matched_metadata"], fr["doc_detail"]
+    result_header(fr, "업로드한 파일과 회사의 기밀 문서를 비교한 결과입니다.", file_label, uploader, admin, key)
+
+    with card(f"{key}_detail"):
+        ui.section("상세 분석")
+        summary_stats(fr, "문서 유사도", f"매칭: {meta['document_id']} · {meta['document_name']}" if meta else "매칭 문서 없음")
+        risk_detail(fr)
+        sem = fr.get("semantic")
+        ident = fr.get("identifier")
+        rows = [
+            ["매칭 문서", esc(f"{meta['document_id']} · {meta['document_name']}" if meta else "-"), ""],
+            ["Document Similarity", f'<span class="m">{fr["doc_similarity"]:.3f}</span>', esc(fr["score_method"])],
+            ["└ 임베딩 (의미)", f'<span class="m">{d["embedding"]:.3f}</span>' if d else "-", "내용이 비슷한지"],
+            ["└ n-gram 포함률", f'<span class="m">{d["ngram"]:.3f}</span>' if d else "-", "원문 문장이 그대로 들어있는지"],
+            ["의미 유사도 (e5)", f'<span class="m">{sem["similarity"]:.3f} · {esc(sem["document_id"])}</span>' if sem else "-",
+             esc(f"≥ {config.SEMANTIC_WARNING_THRESHOLD} 이면 WARNING (의역·형식 변환)")],
+        ]
+        if ident:
+            rows.append(["고유 식별값 일치", esc(f"{len(ident['matched'])}개 · {ident['document_id']}"),
+                         "개인정보·거래처 1건 발췌 의심"])
+        rows += [["Security Level", ui.level_pill(meta["security_level"]) if meta else "-", ""],
+                 ["Decision", ui.decision_pill(fr["decision"]), ""]]
+        ui.table(["항목", "값", "비고"], rows, wrap_cols=(2,))
+        ui.caption(f"처리 시간 {fr['elapsed_sec']:.2f}s · 계산: 임베딩×{config.DOC_EMBED_WEIGHT} + "
+                   f"n-gram×{1 - config.DOC_EMBED_WEIGHT:.1f} · 정책: BLOCK ≥ {config.BLOCK_THRESHOLD} / "
+                   f"WARNING ≥ {config.DOC_WARNING_THRESHOLD}")
+        if len(fr["candidates"]) > 1:
+            with st.expander("다른 후보 문서와의 유사도"):
+                ui.table(["문서", "보안 등급", "임베딩", "n-gram", "문서 유사도", ""], [
+                    [f'<b class="m">{esc(c["document_id"])}</b> {esc(c["metadata"].get("document_name"))}',
+                     ui.level_pill(c["metadata"].get("security_level")),
+                     f3(c["doc_detail"]["embedding"]), f3(c["doc_detail"]["ngram"]), f3(c["doc_similarity"]),
+                     ui.bar(c["doc_similarity"], config.DOC_WARNING_THRESHOLD, config.BLOCK_THRESHOLD)]
+                    for c in fr["candidates"]], num_cols=(2, 3, 4))
+
+
+# ════════════════════════════════════════════════
+# 로그인
+# ════════════════════════════════════════════════
+def page_login():
+    st.write("")
+    left, right = st.columns([1, 1], gap="large", vertical_alignment="center")
     with left:
-        st.subheader("① 기밀문서 등록 (관리자)")
-        with st.form("register_form", clear_on_submit=False):
-            doc_id = st.text_input("문서 ID", value="CONF-001")
-            doc_name = st.text_input("문서명", value="설계도면_A")
-            level = st.selectbox("보안등급", config.SECURITY_LEVELS)
-            up = st.file_uploader("기밀 문서 이미지", type=["png", "jpg", "jpeg", "bmp", "webp"])
-            submitted = st.form_submit_button("기밀문서 등록", type="primary")
+        admins = ", ".join(config.ADMIN_DEPARTMENTS)
+        ui.md(f"""<div class="sl-login-art"><div class="brand">{ui.LOGO_SVG.format(s=30)}SecureLens</div>
+<p>사내 기밀자료 외부 반출 검사 시스템</p>
+<ul><li><b>{esc(admins)}</b> 계정 → 관리자 화면 (자료 등록 · 정책 · 우회 테스트 · 감사 로그)</li>
+<li><b>그 외 직원</b> 계정 → 업로드 검사 화면</li></ul>
+<p style="font-size:12.5px;font-weight:400;color:#8794ad">CLIP 이미지 임베딩 + OCR 텍스트 유사도 → ChromaDB 검색 → 리스크 정책 판정 (테스트용 가상 문서만 사용)</p></div>""")
+    with right:
+        with card("login"):
+            ui.page_header("로그인", "사번과 비밀번호를 입력하세요.")
+            with st.form("login_form"):
+                uid = st.text_input("사번", placeholder="예: HB2016001")
+                pw = st.text_input("비밀번호", type="password")
+                ok = st.form_submit_button("로그인", type="primary", width="stretch")
+            if ok:
+                user = auth.authenticate(uid, pw)
+                if user:
+                    st.session_state["auth_user"] = user["user_id"]
+                    st.rerun()
+                else:
+                    ui.msg("사번 또는 비밀번호가 맞지 않습니다. 다시 확인하세요.", "bad")
+            ui.caption("시연용 계정 목록: dataset_hanbit/policy/demo_accounts.csv")
+
+
+# ════════════════════════════════════════════════
+# 관리자 화면
+# ════════════════════════════════════════════════
+def page_dashboard():
+    ui.page_header("대시보드", "판정 현황과 탐지 엔진 상태를 한눈에 확인합니다.", "홈 › 대시보드")
+    logs = audit_log.read()
+    ui.stats([("전체 판정", len(logs), "감사 로그 누적", ""),
+              ("차단", sum(r["decision"] == "BLOCK" for r in logs), "BLOCK", "bad"),
+              ("경고 (승인 대기)", sum(r["decision"] == "WARNING" for r in logs), "WARNING", "warn"),
+              ("안전", sum(r["decision"] == "ALLOW" for r in logs), "ALLOW", "ok")])
+    c1, c2 = st.columns(2, gap="medium")
+    with c1, card("dash_recent"):
+        ui.section("최근 판정")
+        if logs:
+            ui.table(["시각", "사용자", "채널", "파일", "판정", "R"], [
+                [f'<span class="m">{esc(r["time"].replace("T", " ")[5:16])}</span>',
+                 esc(risk_engine.users().get(r["user_id"], {}).get("성명", r["user_id"])), esc(r.get("channel")),
+                 esc(r.get("file_name")), ui.decision_pill(r["decision"]),
+                 "-" if r.get("R") is None else f"{r['R']:.1f}"] for r in logs[:6]], num_cols=(5,))
+        else:
+            ui.caption("기록된 판정이 없습니다.")
+        st.page_link(PAGES["audit"], label="감사 로그 전체 보기 →")
+    with c2, card("dash_status"):
+        ui.section("시스템 상태")
+        ok, ollama_msg = ollama_client.is_available()
+        dot = "#16a34a" if ok else "#d97706"
+        ui.status([
+            ("CLIP", esc(f"{config.CLIP_MODEL_NAME} ({config.CLIP_PRETRAINED}) · Python")),
+            ("OCR", esc(f"Tesseract {config.OCR_LANG} · Python")),
+            ("Text Emb.", esc(config.TEXT_EMBEDDING_MODEL.split("/")[-1])),
+            ("Ollama", f'<span style="color:{dot}">●</span> {esc(ollama_msg)}'),
+            ("가중치", esc(f"CLIP {config.CLIP_WEIGHT} / OCR {config.OCR_WEIGHT}")),
+            ("정책 (이미지)", esc(f"BLOCK ≥ {config.IMAGE_BLOCK_THRESHOLD}, WARNING ≥ {config.WARNING_THRESHOLD}")
+             + "<br>" + esc(f"CLIP 단독 BLOCK ≥ {config.CLIP_ONLY_BLOCK_THRESHOLD}, WARNING ≥ {config.CLIP_ONLY_WARNING_THRESHOLD}")),
+            ("정책 (문서)", esc(f"BLOCK ≥ {config.BLOCK_THRESHOLD}, WARNING ≥ {config.DOC_WARNING_THRESHOLD}")),
+            ("리스크 공식", esc(policy_settings.FORMULAS[risk_engine.risk_config().formula])),
+        ])
+
+
+def level_radio(key: str):
+    return st.radio("보안 등급", config.SECURITY_LEVELS, key=key,
+                    format_func=lambda l: f"{l} ({ui.LEVELS[l][0]}) — {ui.LEVELS[l][2]}")
+
+
+def page_register():
+    ui.page_header("기밀자료 등록", "회사 기밀 이미지나 문서 파일을 등록하고 보안 등급을 지정합니다.",
+                   "홈 › 기밀자료 관리 › 기밀자료 등록")
+    tab_img, tab_file = st.tabs(["이미지 (CLIP + OCR)", "문서 파일 (Word · Excel · PDF · 코드)"])
+
+    with tab_img:
+        with st.form("register_form", border=False):
+            left, right = st.columns(2, gap="medium")
+            with left, card("reg_img_up"):
+                ui.section("파일 업로드", 1)
+                up = st.file_uploader("기밀 문서 이미지", type=IMAGE_TYPES)
+            with right, card("reg_img_info"):
+                ui.section("보안 등급 · 기본 정보", 2)
+                level = level_radio("lvl_img")
+                a, b = st.columns(2)
+                doc_id = a.text_input("문서 ID", value="CONF-001")
+                doc_name = b.text_input("문서명", value="설계도면_A")
+                submitted = st.form_submit_button("등록하기", type="primary")
         if submitted:
             if not (doc_id and doc_name and up):
-                st.error("문서 ID, 문서명, 이미지를 모두 입력하세요.")
+                ui.msg("문서 ID, 문서명, 이미지를 모두 입력하세요.", "bad")
             else:
                 with st.spinner("CLIP 임베딩 → OCR → 텍스트 임베딩 → ChromaDB 저장 중..."):
-                    r = register_document(Image.open(up), doc_id.strip(), doc_name.strip(), level, up.name)
-                st.success(f"✅ {r['document_id']} 등록 완료 ({r['elapsed_sec']:.1f}s) · "
-                           f"CLIP {r['embedding_dim']}차원 · OCR {r['ocr_chars']}자")
-                with st.expander("OCR 결과"):
-                    st.write(r["ocr_text"] or "(OCR 결과 없음 → 탐지 시 CLIP 단독 판단)")
-                st.rerun()
+                    st.session_state["reg_img_done"] = register_document(
+                        Image.open(up), doc_id.strip(), doc_name.strip(), level, up.name)
+        r = st.session_state.get("reg_img_done")
+        if r:
+            ui.msg(f"✅ {r['document_id']} 등록 완료 ({r['elapsed_sec']:.1f}s) · "
+                   f"CLIP {r['embedding_dim']}차원 · OCR {r['ocr_chars']}자", "ok")
+            with st.expander("OCR 결과"):
+                st.write(r["ocr_text"] or "(OCR 결과 없음 → 탐지 시 CLIP 단독 판단)")
 
-    with right:
-        st.subheader("② 변형 이미지 우회 테스트")
-        docs = db.list_documents()
-        if not docs:
-            st.info("왼쪽에서 기밀 문서를 먼저 등록하세요.")
-        else:
-            options = {f"{d['document_id']} · {d['document_name']}": d for d in docs}
-            sel = options[st.selectbox("원본 이미지 선택", list(options))]
-            original = Image.open(config.CONFIDENTIAL_DIR / sel["file_name"])
-            st.image(original, caption=f"원본: {sel['document_id']}", width="stretch")
-
-            t_label = st.selectbox("변형 방식", list(image_transform.TRANSFORMS))
-            if st.button("변형 이미지 생성"):
-                kind = image_transform.TRANSFORMS[t_label]
-                img = image_transform.apply(original, kind)
-                img.save(config.TEST_DIR / f"{sel['document_id']}_{kind}.png")
-                st.session_state.update(test_img=img, test_label=t_label, result=None, ollama_text=None)
-
-            if st.session_state.get("test_img") is not None:
-                st.image(st.session_state["test_img"], caption=f"변형: {st.session_state['test_label']}",
-                         width="stretch")
-                if st.button("탐지 테스트", type="primary"):
-                    with st.spinner("CLIP 검색 + OCR + 유사도 계산 중..."):
-                        st.session_state["result"] = detect(st.session_state["test_img"], user_id=st.session_state.get("user_id"),
-                                                            file_name=st.session_state["test_label"], channel="관리자 테스트")
-                        st.session_state["result_src"] = "demo"
-                        st.session_state["ollama_text"] = None
-
-    if st.session_state.get("result") and st.session_state.get("result_src") == "demo":
-        show_result(st.session_state["result"], st.session_state["test_img"], st.session_state["test_label"])
-
-# ── 탭 2: 직원 업로드 ─────────────────────────────
-with tab_upload:
-    st.subheader("직원 이미지 업로드 (외부 전송 시도 시뮬레이션)")
-    emp = st.file_uploader("업로드할 이미지", type=["png", "jpg", "jpeg", "bmp", "webp"], key="emp")
-    if emp and st.button("업로드 검사", type="primary"):
-        img = Image.open(emp).convert("RGB")
-        with st.spinner("검사 중..."):
-            st.session_state.update(result=detect(img, user_id=st.session_state.get("user_id"), file_name=emp.name,
-                                                  data=emp.getvalue(), channel="직원 업로드"), result_src="upload",
-                                    test_img=img, test_label=emp.name, ollama_text=None)
-    if st.session_state.get("result") and st.session_state.get("result_src") == "upload":
-        show_result(st.session_state["result"], st.session_state["test_img"], st.session_state["test_label"])
-
-# ── 탭 3: 비교표 ─────────────────────────────────
-with tab_compare:
-    st.subheader("변형 유형별 실제 탐지 결과")
-    docs = db.list_documents()
-    if not docs:
-        st.info("등록된 문서가 없습니다.")
-    else:
-        ids = [d["document_id"] for d in docs]
-        target = st.selectbox("기준 문서", ids, key="cmp_doc")
-        kinds = st.multiselect("테스트할 변형", list(image_transform.TRANSFORMS),
-                               default=list(image_transform.TRANSFORMS))
-        if st.button("전체 비교 실행", type="primary"):
-            meta = next(d for d in docs if d["document_id"] == target)
-            original = Image.open(config.CONFIDENTIAL_DIR / meta["file_name"])
-            rows, bar = [], st.progress(0.0)
-            for i, label in enumerate(kinds):
-                r = detect(image_transform.apply(original, image_transform.TRANSFORMS[label]),
-                           file_name=f"{target}_{label}", channel="관리자 테스트")
-                rows.append({
-                    "테스트": label,
-                    "매칭 문서": r["matched_metadata"]["document_id"] if r["matched"] else "-",
-                    "CLIP 유사도": round(r["clip_similarity"], 3),
-                    "OCR 유사도": None if r["ocr_similarity"] is None else round(r["ocr_similarity"], 3),
-                    "최종 유사도": round(r["final_similarity"], 3),
-                    "판정": r["decision"],
-                })
-                bar.progress((i + 1) / len(kinds))
-            st.session_state["compare_df"] = pd.DataFrame(rows)
-
-        if st.session_state.get("compare_df") is not None:
-            df = st.session_state["compare_df"]
-            colors = {k: f"background-color:{v[0]};color:{v[1]};font-weight:700"
-                      for k, v in DECISION_STYLE.items()}
-            st.dataframe(df.style.map(lambda v: colors.get(v, ""), subset=["판정"])
-                         .format({"CLIP 유사도": "{:.3f}", "OCR 유사도": "{:.3f}", "최종 유사도": "{:.3f}"},
-                                 na_rep="없음"),
-                         hide_index=True, width="stretch")
-            st.caption("모든 값은 현재 모델에서 실제로 계산된 결과입니다. (임의 조작 없음)")
-            st.download_button("CSV 다운로드", df.to_csv(index=False).encode("utf-8-sig"),
-                               "securelens_compare.csv", "text/csv")
-
-# ── 탭 4: 문서 파일 ───────────────────────────────
-with tab_files:
-    st.caption("이미지가 아닌 첨부파일은 파일 안의 텍스트를 직접 추출해 비교합니다. "
-               f"(임베딩×{config.DOC_EMBED_WEIGHT} + 글자 n-gram 포함률×{1 - config.DOC_EMBED_WEIGHT:.1f})")
-    left, right = st.columns(2, gap="large")
-
-    with left:
-        st.subheader("① 기밀 문서 파일 등록 (관리자)")
-        with st.form("register_file_form"):
-            f_id = st.text_input("문서 ID", value="CONF-002")
-            f_name = st.text_input("문서명", value="3분기 내부업무보고서")
-            f_level = st.selectbox("보안등급", config.SECURITY_LEVELS, key="f_level")
-            f_up = st.file_uploader("기밀 문서 파일", type=config.DOC_UPLOAD_TYPES, key="f_reg")
-            f_submit = st.form_submit_button("문서 파일 등록", type="primary")
+    with tab_file:
+        ui.caption("이미지가 아닌 첨부파일은 파일 안의 텍스트를 직접 추출해 비교합니다. "
+                   f"(임베딩×{config.DOC_EMBED_WEIGHT} + 글자 n-gram 포함률×{1 - config.DOC_EMBED_WEIGHT:.1f})")
+        with st.form("register_file_form", border=False):
+            left, right = st.columns(2, gap="medium")
+            with left, card("reg_file_up"):
+                ui.section("파일 업로드", 1)
+                f_up = st.file_uploader("기밀 문서 파일", type=config.DOC_UPLOAD_TYPES, key="f_reg")
+            with right, card("reg_file_info"):
+                ui.section("보안 등급 · 기본 정보", 2)
+                f_level = level_radio("lvl_file")
+                a, b = st.columns(2)
+                f_id = a.text_input("문서 ID", value="CONF-002")
+                f_name = b.text_input("문서명", value="3분기 내부업무보고서")
+                f_submit = st.form_submit_button("등록하기", type="primary")
         if f_submit:
             if not (f_id and f_name and f_up):
-                st.error("문서 ID, 문서명, 파일을 모두 입력하세요.")
+                ui.msg("문서 ID, 문서명, 파일을 모두 입력하세요.", "bad")
             else:
                 try:
                     r = register_file(f_up.getvalue(), f_id.strip(), f_name.strip(), f_level, f_up.name)
-                    st.success(f"✅ {r['document_id']} 등록 완료 ({r['file_type']}, 텍스트 {r['text_chars']}자)")
+                    ui.msg(f"✅ {r['document_id']} 등록 완료 ({r['file_type']}, 텍스트 {r['text_chars']}자)", "ok")
                 except ValueError as e:
-                    st.error(str(e))
+                    ui.msg(str(e), "bad")
 
-        with st.expander("공개 양식(화이트리스트) 등록 — 표준 빈 양식·공개 자료"):
-            st.caption("여기 등록한 글자는 '모든 문서에 공통인 글자'로 취급되어 기밀 판정 근거에서 빠집니다. "
-                       "(빈 결재 양식 캡처가 기밀로 오탐되는 것을 방지)")
-            p_name = st.text_input("양식 이름", value="표준 품의서 양식", key="p_name")
-            p_up = st.file_uploader("공개 양식 파일 (문서 또는 이미지)",
-                                    type=config.DOC_UPLOAD_TYPES + ["png", "jpg", "jpeg"], key="p_up")
-            if p_up and st.button("공개 양식 등록", key="p_btn"):
-                try:
-                    r = register_public(p_up.getvalue(), p_up.name, p_name)
-                    st.success(f"✅ {r['public_id']} 등록 완료 (텍스트 {r['text_chars']}자)")
-                except ValueError as e:
-                    st.error(str(e))
-            pubs = db.list_public()
-            if pubs:
-                st.dataframe(pd.DataFrame(pubs), hide_index=True)
 
-    with right:
-        st.subheader("② 직원 파일 업로드 검사")
-        q_up = st.file_uploader("검사할 파일", type=config.DOC_UPLOAD_TYPES, key="f_detect")
-        if q_up and st.button("파일 검사", type="primary"):
+@st.cache_data(show_spinner=False, max_entries=500)
+def thumb_uri(path: str, mtime: float) -> str | None:
+    try:
+        img = Image.open(path).convert("RGB")
+    except OSError:
+        return None
+    img.thumbnail((120, 90))
+    buf = io.BytesIO()
+    img.save(buf, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def page_assets():
+    head, btn = st.columns([5, 1], vertical_alignment="bottom")
+    with head:
+        ui.page_header("기밀자료 관리", "등록된 기밀 이미지와 문서 파일을 확인하고 삭제할 수 있습니다.", "홈 › 기밀자료 관리")
+    btn.page_link(PAGES["register"], label="＋ 기밀자료 등록")
+
+    rows = []
+    for d in db.list_documents():
+        p = config.CONFIDENTIAL_DIR / d["file_name"]
+        rows.append({"미리보기": thumb_uri(str(p), p.stat().st_mtime) if p.exists() else None,
+                     "문서 ID": d["document_id"], "문서명": d["document_name"], "파일": d["file_name"],
+                     "유형": "이미지", "보안 등급": d["security_level"]})
+    for d in db.list_text_documents():
+        rows.append({"미리보기": None, "문서 ID": d["document_id"], "문서명": d["document_name"],
+                     "파일": d["file_name"], "유형": f"문서 파일 · {d.get('file_type', '')}".rstrip(" ·"),
+                     "보안 등급": d["security_level"]})
+
+    with card("assets"):
+        f1, f2, f3_ = st.columns([3, 1, 1])
+        q = f1.text_input("검색", placeholder="문서 ID, 문서명, 파일명 검색", label_visibility="collapsed")
+        t = f2.selectbox("유형", ["전체 유형", "이미지", "문서 파일"], label_visibility="collapsed")
+        lv = f3_.selectbox("등급", ["전체 등급"] + config.SECURITY_LEVELS, label_visibility="collapsed")
+        view = [r for r in rows
+                if (not q or q.lower() in f"{r['문서 ID']} {r['문서명']} {r['파일']}".lower())
+                and (t == "전체 유형" or r["유형"].startswith(t))
+                and (lv == "전체 등급" or r["보안 등급"] == lv)]
+        if not rows:
+            ui.empty("아직 등록된 문서가 없습니다.", "기밀자료 등록 화면에서 이미지나 문서 파일을 등록하세요.")
+            return
+        ui.caption(f"전체 {len(rows)}건 중 {len(view)}건 · 삭제할 행을 선택하세요.")
+        df = pd.DataFrame(view, columns=["미리보기", "문서 ID", "문서명", "파일", "유형", "보안 등급"])
+        sel = st.dataframe(df.style.map(lambda v: LEVEL_CELL.get(v, ""), subset=["보안 등급"]),
+                           hide_index=True, width="stretch", on_select="rerun", selection_mode="multi-row",
+                           row_height=56, key="assets_table",
+                           column_config={"미리보기": st.column_config.ImageColumn("미리보기", width="small")})
+        picked = [view[i]["문서 ID"] for i in sel.selection.rows if i < len(view)]
+        if picked:
+            c1, c2 = st.columns([3, 1], vertical_alignment="center")
+            confirm = c1.checkbox(f"선택한 {len(picked)}건({', '.join(picked)})을 삭제합니다. 되돌릴 수 없습니다.",
+                                  key="assets_confirm")
+            if c2.button("선택 문서 삭제", type="primary", disabled=not confirm, width="stretch"):
+                for i in picked:
+                    db.delete_document(i)
+                st.session_state.pop("assets_confirm", None)
+                st.rerun()
+
+
+def page_public():
+    ui.page_header("공개 양식 (화이트리스트)", "표준 빈 양식·공개 자료를 등록하면 그 글자는 기밀 판정 근거에서 빠집니다.",
+                   "홈 › 기밀자료 관리 › 공개 양식")
+    left, right = st.columns(2, gap="medium")
+    with left, card("pub_reg"):
+        ui.section("공개 양식 등록")
+        ui.msg("여기 등록한 글자는 '모든 문서에 공통인 글자'로 취급되어 기밀 판정 근거에서 빠집니다. "
+               "(빈 결재 양식 캡처가 기밀로 오탐되는 것을 방지)", "info")
+        p_name = st.text_input("양식 이름", value="표준 품의서 양식", key="p_name")
+        p_up = st.file_uploader("공개 양식 파일 (문서 또는 이미지)",
+                                type=config.DOC_UPLOAD_TYPES + ["png", "jpg", "jpeg"], key="p_up")
+        if st.button("공개 양식 등록", key="p_btn", type="primary", disabled=p_up is None):
             try:
-                with st.spinner("텍스트 추출 → 임베딩 → ChromaDB 검색 중..."):
-                    st.session_state["file_result"] = detect_file(q_up.getvalue(), q_up.name, user_id=st.session_state.get("user_id"),
-                                                                  channel="직원 업로드")
+                r = register_public(p_up.getvalue(), p_up.name, p_name)
+                ui.msg(f"✅ {r['public_id']} 등록 완료 (텍스트 {r['text_chars']}자)", "ok")
             except ValueError as e:
-                st.error(str(e))
+                ui.msg(str(e), "bad")
+    with right, card("pub_list"):
+        ui.section("등록된 공개 양식")
+        pubs = db.list_public()
+        if pubs:
+            st.dataframe(pd.DataFrame(pubs), hide_index=True, width="stretch")
+            c1, c2 = st.columns([2, 1], vertical_alignment="bottom")
+            del_pub = c1.selectbox("삭제할 공개 양식", ["-"] + [p["public_id"] for p in pubs], key="del_pub")
+            if c2.button("선택 양식 삭제", key="del_pub_btn", disabled=del_pub == "-", width="stretch"):
+                db.delete_public(del_pub)
+                st.rerun()
+        else:
+            ui.caption("등록된 공개 양식이 없습니다.")
 
-    if st.session_state.get("file_result"):
-        show_file_result(st.session_state["file_result"])
 
-
-# ── 관리자 탭: 정책 설정 · 공개 양식 · 감사 로그 (7주차) ──────────
 POLICY_TABLE = {"대외비": ["안전", "경고", "경고"], "기밀": ["경고", "경고", "차단"], "극비": ["경고", "차단", "차단"]}
 
 
-def policy_grid(cfg, M: float) -> pd.DataFrame:
-    """현재 설정으로 등급 × 권한 판정표를 계산 (원본·매칭 확신도 M). 팀 정책표와 다르면 ✗ 표시."""
+def policy_grid(cfg, x: float) -> pd.DataFrame:
+    """현재 설정으로 등급 × 권한 판정표를 계산 (원본 매칭, x = τ 구간 안의 위치 0~1). 강한 매칭에서 팀 정책표와 다르면 ✗."""
     s = risk_engine.scorer()
     perms = {"허가": s.UserContext("u", "A", "팀원"), "부분허가": s.UserContext("u", "A", "인턴"),
              "비허가": s.UserContext("u", "B", "인턴")}
     lo, hi = cfg.tau["text-embed"]
-    f = cfg.m_floor
-    x = 1.0 if M >= 1 else max(0.0, (M - f) / (1 - f))
     sim = lo + x * (hi - lo)
     rows = []
     for lvl, want in POLICY_TABLE.items():
@@ -397,87 +535,333 @@ def policy_grid(cfg, M: float) -> pd.DataFrame:
                 "allowed_departments": ["A"], "allowed_roles": ["팀원"], "status": "active", "is_whitelisted": False}
         for (perm, u), w in zip(perms.items(), want):
             r = s.score_asset([s.VectorHit("X", "text-embed", "원본", sim)], meta, u, "text", cfg)
-            row[perm] = f"{r['decision']} ({r['risk']:.0f})" + ("" if M < 1 or r["decision"] == w else f" ✗ 정책표 {w}")
+            row[perm] = f"{r['decision']} ({r['risk']:.0f})" + ("" if x < 1 or r["decision"] == w else f" ✗ 정책표 {w}")
         rows.append(row)
     return pd.DataFrame(rows)
 
 
-with tab_admin:
-    st.subheader("① 리스크 정책 설정")
-    st.caption("R = 100 × M × S × (w_L·L + w_P·P + w_T·T) · 공식 구현: `위험도 계산 공식/risk_scorer.py` "
-               f"v{risk_engine.scorer().VERSION} · 바꾼 값은 runtime/policy_settings.json 에 저장되어 다음 판정부터 적용")
+def grid_style(df: pd.DataFrame):
+    color = {"차단": DECISION_CELL["BLOCK"], "경고": DECISION_CELL["WARNING"], "안전": DECISION_CELL["ALLOW"]}
+    return df.style.map(lambda v: next((c for k, c in color.items() if str(v).startswith(k)), ""),
+                        subset=["허가", "부분허가", "비허가"])
+
+
+def page_policy():
+    head, btn = st.columns([8, 1], vertical_alignment="bottom")
+    with head:
+        ui.page_header("판단 정책 관리", "리스크 점수 계산 방식과 차단·경고 기준, 보정 모듈을 설정합니다. 저장하면 다음 판정부터 적용됩니다.",
+                       "홈 › 판단 정책 관리")
+    if btn.button("?", key="policy_help", help="판단 정책 안내"):
+        policy_dialog(True)
+
     cfg = risk_engine.risk_config()
-    with st.form("policy_form"):
-        cols = st.columns(4)
-        vals = {}
-        for i, (k, (label, lo, hi, step)) in enumerate(policy_settings.EDITABLE.items()):
-            with cols[i % 4]:
-                cur = getattr(cfg, k)
-                vals[k] = (st.checkbox(label, value=bool(cur), key=f"pol_{k}") if lo is None else
-                           st.number_input(label, min_value=lo, max_value=hi, value=float(cur), step=step, key=f"pol_{k}"))
-        c1, c2 = st.columns(2)
-        do_save = c1.form_submit_button("저장 (다음 판정부터 적용)", type="primary")
-        do_reset = c2.form_submit_button("기본값으로 초기화")
+    with card("pol_formula"):
+        ui.section("계산 방식", 1)
+        formula = st.radio("계산 방식", list(policy_settings.FORMULAS), format_func=policy_settings.FORMULAS.get,
+                           index=list(policy_settings.FORMULAS).index(cfg.formula), horizontal=True, key="pol_formula",
+                           label_visibility="collapsed")
+        if formula == "stage":
+            ui.caption("G 등급 단계(일반 0·대외비 1·기밀 2·극비 3) + A 권한 불일치 수(부서·역할 중 불일치 개수 0~2) "
+                       "+ 2·E 우회 흔적 − 2·U 불확실 매칭 · 보정 1단계 = 경고 구간 폭(2점) · 보정 모듈은 상황에 맞게 켜고 끔")
+        ui.caption(f"공식 구현: 위험도 계산 공식/risk_scorer.py v{risk_engine.scorer().VERSION} · "
+                   "바꾼 값은 runtime/policy_settings.json 에 저장되어 다음 판정부터 적용")
+
+    fields = policy_settings.STAGE_EDITABLE if formula == "stage" else policy_settings.V02_EDITABLE
+    blk, wrn = ("stage_block", "stage_warn") if formula == "stage" else ("th_block", "th_warn")
+    vals = {"formula": formula}
+
+    def num(k, container, collapsed=False):
+        label, lo, hi, step = fields[k]
+        vals[k] = container.number_input(label, min_value=lo, max_value=hi, value=float(policy_settings.get(cfg, k)),
+                                         step=step, key=f"pol_{k}", format="%.0f" if step >= 1 else "%.2f",
+                                         label_visibility="collapsed" if collapsed else "visible")
+
+    with st.form("policy_form", border=False):
+        left, right = st.columns(2, gap="medium")
+        with left, card("pol_th"):
+            ui.section("임계치 및 차단 단계", 2)
+            for k, pill_html, action in ((blk, ui.pill("위험 / 차단", "bad"), "외부 전송 차단 + 감사 로그"),
+                                         (wrn, ui.pill("주의 / 승인", "warn"), "관리자 승인 필요")):
+                a, b, c = st.columns([1.2, 1.3, 2], vertical_alignment="center")
+                a.markdown(pill_html, unsafe_allow_html=True)
+                num(k, b, collapsed=True)
+                c.caption(f"R 이상 → {action}")
+            a, b, c = st.columns([1.2, 1.3, 2], vertical_alignment="center")
+            a.markdown(ui.pill("안전 / 허용", "ok"), unsafe_allow_html=True)
+            b.caption("그 미만")
+            c.caption("허용")
+            rest = [k for k, f in fields.items() if f[1] is not None and k not in (blk, wrn)]
+            cols = st.columns(2)
+            for i, k in enumerate(rest):
+                num(k, cols[i % 2])
+            if formula != "stage":
+                ui.caption("가중치 합은 1이어야 하고, 경고 기준은 차단 기준보다 작아야 합니다.")
+        with right, card("pol_mod"):
+            ui.section("보정 모듈 · 강제 규칙", 3)
+            for k, (label, *_rest) in fields.items():
+                if _rest[0] is None:
+                    vals[k] = st.checkbox(label, value=bool(policy_settings.get(cfg, k)), key=f"pol_{k}")
+            changed = policy_settings.load()
+            base = risk_engine.scorer().RiskConfig()
+            diff = {k: f"{policy_settings.get(base, k)} → {v}" for k, v in changed.items()
+                    if policy_settings.get(base, k) != v}
+            ui.msg("기본값과 다른 항목: " + (", ".join(f"{k} {v}" for k, v in diff.items()) if diff
+                                         else "없음 (risk_scorer.py 기본값)"), "info")
+            s1, s2 = st.columns(2)
+            do_reset = s1.form_submit_button("기본값으로 초기화", width="stretch")
+            do_save = s2.form_submit_button("정책 저장", type="primary", width="stretch")
     if do_save:
         try:
             policy_settings.save(vals)
-            st.success("저장했습니다. 같은 파일을 다시 판정하면 바뀐 정책이 적용됩니다.")
+            st.toast("저장했습니다. 같은 파일을 다시 판정하면 바뀐 정책이 적용됩니다.", icon="✅")
             st.rerun()
         except ValueError as e:
-            st.error(str(e))
+            ui.msg(str(e), "bad")
     if do_reset:
         policy_settings.reset()
-        for k in policy_settings.EDITABLE:
+        for k in policy_settings.ALLOWED_KEYS:
             st.session_state.pop(f"pol_{k}", None)
         st.rerun()
-    changed = policy_settings.load()
-    base = risk_engine.scorer().RiskConfig()
-    diff = {k: f"{getattr(base, k)} → {v}" for k, v in changed.items() if getattr(base, k) != v}
-    st.caption("기본값과 다른 항목: " + (", ".join(f"{k} {v}" for k, v in diff.items()) if diff else "없음 (risk_scorer.py 기본값)"))
-    g1, g2 = st.columns(2)
-    with g1:
-        st.markdown("**강한 매칭 (M = 1) 판정표** — 팀 정책표와 다르면 ✗")
-        st.dataframe(policy_grid(cfg, 1.0), hide_index=True, width="stretch")
-    with g2:
-        st.markdown(f"**애매한 매칭 (M = {cfg.m_floor}) 판정표** — 정책표보다 한 단계 낮은 것이 목표")
-        st.dataframe(policy_grid(cfg, cfg.m_floor), hide_index=True, width="stretch")
 
-    st.divider()
-    st.subheader("② 공개 양식 화이트리스트")
-    pubs = db.list_public()
-    if pubs:
-        st.dataframe(pd.DataFrame(pubs), hide_index=True)
-        del_pub = st.selectbox("삭제할 공개 양식", ["-"] + [p["public_id"] for p in pubs], key="del_pub")
-        if st.button("선택 양식 삭제", key="del_pub_btn") and del_pub != "-":
-            db.delete_public(del_pub)
-            st.rerun()
-    else:
-        st.caption("등록된 공개 양식이 없습니다. (📄 문서 파일 탭에서 등록)")
+    with card("pol_grid"):
+        ui.section("등급 × 권한 판정표 미리보기", 4, "현재 저장된 설정으로 계산 · 강한 매칭에서 팀 정책표와 다르면 ✗")
+        if formula != cfg.formula:
+            ui.msg("계산 방식을 바꾸면 저장한 뒤에 아래 판정표가 바뀝니다.", "warn")
+        weak_x = cfg.ambiguous_x / 2 if cfg.formula == "stage" else 0.0
+        g1, g2 = st.columns(2)
+        with g1:
+            st.markdown("**강한 매칭 (x = 1)**")
+            st.dataframe(grid_style(policy_grid(cfg, 1.0)), hide_index=True, width="stretch")
+        with g2:
+            st.markdown(f"**애매한 매칭 (x = {weak_x:g})** — 정책표보다 한 단계 낮은 것이 목표")
+            st.dataframe(grid_style(policy_grid(cfg, weak_x)), hide_index=True, width="stretch")
 
-    st.divider()
-    st.subheader("③ 보안팀 감사 로그")
+
+def page_test():
+    ui.page_header("우회 탐지 테스트", "등록된 기밀 이미지를 변형해 탐지되는지 확인합니다. 결과는 감사 로그에 '관리자 테스트' 채널로 남습니다.",
+                   "홈 › 우회 탐지 테스트")
+    docs = db.list_documents()
+    if not docs:
+        ui.empty("등록된 기밀 이미지가 없습니다.", "기밀자료 등록 화면에서 기밀 문서를 먼저 등록하세요.")
+        st.page_link(PAGES["register"], label="기밀자료 등록으로 이동 →")
+        return
+    tab_one, tab_all = st.tabs(["단건 변형 테스트", "변형 유형별 비교표"])
+
+    with tab_one:
+        with card("test_ctl"):
+            users = risk_engine.users()
+            c1, c2, c3 = st.columns(3)
+            options = {f"{d['document_id']} · {d['document_name']}": d for d in docs}
+            sel = options[c1.selectbox("원본 이미지 선택", list(options), key="t_src")]
+            target_user = c2.selectbox("검사 대상 사용자 (권한 P 계산)", [""] + list(users), key="t_user",
+                                       format_func=lambda i: user_label(users.get(i)))
+            t_label = c3.selectbox("변형 방식", list(image_transform.TRANSFORMS), key="t_kind")
+            original = Image.open(config.CONFIDENTIAL_DIR / sel["file_name"])
+            b1, b2, _ = st.columns([1, 1, 3])
+            if b1.button("변형 이미지 생성", width="stretch"):
+                kind = image_transform.TRANSFORMS[t_label]
+                img = image_transform.apply(original, kind)
+                img.save(config.TEST_DIR / f"{sel['document_id']}_{kind}.png")
+                st.session_state.update(test_img=img, test_label=t_label, test_result=None, test_ollama_text=None)
+            ready = st.session_state.get("test_img") is not None
+            if b2.button("탐지 테스트", type="primary", disabled=not ready, width="stretch"):
+                with st.spinner("CLIP 검색 + OCR + 유사도 계산 중..."):
+                    st.session_state["test_result"] = detect(st.session_state["test_img"], user_id=target_user or None,
+                                                             file_name=st.session_state["test_label"],
+                                                             channel="관리자 테스트")
+                    st.session_state["test_user"] = target_user
+                    st.session_state["test_ollama_text"] = None
+            i1, i2 = st.columns(2)
+            i1.image(original, caption=f"원본: {sel['document_id']}", width="stretch")
+            if ready:
+                i2.image(st.session_state["test_img"], caption=f"변형: {st.session_state['test_label']}", width="stretch")
+            else:
+                with i2:
+                    ui.empty("변형 이미지 없음", "변형 방식을 고르고 '변형 이미지 생성'을 누르세요.")
+        if st.session_state.get("test_result"):
+            show_image_result(st.session_state["test_result"], st.session_state["test_img"],
+                              st.session_state["test_label"],
+                              user_label(users.get(st.session_state.get("test_user") or "")), True, "test")
+
+    with tab_all:
+        with card("cmp"):
+            ids = [d["document_id"] for d in docs]
+            c1, c2 = st.columns([1, 3])
+            target = c1.selectbox("기준 문서", ids, key="cmp_doc")
+            kinds = c2.multiselect("테스트할 변형", list(image_transform.TRANSFORMS),
+                                   default=list(image_transform.TRANSFORMS))
+            if st.button("전체 비교 실행", type="primary", disabled=not kinds):
+                meta = next(d for d in docs if d["document_id"] == target)
+                original = Image.open(config.CONFIDENTIAL_DIR / meta["file_name"])
+                rows, bar = [], st.progress(0.0)
+                for i, label in enumerate(kinds):
+                    r = detect(image_transform.apply(original, image_transform.TRANSFORMS[label]),
+                               file_name=f"{target}_{label}", channel="관리자 테스트")
+                    rows.append({
+                        "테스트": label,
+                        "매칭 문서": r["matched_metadata"]["document_id"] if r["matched"] else "-",
+                        "CLIP 유사도": round(r["clip_similarity"], 3),
+                        "OCR 유사도": None if r["ocr_similarity"] is None else round(r["ocr_similarity"], 3),
+                        "최종 유사도": round(r["final_similarity"], 3),
+                        "판정": r["decision"],
+                    })
+                    bar.progress((i + 1) / len(kinds), text=f"{i + 1} / {len(kinds)}")
+                st.session_state["compare_df"] = pd.DataFrame(rows)
+            if st.session_state.get("compare_df") is not None:
+                df = st.session_state["compare_df"]
+                st.dataframe(df.style.map(lambda v: DECISION_CELL.get(v, ""), subset=["판정"])
+                             .format({"CLIP 유사도": "{:.3f}", "OCR 유사도": "{:.3f}", "최종 유사도": "{:.3f}"},
+                                     na_rep="없음"), hide_index=True, width="stretch")
+                l, r = st.columns([4, 1], vertical_alignment="center")
+                l.caption("모든 값은 현재 모델에서 실제로 계산된 결과입니다. (임의 조작 없음)")
+                r.download_button("CSV 다운로드", df.to_csv(index=False).encode("utf-8-sig"),
+                                  "securelens_compare.csv", "text/csv", width="stretch")
+
+
+def page_audit():
+    ui.page_header("보안팀 감사 로그", "모든 판정 기록입니다. 파일 내용은 저장하지 않고 해시와 판정 근거만 남깁니다.", "홈 › 감사 로그")
     logs = audit_log.read()
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("전체 판정", len(logs))
-    m2.metric("⛔ 차단", sum(r["decision"] == "BLOCK" for r in logs))
-    m3.metric("⚠️ 경고 (승인 대기)", sum(r["decision"] == "WARNING" for r in logs))
-    m4.metric("✅ 안전", sum(r["decision"] == "ALLOW" for r in logs))
-    flt = st.selectbox("판정 필터", ["전체", "BLOCK", "WARNING", "ALLOW"], key="log_flt")
-    rows = [r for r in logs if flt == "전체" or r["decision"] == flt]
-    if rows:
-        df = pd.DataFrame([{
-            "시각": r["time"].replace("T", " "), "사용자": r["user_id"], "부서": r.get("department"), "역할": r.get("role"),
-            "채널": r.get("channel"), "파일": r.get("file_name"), "판정": r["decision"], "R": r.get("R"),
-            "자산": r.get("asset_id"), "권한": r.get("P_reason"), "강제 규칙": r.get("override"),
-            "SHA-256": (r.get("sha256") or "")[:12], "로그 ID": r["log_id"],
-        } for r in rows])
-        colors = {k: f"background-color:{v[0]};color:{v[1]};font-weight:700" for k, v in DECISION_STYLE.items()}
-        st.dataframe(df.style.map(lambda v: colors.get(v, ""), subset=["판정"]).format({"R": "{:.1f}"}, na_rep="-"),
-                     hide_index=True, width="stretch")
-        st.download_button("감사 로그 CSV", df.to_csv(index=False).encode("utf-8-sig"), "securelens_audit_log.csv", "text/csv")
-    else:
-        st.caption("기록된 판정이 없습니다.")
-    st.caption("파일 내용·추출 텍스트는 기록하지 않고 파일 해시(SHA-256)와 판정 근거만 남깁니다. (로그를 통한 2차 유출 방지)")
-    if st.checkbox("감사 로그 비우기 (시연 전 초기화)", key="log_clear_ck") and st.button("비우기", key="log_clear"):
-        audit_log.clear()
+    ui.stats([("전체 판정", len(logs), "", ""),
+              ("차단", sum(r["decision"] == "BLOCK" for r in logs), "BLOCK", "bad"),
+              ("경고 (승인 대기)", sum(r["decision"] == "WARNING" for r in logs), "WARNING", "warn"),
+              ("안전", sum(r["decision"] == "ALLOW" for r in logs), "ALLOW", "ok")])
+    with card("audit"):
+        flt = st.segmented_control("판정 필터", ["전체", "BLOCK", "WARNING", "ALLOW"], default="전체",
+                                   key="log_flt", label_visibility="collapsed") or "전체"
+        rows = [r for r in logs if flt == "전체" or r["decision"] == flt]
+        if rows:
+            df = pd.DataFrame([{
+                "시각": r["time"].replace("T", " "), "사용자": r["user_id"], "부서": r.get("department"),
+                "역할": r.get("role"), "채널": r.get("channel"), "파일": r.get("file_name"), "판정": r["decision"],
+                "R": r.get("R"), "자산": r.get("asset_id"), "권한": r.get("P_reason"), "강제 규칙": r.get("override"),
+                "SHA-256": (r.get("sha256") or "")[:12], "로그 ID": r["log_id"],
+            } for r in rows])
+            st.dataframe(df.style.map(lambda v: DECISION_CELL.get(v, ""), subset=["판정"])
+                         .format({"R": "{:.1f}"}, na_rep="-"), hide_index=True, width="stretch")
+            l, r = st.columns([4, 1], vertical_alignment="center")
+            l.caption("파일 내용·추출 텍스트는 기록하지 않고 파일 해시(SHA-256)와 판정 근거만 남깁니다. (로그를 통한 2차 유출 방지)")
+            r.download_button("감사 로그 CSV", df.to_csv(index=False).encode("utf-8-sig"),
+                              "securelens_audit_log.csv", "text/csv", width="stretch")
+        else:
+            ui.caption("기록된 판정이 없습니다.")
+        with st.expander("위험 작업 · 감사 로그 비우기 (시연 전 초기화)"):
+            ok = st.checkbox("감사 로그 전체를 비우는 데 동의합니다. 되돌릴 수 없습니다.", key="log_clear_ck")
+            if st.button("비우기", key="log_clear", disabled=not ok):
+                audit_log.clear()
+                st.session_state.pop("log_clear_ck", None)
+                st.rerun()
+
+
+# ════════════════════════════════════════════════
+# 직원 화면 (업로드 검사)
+# ════════════════════════════════════════════════
+def current_user() -> dict:
+    return risk_engine.users()[st.session_state["auth_user"]]
+
+
+def page_upload_image():
+    me = current_user()
+    left, right = st.columns([1, 1.8], gap="medium")
+    with left, card("emp_img_up"):
+        ui.page_header("이미지 업로드", "업로드한 이미지가 회사 기밀 자료와 유사한지 자동으로 검사합니다.")
+        emp = st.file_uploader("이미지를 드래그하여 업로드하거나 클릭하여 선택하세요.", type=IMAGE_TYPES, key="emp")
+        if st.button("검사하기", type="primary", disabled=emp is None, width="stretch"):
+            img = Image.open(emp).convert("RGB")
+            with st.spinner("검사 중..."):
+                st.session_state.update(
+                    emp_result=detect(img, user_id=me["user_id"], file_name=emp.name, data=emp.getvalue(),
+                                      channel="직원 업로드"), emp_img=img, emp_label=emp.name)
+    with right:
+        if st.session_state.get("emp_result"):
+            show_image_result(st.session_state["emp_result"], st.session_state["emp_img"],
+                              st.session_state["emp_label"], user_label(me), False, "emp")
+        else:
+            ui.empty("검사 결과가 여기에 표시됩니다.", "왼쪽에서 이미지를 올리고 '검사하기'를 누르세요.")
+
+
+def page_upload_file():
+    me = current_user()
+    left, right = st.columns([1, 1.8], gap="medium")
+    with left, card("emp_file_up"):
+        ui.page_header("문서 업로드", "첨부파일 안의 텍스트를 추출해 회사 기밀 문서와 비교합니다.")
+        q_up = st.file_uploader("파일을 드래그하여 업로드하거나 클릭하여 선택하세요.", type=config.DOC_UPLOAD_TYPES,
+                                key="f_detect")
+        if st.button("파일 검사", type="primary", disabled=q_up is None, width="stretch"):
+            try:
+                with st.spinner("텍스트 추출 → 임베딩 → ChromaDB 검색 중..."):
+                    st.session_state.update(
+                        file_result=detect_file(q_up.getvalue(), q_up.name, user_id=me["user_id"], channel="직원 업로드"),
+                        file_label=q_up.name)
+            except ValueError as e:
+                ui.msg(str(e), "bad")
+    with right:
+        if st.session_state.get("file_result"):
+            show_file_result(st.session_state["file_result"], st.session_state["file_label"], user_label(me),
+                             False, "file")
+        else:
+            ui.empty("검사 결과가 여기에 표시됩니다.", "왼쪽에서 파일을 올리고 '파일 검사'를 누르세요.")
+
+
+def page_guide():
+    ui.page_header("이용 가이드", "업로드 검사 방식과 현재 적용 중인 판정 기준입니다.")
+    warn, block, _ = risk_scale()
+    c1, c2 = st.columns(2, gap="medium")
+    with c1, card("guide_how"):
+        ui.section("검사는 이렇게 진행됩니다")
+        ui.md('<div class="sl-guide"><ul>'
+              "<li><b>이미지</b>: 그림 자체의 유사도(CLIP)와 이미지 속 글자(OCR)를 함께 비교합니다. "
+              "회전·크롭·워터마크·밝기·노이즈·모니터 촬영도 보정해서 비교합니다.</li>"
+              "<li><b>문서 파일</b>: 파일 안의 텍스트를 꺼내 의미와 문장 일치율을 비교합니다. (Word · Excel · PDF · 코드)</li>"
+              "<li><b>판정</b>: 유사도와 문서 보안 등급, 내 부서·역할 권한을 합쳐 리스크 점수를 냅니다.</li>"
+              "<li><b>기록</b>: 판정 결과는 보안팀 감사 로그에 남습니다. 파일 내용은 저장하지 않습니다.</li></ul></div>")
+    with c2, card("guide_std"):
+        ui.section("현재 판정 기준")
+        ui.table(["리스크 점수", "판정"], [
+            [ui.pill(f"{block:g} 이상", "bad"), "차단 — 외부 전송이 막히고 보안팀에 기록됩니다."],
+            [ui.pill(f"{warn:g} ~ {block:g} 미만", "warn"), "경고 — 관리자 승인이 필요합니다."],
+            [ui.pill(f"{warn:g} 미만", "ok"), "허용"]], wrap_cols=(1,))
+        ui.caption(f"유사도 기준: {similarity_rules()}")
+
+
+# ════════════════════════════════════════════════
+# 라우팅: 로그인 여부 · 권한에 따라 보이는 페이지가 달라짐
+# ════════════════════════════════════════════════
+user = risk_engine.users().get(st.session_state.get("auth_user") or "")
+if not user:
+    st.session_state.pop("auth_user", None)
+    st.navigation([st.Page(page_login, title="로그인", icon=":material/login:")], position="hidden").run()
+    st.stop()
+
+warm_up()
+admin = auth.is_admin(user)
+if admin:
+    PAGES = {
+        "dash": st.Page(page_dashboard, title="대시보드", icon=":material/home:", default=True),
+        "register": st.Page(page_register, title="기밀자료 등록", icon=":material/add_circle:"),
+        "assets": st.Page(page_assets, title="기밀자료 관리", icon=":material/folder:"),
+        "public": st.Page(page_public, title="공개 양식 (화이트리스트)", icon=":material/task_alt:"),
+        "policy": st.Page(page_policy, title="판단 정책 관리", icon=":material/policy:"),
+        "test": st.Page(page_test, title="우회 탐지 테스트", icon=":material/science:"),
+        "audit": st.Page(page_audit, title="감사 로그", icon=":material/receipt_long:"),
+    }
+    nav = st.navigation({"": [PAGES["dash"]],
+                         "기밀자료": [PAGES["register"], PAGES["assets"], PAGES["public"]],
+                         "정책 · 검증": [PAGES["policy"], PAGES["test"], PAGES["audit"]]})
+else:
+    PAGES = {
+        "image": st.Page(page_upload_image, title="이미지 업로드", icon=":material/image:", default=True),
+        "file": st.Page(page_upload_file, title="문서 업로드", icon=":material/description:"),
+        "guide": st.Page(page_guide, title="이용 가이드", icon=":material/help:"),
+    }
+    nav = st.navigation(list(PAGES.values()))
+
+with st.sidebar:
+    ui.md(f'<div class="sl-profile"><div class="av">{esc(user["성명"][0])}</div><div><b>{esc(user["성명"])}</b>'
+          f'<small>{"관리자" if admin else "직원"} · {esc(user["department"])} · {esc(user["user_id"])}</small></div></div>')
+    if st.button("로그아웃", width="stretch"):
+        for k in list(st.session_state):
+            del st.session_state[k]
         st.rerun()
+
+st.logo(str(ROOT / "frontend" / "logo.svg"), size="large")
+nav.run()

@@ -31,8 +31,9 @@ def _risk_line(result: dict) -> str:
     if not risk or not risk.get("top"):
         return "해당 없음"
     t = risk["top"]
-    return (f"R={risk['risk']} ({risk['decision_ko']}) = 등급 {t['breakdown']['등급']} + 권한 {t['breakdown']['권한']}"
-            f" + 우회 {t['breakdown']['우회']} / 권한: {t['P_reason']}" + (f" / 강제 규칙: {t['override']}" if t.get("override") else ""))
+    terms = " + ".join(f"{k} {v}" for k, v in t["breakdown"].items() if v or k in ("등급", "권한"))
+    return (f"R={risk['risk']} ({risk['decision_ko']}) = {terms} / 권한: {t['P_reason']}"
+            + (f" / 규칙: {t['override']}" if t.get("override") else ""))
 
 
 def explain_detection(result: dict) -> str:

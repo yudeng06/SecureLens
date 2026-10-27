@@ -1,7 +1,9 @@
 """
 리스크 스코어 연결 모듈 (6주차)
 
-김유정 설계 공식  R = 100 × M × S × (0.50·L + 0.25·P + 0.25·T)  을 판단 서버에 연결한다.
+팀 리스크 공식을 판단 서버에 연결한다.
+  기본: 정책표 단계 점수  R = G + A + 2·(E − U)   (risk_scorer formula="stage")
+  비교용: 김유정 설계 가중합  R = 100 × M × S × (0.50·L + 0.25·P + 0.25·T)   (formula="v0.2")
 - 공식 구현은 저장소의 `위험도 계산 공식/risk_scorer.py` 를 그대로 불러와 쓴다 (단일 원본 → 팀원이 고치면 바로 반영).
 - 이 모듈은 '입력 만들기'만 담당한다.
     M : 파이프라인이 계산한 모델별 유사도 (CLIP / OCR / 문서 / 코드 / 의미) → VectorHit
@@ -123,13 +125,15 @@ def assess_file(result: dict, user_id: str | None) -> dict:
 
 
 def _assess(hits, metas: dict, user_id: str | None, modality: str) -> dict:
-    r = scorer().assess(hits, metas, user_context(user_id), modality, risk_config())
+    cfg = risk_config()
+    r = scorer().assess(hits, metas, user_context(user_id), modality, cfg)
     top = r["top"]
     return {
+        "formula": cfg.formula,   # "stage" (정책표 단계 점수, 기본) / "v0.2" (가중합)
         "risk": r["risk"],
         "decision": _RISK_DECISION[r["decision"]],
         "decision_ko": r["decision"],
         "user": users().get(user_id or ""),
-        "top": top,          # M, L, P(사유), T(변형), S, breakdown(등급/권한/우회), override(강제 규칙)
+        "top": top,          # breakdown(점수 분해), override(관문·강제 규칙), stage 면 G·A·E·U 포함
         "all": r["all"],
     }

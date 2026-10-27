@@ -30,6 +30,7 @@ RISK_TAU = {
 
 
 def cfg(**kw):
+    kw.setdefault("formula", "v0.2")      # v0.3 부터 기본값은 정책표 단계 점수 → 이 파일은 v0.2 동작을 고정해서 확인
     c = rs.RiskConfig(**kw)
     c.tau = {**c.tau, **RISK_TAU}
     return c

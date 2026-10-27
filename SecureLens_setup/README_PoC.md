@@ -82,7 +82,7 @@ $env:PYTHONIOENCODING="utf-8"
 | 4. OCR | `python tests\step4_ocr.py` | 한글 정상 출력, 회전 이미지 보정각도 -45° |
 | 5. ChromaDB | `python tests\step5_chroma.py` | 5건 등록, 컬렉션 5/5건 |
 | 6. 유사도 | `python tests\step6_similarity.py` | 변형 6종의 실제 수치 + 판정 표 |
-| 7. UI | `python -m streamlit run frontend/app.py` | 브라우저 http://localhost:8501 |
+| 7. UI | `python -m streamlit run frontend/app.py` | 브라우저 http://localhost:8501 · 로그인 (demo_accounts.csv) |
 | 8. Ollama | `python tests\step8_ollama.py` | 한국어 설명문 출력 |
 | 9. 통합 | `python tests\step9_integration.py` | 양성=BLOCK/WARNING, 음성=ALLOW, CSV 저장 |
 | 10. 문서 파일 | `python tests\step10_documents.py` | Word·코드 변형본 BLOCK, 무관 문서 ALLOW, CSV 저장 |
@@ -290,6 +290,16 @@ CONF-001 (도면) 기준:
 - **속도**: OCR 재시도(감마·반전·9각도)를 `OCR_WORKERS`(4)개씩 동시 실행 — 순서대로 비교·같은 조기 종료라 결과 동일. 0°에서 글자가 충분히 읽히면 CLIP 회전·반전 TTA 생략(`SKIP_TTA_IF_UPRIGHT`)
 - Streamlit '🎬 시연' 탭 제거 (발표 시연은 기존 탭으로 진행)
 - 테스트: `python tests/step13_week7_misses.py` (모델 없이 11개 확인)
+
+## 8주차: 로그인 · 화면 개편
+
+- **로그인** (`backend/auth.py`): 사번 + 비밀번호. `users.csv` 의 `password_hash` 열(pbkdf2-sha256)로 확인하고, 평문은 저장하지 않음
+  - 시연용 계정·비밀번호 목록: `dataset_hanbit/policy/demo_accounts.csv` (관리자 11명 = 정보보호팀)
+  - 비밀번호 발급: `python tools/set_user_passwords.py` (없는 사람만) / `--reset` (전원 새로). `data_gen/build.py` 로 users.csv 를 다시 만들면 이 명령을 다시 실행 (기존 비밀번호 유지)
+- **권한별 화면**: `config.ADMIN_DEPARTMENTS`(기본 정보보호팀) 소속 → 관리자 메뉴 7개 (대시보드 · 기밀자료 등록 · 기밀자료 관리 · 공개 양식 · 판단 정책 관리 · 우회 탐지 테스트 · 감사 로그). 그 외 → 이미지 업로드 · 문서 업로드 · 이용 가이드만. 관리자 페이지는 직원 세션에서 메뉴에도 없고 실행되지도 않음 (`st.navigation`)
+- 직원 검사의 업로드 사용자 = 로그인 계정 (예전 사이드바 선택 대신). 관리자 우회 테스트에서는 "검사 대상 사용자"를 골라 권한 P 계산
+- 디자인: `.streamlit/config.toml` (테마) + `frontend/ui.py` (카드·배지·판정 카드 CSS). **프로젝트 루트(SecureLens_setup)에서 실행해야 테마가 적용됨**
+- 브라우저 새로고침 시 로그아웃됨 (Streamlit 세션 단위 로그인)
 
 ## 시연 결과를 조절하는 방법 (숫자 조작 없이)
 

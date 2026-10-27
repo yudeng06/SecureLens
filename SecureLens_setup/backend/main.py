@@ -25,7 +25,8 @@ def _risk_summary(r: dict) -> dict:
         return {"similarity_decision": r.get("similarity_decision"), "risk": None}
     top = risk["top"] or {}
     return {"similarity_decision": r["similarity_decision"],
-            "risk": {"R": risk["risk"], "decision": risk["decision"], "breakdown": top.get("breakdown"),
+            "risk": {"formula": risk.get("formula"), "R": risk["risk"], "decision": risk["decision"],
+                     "breakdown": top.get("breakdown"), "G": top.get("G"), "A": top.get("A"), "E": top.get("E"), "U": top.get("U"),
                      "M": top.get("M"), "L": top.get("L"), "P": top.get("P"), "P_reason": top.get("P_reason"),
                      "T": top.get("T"), "variant": top.get("variant"), "override": top.get("override")}}
 

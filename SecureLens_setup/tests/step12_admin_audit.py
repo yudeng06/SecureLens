@@ -54,19 +54,34 @@ for bad, why in (({"w_level": 0.5, "w_perm": 0.5, "w_evasion": 0.5}, "가중치 
     except ValueError as e:
         check(f"잘못된 설정 거부: {why}", True, str(e))
 
-# 같은 매칭이 설정에 따라 다른 판정: 기밀 비허가, M = m_floor (R = 100·0.55·(0.35+0.25) = 33 → 경고)
+# 같은 매칭이 설정에 따라 다른 판정: 기밀 비허가, τ_low 정확히 (x = 0 → 불확실 매칭)
+#   정책표 단계 점수: R = G 2 + A 2 − 2 = 2 → 경고 / 가중합 v0.2: R = 100·0.55·(0.35+0.25) = 33 → 경고
 meta = {"doc_id": "X", "confidentiality_level": "기밀", "content_type": "text_document", "department": "A",
         "allowed_departments": ["A"], "allowed_roles": ["팀원"], "status": "active", "is_whitelisted": False}
 hit = [s.VectorHit("X", "text-embed", "원본", config.RISK_TAU["text-embed"][0])]
 denied = s.UserContext("u", "B", "인턴")
 policy_settings.reset()
 r1 = s.score_asset(hit, meta, denied, "text", risk_engine.risk_config())
-policy_settings.save({"th_warn": 20.0, "th_block": 30.0})
+policy_settings.save({"stage_warn": 1.0, "stage_block": 2.0})
 r2 = s.score_asset(hit, meta, denied, "text", risk_engine.risk_config())
-check("관리자가 기준을 낮추면 같은 매칭이 경고 → 차단", (r1["decision"], r2["decision"]) == ("경고", "차단"),
+check("관리자가 기준을 낮추면 같은 매칭이 경고 → 차단 (단계 점수)", (r1["decision"], r2["decision"]) == ("경고", "차단"),
       f"R={r1['risk']} {r1['decision']} → {r2['decision']}")
+policy_settings.save({"stage_modules.불확실 매칭": False})
+r3 = s.score_asset(hit, meta, denied, "text", risk_engine.risk_config())
+check("불확실 매칭 모듈을 끄면 같은 매칭이 경고 → 차단", r3["decision"] == "차단", f"R={r3['risk']} {r3['breakdown']}")
+policy_settings.save({"formula": "v0.2", "th_warn": 30.0, "th_block": 50.0})
+r4 = s.score_asset(hit, meta, denied, "text", risk_engine.risk_config())
+policy_settings.save({"formula": "v0.2", "th_warn": 20.0, "th_block": 30.0})
+r5 = s.score_asset(hit, meta, denied, "text", risk_engine.risk_config())
+check("가중합(v0.2)으로 바꿔도 동작: 기준을 낮추면 경고 → 차단", (r4["decision"], r5["decision"]) == ("경고", "차단"),
+      f"R={r4['risk']} {r4['decision']} → {r5['decision']}")
+try:
+    policy_settings.save({"formula": "unknown"})
+    check("잘못된 설정 거부: 알 수 없는 계산 방식", False)
+except ValueError as e:
+    check("잘못된 설정 거부: 알 수 없는 계산 방식", True, str(e))
 policy_settings.reset()
-check("초기화 → 기본값 복귀", risk_engine.risk_config().th_block == base.th_block)
+check("초기화 → 기본값 복귀", risk_engine.risk_config().formula == base.formula == "stage")
 
 # ── 3. 감사 로그 ──────────────────────────────
 fake = {"decision": "BLOCK", "similarity_decision": "BLOCK", "final_similarity": 0.97,

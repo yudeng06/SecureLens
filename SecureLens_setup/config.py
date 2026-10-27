@@ -218,6 +218,16 @@ AUDIT_LOG_PATH = RUNTIME_DIR / "audit_log.jsonl"
 POLICY_SETTINGS_PATH = RUNTIME_DIR / "policy_settings.json"
 
 # ──────────────────────────────────────────────
+# 12. 로그인 · 화면 권한 (8주차, backend/auth.py)
+# ──────────────────────────────────────────────
+# 이 부서 소속이면 관리자 화면, 그 외 직원은 업로드 검사 화면만 (부서 이름을 추가·변경하면 바로 반영)
+ADMIN_DEPARTMENTS = ["정보보호팀"]
+# users.csv 의 password_hash 열 (pbkdf2-sha256). 시연용 평문 비밀번호 목록은 DEMO_ACCOUNTS_PATH
+#  비밀번호 생성·갱신: python tools/set_user_passwords.py  (data_gen/build.py 로 users.csv 를 다시 만들면 다시 실행)
+PASSWORD_HASH_ITERATIONS = 100_000
+DEMO_ACCOUNTS_PATH = BASE_DIR / "dataset_hanbit" / "policy" / "demo_accounts.csv"
+
+# ──────────────────────────────────────────────
 # 모니터 촬영 원근 보정 (7주차, ai/rectify.py)
 # ──────────────────────────────────────────────
 #  밝은 문서 영역이 사진의 이 비율 범위일 때만 보정 (거의 전체면 일반 캡처로 보고 건너뜀)

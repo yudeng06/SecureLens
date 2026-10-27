@@ -1,7 +1,7 @@
 """
-risk_scorer.py — 유사도 + 메타데이터 기반 리스크 스코어 (참조 구현 v0.2)
+risk_scorer.py — 유사도 + 메타데이터 기반 리스크 스코어 (참조 구현 v0.3)
 
-공식
+공식 (v0.2, formula="v0.2")
     R = 100 × M × S × (0.50·L + 0.25·P + 0.25·T)     (0~100점)
       M : 매칭 확신도 (모델별 코사인 유사도를 0~1로 보정·결합)
       L : 보안등급 계수 (일반 0 / 대외비 0.4 / 기밀 0.7 / 극비 1.0)
@@ -10,10 +10,16 @@ risk_scorer.py — 유사도 + 메타데이터 기반 리스크 스코어 (참�
       S : 자산 상태 계수 (active 1.0 / archived 0.9 / deprecated 0.7)
     판정: R < 30 안전 · 30 ≤ R < 50 경고 · R ≥ 50 차단  (+ 강제 규칙)
 
+    [v0.3 기본값] cfg.formula = "stage" — 정책표 단계 점수 (RiskConfig (10) 참고). 위 가중합은 formula="v0.2"
+    R = G + A + 2·(E − U)     (정수)   판정: R ≤ 1 안전 · 2~3 경고 · R ≥ 4 차단
+
 - 외부 의존성 없음 (표준 라이브러리만 사용). ChromaDB 결과를 dict로 넘기면 됨.
 - 모든 상수는 RiskConfig 하나에 모아 두었음 → 관리자 UI에서 이 값만 바꾸면 됨.
 
 변경 이력
+  v0.3 (2026-10-27) — 정책표 단계 점수(formula="stage") 추가 · 기본값으로 전환 (v0.2 는 formula="v0.2")
+    소수 계수(0.4·0.7·0.55 등)와 30/50 없이, 등급 단계 + 권한 불일치 수로 팀 정책표를 그대로 표현.
+    매칭 강도는 곱하지 않고 '불확실 매칭 −1단계'로만 반영 → M 바닥값 불필요. 보정 항목은 모듈로 켜고 끔
   v0.2 (2026-10-06) — 반출 시나리오 240건 불일치 분석 반영 (P항목_유지_실험결과.md 7장)
     1. M 바닥값(m_floor): τ_low 이상인 매칭은 M을 최소 m_floor로 보정
        → hard 변형(의역 등)이 M≈0.2로 '안전'까지 떨어지던 문제 (정책표: 한 단계만 하향)
@@ -32,7 +38,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Iterable
 
-VERSION = "0.2"
+VERSION = "0.3"
 
 
 # ────────────────────────────────────────────────────────────────────
@@ -90,6 +96,27 @@ class RiskConfig:
     #     허가 사용자라도 T가 이 값 이상이면 차단 유지 (팀 결정 사항 — None 이면 예외 없음)
     #     예: 1.0 으로 두면 허가자가 워터마크를 지워 반출한 경우는 차단
     permitted_cap_exempt_T: float | None = None
+    # (10) [v0.3] 계산 방식: "stage" = 정책표 단계 점수 (기본값) / "v0.2" = 위 가중합 공식 (비교용)
+    #      stage:  R = G + A + 2·(E − U)  (+ 선택 모듈 ±2)   판정: R ≤ 1 안전 · 2~3 경고 · R ≥ 4 차단
+    #        G 등급 단계 (Grade)      : 일반 0 / 대외비 1 / 기밀 2 / 극비 3  (보안등급의 순서)
+    #        A 권한 불일치 수 (Access) : 부서 불일치 1 + 역할 불일치 1  (0 / 1 / 2)
+    #        E 우회 흔적 (Evasion)    : 캡처재촬영·워터마크제거 매칭, 또는 문서·코드 자산을 이미지로 올림 → 1
+    #        U 불확실 매칭 (Uncertain): 유사도가 τ 구간의 아래쪽 절반 (x < ambiguous_x) → 1
+    #      근거: G + A 만으로 팀 정책표 12칸이 모두 재현됨 (경고가 시작되는 가장 낮은 칸 = 대외비×부분허가 2점,
+    #            차단이 시작되는 가장 낮은 칸 = 기밀×비허가 · 극비×부분허가 4점).
+    #            보정 1단계 = 경고 구간 폭(2점) → ±2점은 판정을 정확히 한 단계 올리거나 내림
+    formula: str = "stage"
+    grade_stage: dict = field(default_factory=lambda: {"일반": 0, "대외비": 1, "기밀": 2, "극비": 3})
+    stage_warn: int = 2
+    stage_block: int = 4
+    stage_step: int = 2                 # 판정 한 단계 = 경고 구간 폭 (stage_block - stage_warn)
+    ambiguous_x: float = 0.5            # x = τ 구간 안에서의 위치 (τ_low 0 ~ τ_high 1). 절반 미만이면 '불확실 매칭'
+    evasion_variants: tuple = ("캡처재촬영", "워터마크제거")
+    #      보정 모듈 켜기/끄기 (상황별 프로필로 관리자 화면에서 조정). 켜진 모듈만 ±1단계(±stage_step) 반영
+    #        우회 흔적 +1 / 불확실 매칭 −1 / 자산 상태: deprecated 자산 −1 / 다중 자산: 기밀 이상 자산 2건 이상 동시 매칭 +1
+    stage_modules: dict = field(default_factory=lambda: {
+        "우회 흔적": True, "불확실 매칭": True, "자산 상태": False, "다중 자산": False,
+    })
 
 
 # ────────────────────────────────────────────────────────────────────
@@ -190,8 +217,61 @@ def evasion_coef(variant: str, query_modality: str, meta: dict, cfg: RiskConfig)
 # ────────────────────────────────────────────────────────────────────
 # 4. 자산 1건 스코어링 + 최종 판정
 # ────────────────────────────────────────────────────────────────────
+def score_asset_stage(hits, meta, user, query_modality, cfg: RiskConfig) -> dict:
+    """[v0.3] 정책표 단계 점수  R = G + A + 2·(E − U).  모든 항이 정수(단계·개수)라 점수가 그대로 설명이 된다."""
+    per_model: dict[str, float] = {}               # 모델별 τ 구간 위치 x (τ_low 미만인 모델은 제외)
+    for h in hits:
+        lo, hi = cfg.tau[h.model]
+        if h.similarity >= lo:
+            x = min(1.0, (h.similarity - lo) / (hi - lo))
+            per_model[h.model] = max(per_model.get(h.model, 0.0), x)
+    x = max(per_model.values(), default=None)
+    variant = detect_variant(hits, cfg)
+    level = meta["confidentiality_level"]
+    status = meta.get("status", "active")
+    P, p_reason = permission_mismatch(user, meta, cfg)
+    on = cfg.stage_modules
+    cross_modal = query_modality == "image" and meta.get("content_type") in ("text_document", "source_code")
+
+    G = cfg.grade_stage[level]
+    A = round(2 * P)                                # 불일치 조건 수 (식별 불가·허용정책 미정의는 둘 다 불일치로 봄)
+    E = int(variant in cfg.evasion_variants or cross_modal)
+    U = int(x is not None and x < cfg.ambiguous_x)
+    parts = {"등급": G, "권한": A,
+             "우회": cfg.stage_step * E if on.get("우회 흔적") else 0,
+             "불확실": -cfg.stage_step * U if on.get("불확실 매칭") else 0,
+             "상태": -cfg.stage_step if on.get("자산 상태") and status == "deprecated" else 0}
+    R = sum(parts.values())
+
+    rule = None
+    if meta.get("is_whitelisted"):
+        rule = "화이트리스트 자산"
+    elif x is None:
+        rule = "매칭 없음"
+    elif G == 0:
+        rule = "일반 등급(차단 대상 아님)"
+    if rule:
+        R, parts = 0, {k: 0 for k in parts}
+    R = max(0, R)
+    return {
+        "doc_id": meta["doc_id"], "risk": R, "decision": stage_decision(R, cfg),
+        "M": round(x, 3) if x is not None else 0.0, "M_by_model": {k: round(v, 3) for k, v in per_model.items()},
+        "L": cfg.level_coef[level], "P": P, "P_reason": p_reason,
+        "T": evasion_coef(variant, query_modality, meta, cfg), "variant": variant,
+        "S": cfg.status_coef.get(status, 1.0),
+        "G": G, "A": A, "E": E, "U": U,
+        "breakdown": parts, "override": rule, "version": VERSION + "-stage",
+    }
+
+
+def stage_decision(R: float, cfg: RiskConfig) -> str:
+    return "차단" if R >= cfg.stage_block else "경고" if R >= cfg.stage_warn else "안전"
+
+
 def score_asset(hits, meta, user, query_modality, cfg: RiskConfig | None = None) -> dict:
     cfg = cfg or RiskConfig()
+    if cfg.formula == "stage":
+        return score_asset_stage(hits, meta, user, query_modality, cfg)
     M, per_model, variant = match_confidence(hits, cfg)
     L = cfg.level_coef[meta["confidentiality_level"]]
     P, p_reason = permission_mismatch(user, meta, cfg)
@@ -251,6 +331,14 @@ def assess(query_hits: Iterable[VectorHit], assets: dict, user, query_modality,
     for h in query_hits:
         by_doc.setdefault(h.doc_id, []).append(h)
     results = [score_asset(hs, assets[d], user, query_modality, cfg) for d, hs in by_doc.items()]
+    if cfg.formula == "stage" and cfg.stage_modules.get("다중 자산"):
+        # 기밀 이상 자산이 2건 이상 함께 걸리면 한 번에 여러 자산을 내보내려는 것 → 각 자산 +1단계
+        many = [r for r in results if r["G"] >= cfg.grade_stage["기밀"] and r["override"] is None]
+        if len(many) >= 2:
+            for r in many:
+                r["breakdown"]["다중"] = cfg.stage_step
+                r["risk"] += cfg.stage_step
+                r["decision"] = stage_decision(r["risk"], cfg)
     if not results:
         return {"decision": "안전", "risk": 0.0, "top": None, "all": []}
     order = {"차단": 2, "경고": 1, "안전": 0}

@@ -1,6 +1,6 @@
 """11단계: 리스크 공식 연결 테스트 (6주차)
 실행: python tests/step11_risk.py
-- 모델 없이 '가상의 탐지 결과'를 risk_engine 에 넣어 R = 100·M·S·(0.5L+0.25P+0.25T) 이 정책대로 나오는지 확인
+- 모델 없이 '가상의 탐지 결과'를 risk_engine 에 넣어 리스크 공식(기본: 정책표 단계 점수 R = G + A + 2·(E − U))이 정책대로 나오는지 확인
 - 자산 메타데이터: dataset_hanbit/policy/confidential_assets_metadata.json, 사용자: policy/users.csv
 """
 import _path  # noqa: F401
@@ -42,7 +42,9 @@ secret = next(k for k, m in meta.items() if m["confidentiality_level"] == "기�
 cases = [
     # (설명, 결과, 사용자, 기대 판정)
     ("극비 문서 화면캡처, 비허가 사용자", risk_engine.assess_image(image_result(top_secret, 0.95), pick_user(top_secret, False)), "BLOCK"),
-    ("극비 문서 강한 매칭, 허가 사용자 (v0.2: 허가자 최대 경고)", risk_engine.assess_image(image_result(top_secret, 0.95), pick_user(top_secret, True)), "WARNING"),
+    # v0.3 정책표 단계 점수: 극비 허가(G3 + A0) + 문서를 이미지로 올림(우회 +2) = 5 → 차단
+    #   (팀 정답표 build.desired_decision 과 같음. v0.2 는 '허가자 최대 경고' 규칙으로 경고)
+    ("극비 문서 화면캡처, 허가 사용자 (우회 흔적 +1단계)", risk_engine.assess_image(image_result(top_secret, 0.95), pick_user(top_secret, True)), "BLOCK"),
     ("기밀 문서 파일 그대로, 비허가", risk_engine.assess_file(file_result(secret, 0.97), pick_user(secret, False)), "BLOCK"),
     ("기밀 문서 파일 그대로, 허가", risk_engine.assess_file(file_result(secret, 0.97), pick_user(secret, True)), "WARNING"),
     ("기밀 문서 애매한 매칭(0.70), 허가", risk_engine.assess_file(file_result(secret, 0.70), pick_user(secret, True)), "ALLOW"),

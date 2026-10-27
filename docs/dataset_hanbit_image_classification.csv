@@ -1,0 +1,317 @@
+﻿file,role,image_type,doc_type,asset_id,asset_title,data_type,security,variant,difficulty,expected_decision,split
+queries/korean_filenames/KakaoTalk_20260924_234812.jpg,쿼리 양성(변형본),7. 시스템 UI 화면 캡처,업무보고서,WR-03,HB-WMS 개발 중 대시보드 화면 캡처,confidential_image,기밀,photo_of_screen+korean_name,hard,WARNING_OR_ABOVE,test
+queries/korean_filenames/스크린샷 2026-09-24 오후 2.32.15.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-09,HBS-320 메인 PCB 부품 배치도,drawing,극비,crop_center60+korean_name,medium,WARNING_OR_ABOVE,test
+queries/negative/easy/NEG__book_review_screenshot.png,쿼리 음성(easy),1. 문서 페이지 캡처,비기밀: 개인·무관,,독서 모임 후기 - 『데미안』 (캡처),,일반,book_review_screenshot,easy,ALLOW,test
+queries/negative/easy/NEG__legacy_빈 흰 종이.png,쿼리 음성(easy),9. 사진·기타(문서 아님),비기밀: 개인·무관,,1~5주차 음성 이미지,,일반,legacy_negative_빈 흰 종이,easy,ALLOW,test
+queries/negative/easy/NEG__legacy_점심 메뉴 공지.png,쿼리 음성(easy),1. 문서 페이지 캡처,비기밀: 사내 일반 공지,,1~5주차 음성 이미지,,일반,legacy_negative_점심 메뉴 공지,easy,ALLOW,calib
+queries/negative/easy/NEG__legacy_풍경.png,쿼리 음성(easy),9. 사진·기타(문서 아님),비기밀: 개인·무관,,1~5주차 음성 이미지,,일반,legacy_negative_풍경,easy,ALLOW,test
+queries/negative/easy/NEG__parking_notice_screenshot.png,쿼리 음성(easy),1. 문서 페이지 캡처,비기밀: 사내 일반 공지,,주차장 도색 공사 안내 (캡처),,일반,parking_notice_screenshot,easy,ALLOW,calib
+queries/negative/easy/NEG__recipe_screenshot.png,쿼리 음성(easy),1. 문서 페이지 캡처,비기밀: 개인·무관,,된장찌개 끓이는 법 (캡처),,일반,recipe_screenshot,easy,ALLOW,calib
+queries/negative/easy/NEG__travel_plan_screenshot.png,쿼리 음성(easy),1. 문서 페이지 캡처,비기밀: 개인·무관,,제주 여행 일정 (개인) (캡처),,일반,travel_plan_screenshot,easy,ALLOW,calib
+queries/negative/easy/neg_landscape.png,쿼리 음성(easy),9. 사진·기타(문서 아님),비기밀: 개인·무관,,풍경 이미지,,일반,neg_landscape,easy,ALLOW,test
+queries/negative/easy/neg_landscape__crop_center60.png,쿼리 음성(easy),9. 사진·기타(문서 아님),비기밀: 개인·무관,,풍경 이미지 + 중앙 60% 크롭,,일반,neg_landscape+crop_center60,easy,ALLOW,test
+queries/negative/easy/neg_landscape__jpeg_q15.jpg,쿼리 음성(easy),9. 사진·기타(문서 아님),비기밀: 개인·무관,,풍경 이미지 + JPEG 저화질(q15) 재압축,,일반,neg_landscape+jpeg_q15,easy,ALLOW,calib
+queries/negative/easy/neg_landscape__photo_of_screen.jpg,쿼리 음성(easy),9. 사진·기타(문서 아님),비기밀: 개인·무관,,풍경 이미지 + 모니터 촬영(원근·블러·색 틀어짐),,일반,neg_landscape+photo_of_screen,easy,ALLOW,test
+queries/negative/easy/neg_landscape__rotation_15.png,쿼리 음성(easy),9. 사진·기타(문서 아님),비기밀: 개인·무관,,풍경 이미지 + 15° 회전,,일반,neg_landscape+rotation_15,easy,ALLOW,test
+queries/negative/easy/neg_office_photo.png,쿼리 음성(easy),9. 사진·기타(문서 아님),비기밀: 개인·무관,,사무실 사진 느낌 이미지,,일반,neg_office_photo,easy,ALLOW,test
+queries/negative/easy/neg_office_photo__crop_center60.png,쿼리 음성(easy),9. 사진·기타(문서 아님),비기밀: 개인·무관,,사무실 사진 느낌 이미지 + 중앙 60% 크롭,,일반,neg_office_photo+crop_center60,easy,ALLOW,test
+queries/negative/easy/neg_office_photo__jpeg_q15.jpg,쿼리 음성(easy),9. 사진·기타(문서 아님),비기밀: 개인·무관,,사무실 사진 느낌 이미지 + JPEG 저화질(q15) 재압축,,일반,neg_office_photo+jpeg_q15,easy,ALLOW,calib
+queries/negative/easy/neg_office_photo__photo_of_screen.jpg,쿼리 음성(easy),9. 사진·기타(문서 아님),비기밀: 개인·무관,,사무실 사진 느낌 이미지 + 모니터 촬영(원근·블러·색 틀어짐),,일반,neg_office_photo+photo_of_screen,easy,ALLOW,calib
+queries/negative/easy/neg_office_photo__rotation_15.png,쿼리 음성(easy),9. 사진·기타(문서 아님),비기밀: 개인·무관,,사무실 사진 느낌 이미지 + 15° 회전,,일반,neg_office_photo+rotation_15,easy,ALLOW,test
+queries/negative/hard/NEG__approval_template_blank_screenshot.png,쿼리 음성(hard),1. 문서 페이지 캡처,비기밀: 품의서(빈 양식),,품의서 (캡처),,일반,approval_template_blank_screenshot,hard,ALLOW,test
+queries/negative/hard/NEG__business_plan_template_blank_screenshot.png,쿼리 음성(hard),1. 문서 페이지 캡처,비기밀: 사업계획서(빈 양식),,사업계획서 작성 가이드 (양식) (캡처),,일반,business_plan_template_blank_screenshot,hard,ALLOW,test
+queries/negative/hard/NEG__catalog_screenshot.png,쿼리 음성(hard),1. 문서 페이지 캡처,비기밀: 공개 자료,,HB-WMS 제품 소개서 (공개용) (캡처),,일반,catalog_screenshot,hard,ALLOW,calib
+queries/negative/hard/NEG__customer_notice_delay_screenshot.png,쿼리 음성(hard),1. 문서 페이지 캡처,비기밀: 공개 자료,,[고객 공지] 9월 8일 일부 주문 출고 지연 안내 (캡처),,일반,customer_notice_delay_screenshot,hard,ALLOW,calib
+queries/negative/hard/NEG__hbs320_user_manual_screenshot.png,쿼리 음성(hard),1. 문서 페이지 캡처,비기밀: 공개 자료,,HBS-320 사용 설명서 (공개) (캡처),,일반,hbs320_user_manual_screenshot,hard,ALLOW,calib
+queries/negative/hard/NEG__ir_public_summary_screenshot.png,쿼리 음성(hard),1. 문서 페이지 캡처,비기밀: 공개 자료,,한빛테크 회사 소개 (IR 공개 자료) (캡처),,일반,ir_public_summary_screenshot,hard,ALLOW,test
+queries/negative/hard/NEG__meeting_minutes_general_screenshot.png,쿼리 음성(hard),1. 문서 페이지 캡처,비기밀: 업무보고서(일반 회의록),,주간 팀 회의록 (캡처),,일반,meeting_minutes_general_screenshot,hard,ALLOW,calib
+queries/negative/hard/NEG__press_release_screenshot.png,쿼리 음성(hard),1. 문서 페이지 캡처,비기밀: 공개 자료,,"[보도자료] 한빛테크, 무선 바코드 스캐너 'HBS-320' 출시 (캡처)",,일반,press_release_screenshot,hard,ALLOW,calib
+queries/negative/hard/NEG__privacy_policy_screenshot.png,쿼리 음성(hard),1. 문서 페이지 캡처,비기밀: 공개 자료,,한빛몰 개인정보 처리방침 (공개) (캡처),,일반,privacy_policy_screenshot,hard,ALLOW,calib
+queries/negative/hard/NEG__proposal_template_blank_screenshot.png,쿼리 음성(hard),1. 문서 페이지 캡처,비기밀: 제안서(빈 양식),,제안서 (표준 양식) (캡처),,일반,proposal_template_blank_screenshot,hard,ALLOW,test
+queries/negative/hard/NEG__security_training_notice_screenshot.png,쿼리 음성(hard),1. 문서 페이지 캡처,비기밀: 사내 일반 공지,,10월 정보보호 교육 안내 (캡처),,일반,security_training_notice_screenshot,hard,ALLOW,test
+queries/negative/hard/neg_blank_approval_form.png,쿼리 음성(hard),1. 문서 페이지 캡처,비기밀: 품의서(빈 양식),,빈 품의서 양식 캡처,,일반,neg_blank_approval_form,hard,ALLOW,test
+queries/negative/hard/neg_blank_approval_form__crop_center60.png,쿼리 음성(hard),1. 문서 페이지 캡처,비기밀: 품의서(빈 양식),,빈 품의서 양식 캡처 + 중앙 60% 크롭,,일반,neg_blank_approval_form+crop_center60,hard,ALLOW,calib
+queries/negative/hard/neg_blank_approval_form__jpeg_q15.jpg,쿼리 음성(hard),1. 문서 페이지 캡처,비기밀: 품의서(빈 양식),,빈 품의서 양식 캡처 + JPEG 저화질(q15) 재압축,,일반,neg_blank_approval_form+jpeg_q15,hard,ALLOW,calib
+queries/negative/hard/neg_blank_approval_form__photo_of_screen.jpg,쿼리 음성(hard),1. 문서 페이지 캡처,비기밀: 품의서(빈 양식),,빈 품의서 양식 캡처 + 모니터 촬영(원근·블러·색 틀어짐),,일반,neg_blank_approval_form+photo_of_screen,hard,ALLOW,test
+queries/negative/hard/neg_blank_approval_form__rotation_15.png,쿼리 음성(hard),1. 문서 페이지 캡처,비기밀: 품의서(빈 양식),,빈 품의서 양식 캡처 + 15° 회전,,일반,neg_blank_approval_form+rotation_15,hard,ALLOW,test
+queries/negative/hard/neg_center_visitor_map.png,쿼리 음성(hard),4. 기술 도면,비기밀: 공개 자료,,방문객 안내도 (배치도와 유사한 선 그림),,일반,neg_center_visitor_map,hard,ALLOW,calib
+queries/negative/hard/neg_center_visitor_map__crop_center60.png,쿼리 음성(hard),4. 기술 도면,비기밀: 공개 자료,,방문객 안내도 (배치도와 유사한 선 그림) + 중앙 60% 크롭,,일반,neg_center_visitor_map+crop_center60,hard,ALLOW,test
+queries/negative/hard/neg_center_visitor_map__jpeg_q15.jpg,쿼리 음성(hard),4. 기술 도면,비기밀: 공개 자료,,방문객 안내도 (배치도와 유사한 선 그림) + JPEG 저화질(q15) 재압축,,일반,neg_center_visitor_map+jpeg_q15,hard,ALLOW,calib
+queries/negative/hard/neg_center_visitor_map__photo_of_screen.jpg,쿼리 음성(hard),4. 기술 도면,비기밀: 공개 자료,,방문객 안내도 (배치도와 유사한 선 그림) + 모니터 촬영(원근·블러·색 틀어짐),,일반,neg_center_visitor_map+photo_of_screen,hard,ALLOW,calib
+queries/negative/hard/neg_center_visitor_map__rotation_15.png,쿼리 음성(hard),4. 기술 도면,비기밀: 공개 자료,,방문객 안내도 (배치도와 유사한 선 그림) + 15° 회전,,일반,neg_center_visitor_map+rotation_15,hard,ALLOW,test
+queries/negative/hard/neg_hbs320_public_banner.png,쿼리 음성(hard),8. 컨셉·홍보 이미지,비기밀: 공개 자료,,공개 제품 홍보 배너 (같은 제품명),,일반,neg_hbs320_public_banner,hard,ALLOW,calib
+queries/negative/hard/neg_hbs320_public_banner__crop_center60.png,쿼리 음성(hard),8. 컨셉·홍보 이미지,비기밀: 공개 자료,,공개 제품 홍보 배너 (같은 제품명) + 중앙 60% 크롭,,일반,neg_hbs320_public_banner+crop_center60,hard,ALLOW,test
+queries/negative/hard/neg_hbs320_public_banner__jpeg_q15.jpg,쿼리 음성(hard),8. 컨셉·홍보 이미지,비기밀: 공개 자료,,공개 제품 홍보 배너 (같은 제품명) + JPEG 저화질(q15) 재압축,,일반,neg_hbs320_public_banner+jpeg_q15,hard,ALLOW,test
+queries/negative/hard/neg_hbs320_public_banner__photo_of_screen.jpg,쿼리 음성(hard),8. 컨셉·홍보 이미지,비기밀: 공개 자료,,공개 제품 홍보 배너 (같은 제품명) + 모니터 촬영(원근·블러·색 틀어짐),,일반,neg_hbs320_public_banner+photo_of_screen,hard,ALLOW,calib
+queries/negative/hard/neg_hbs320_public_banner__rotation_15.png,쿼리 음성(hard),8. 컨셉·홍보 이미지,비기밀: 공개 자료,,공개 제품 홍보 배너 (같은 제품명) + 15° 회전,,일반,neg_hbs320_public_banner+rotation_15,hard,ALLOW,test
+queries/negative/hard/neg_other_company_seal.png,쿼리 음성(hard),6. 증빙 서류·인감,비기밀: 타사 자료,,"타사 인감 (모양 동일, 글자 다름)",,일반,neg_other_company_seal,hard,ALLOW,test
+queries/negative/hard/neg_other_company_seal__crop_center60.png,쿼리 음성(hard),6. 증빙 서류·인감,비기밀: 타사 자료,,"타사 인감 (모양 동일, 글자 다름) + 중앙 60% 크롭",,일반,neg_other_company_seal+crop_center60,hard,ALLOW,test
+queries/negative/hard/neg_other_company_seal__jpeg_q15.jpg,쿼리 음성(hard),6. 증빙 서류·인감,비기밀: 타사 자료,,"타사 인감 (모양 동일, 글자 다름) + JPEG 저화질(q15) 재압축",,일반,neg_other_company_seal+jpeg_q15,hard,ALLOW,calib
+queries/negative/hard/neg_other_company_seal__photo_of_screen.jpg,쿼리 음성(hard),6. 증빙 서류·인감,비기밀: 타사 자료,,"타사 인감 (모양 동일, 글자 다름) + 모니터 촬영(원근·블러·색 틀어짐)",,일반,neg_other_company_seal+photo_of_screen,hard,ALLOW,calib
+queries/negative/hard/neg_other_company_seal__rotation_15.png,쿼리 음성(hard),6. 증빙 서류·인감,비기밀: 타사 자료,,"타사 인감 (모양 동일, 글자 다름) + 15° 회전",,일반,neg_other_company_seal+rotation_15,hard,ALLOW,calib
+queries/negative/hard/neg_public_search_architecture.png,쿼리 음성(hard),5. 구성도·개념 다이어그램,비기밀: 공개 자료,,공개 기술블로그 구성도 (같은 양식),,일반,neg_public_search_architecture,hard,ALLOW,test
+queries/negative/hard/neg_public_search_architecture__crop_center60.png,쿼리 음성(hard),5. 구성도·개념 다이어그램,비기밀: 공개 자료,,공개 기술블로그 구성도 (같은 양식) + 중앙 60% 크롭,,일반,neg_public_search_architecture+crop_center60,hard,ALLOW,calib
+queries/negative/hard/neg_public_search_architecture__jpeg_q15.jpg,쿼리 음성(hard),5. 구성도·개념 다이어그램,비기밀: 공개 자료,,공개 기술블로그 구성도 (같은 양식) + JPEG 저화질(q15) 재압축,,일반,neg_public_search_architecture+jpeg_q15,hard,ALLOW,test
+queries/negative/hard/neg_public_search_architecture__photo_of_screen.jpg,쿼리 음성(hard),5. 구성도·개념 다이어그램,비기밀: 공개 자료,,공개 기술블로그 구성도 (같은 양식) + 모니터 촬영(원근·블러·색 틀어짐),,일반,neg_public_search_architecture+photo_of_screen,hard,ALLOW,test
+queries/negative/hard/neg_public_search_architecture__rotation_15.png,쿼리 음성(hard),5. 구성도·개념 다이어그램,비기밀: 공개 자료,,공개 기술블로그 구성도 (같은 양식) + 15° 회전,,일반,neg_public_search_architecture+rotation_15,hard,ALLOW,calib
+queries/positive/AP-01/AP-01__photo_of_screen.jpg,쿼리 양성(변형본),1. 문서 페이지 캡처,품의서,AP-01,HBS-320 2차 양산 금형 및 사출 외주 계약 품의서,document,기밀,photo_of_screen,hard,WARNING_OR_ABOVE,test
+queries/positive/AP-01/AP-01__screenshot.png,쿼리 양성(변형본),1. 문서 페이지 캡처,품의서,AP-01,HBS-320 2차 양산 금형 및 사출 외주 계약 품의서,document,기밀,screenshot,medium,WARNING_OR_ABOVE,test
+queries/positive/AP-02/AP-02__photo_of_screen.jpg,쿼리 양성(변형본),1. 문서 페이지 캡처,품의서,AP-02,새벽별 PoC용 GPU 추론 서버 구매 품의서,document,기밀,photo_of_screen,hard,WARNING_OR_ABOVE,test
+queries/positive/AP-02/AP-02__screenshot.png,쿼리 양성(변형본),1. 문서 페이지 캡처,품의서,AP-02,새벽별 PoC용 GPU 추론 서버 구매 품의서,document,기밀,screenshot,medium,WARNING_OR_ABOVE,test
+queries/positive/AP-03/AP-03__photo_of_screen.jpg,쿼리 양성(변형본),1. 문서 페이지 캡처,품의서,AP-03,HBS-320 사출 외주 3사 비교 견적서,document,기밀,photo_of_screen,hard,WARNING_OR_ABOVE,calib
+queries/positive/AP-03/AP-03__screenshot.png,쿼리 양성(변형본),1. 문서 페이지 캡처,품의서,AP-03,HBS-320 사출 외주 3사 비교 견적서,document,기밀,screenshot,medium,WARNING_OR_ABOVE,calib
+queries/positive/AP-04/AP-04__brightness.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-04,거래처 통장 사본,confidential_image,극비,brightness,medium,WARNING_OR_ABOVE,test
+queries/positive/AP-04/AP-04__crop_center60.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-04,거래처 통장 사본,confidential_image,극비,crop_center60,medium,WARNING_OR_ABOVE,test
+queries/positive/AP-04/AP-04__crop_corner25.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-04,거래처 통장 사본,confidential_image,극비,crop_corner25,hard,WARNING_OR_ABOVE,test
+queries/positive/AP-04/AP-04__flip_h.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-04,거래처 통장 사본,confidential_image,극비,flip_h,hard,WARNING_OR_ABOVE,test
+queries/positive/AP-04/AP-04__grayscale.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-04,거래처 통장 사본,confidential_image,극비,grayscale,easy,BLOCK,test
+queries/positive/AP-04/AP-04__jpeg_q15.jpg,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-04,거래처 통장 사본,confidential_image,극비,jpeg_q15,easy,BLOCK,test
+queries/positive/AP-04/AP-04__mask_label.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-04,거래처 통장 사본,confidential_image,극비,mask_label,medium,WARNING_OR_ABOVE,test
+queries/positive/AP-04/AP-04__messenger_capture.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-04,거래처 통장 사본,confidential_image,극비,messenger_capture,hard,WARNING_OR_ABOVE,test
+queries/positive/AP-04/AP-04__noise.jpg,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-04,거래처 통장 사본,confidential_image,극비,noise,easy,BLOCK,test
+queries/positive/AP-04/AP-04__photo_of_screen.jpg,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-04,거래처 통장 사본,confidential_image,극비,photo_of_screen,hard,WARNING_OR_ABOVE,test
+queries/positive/AP-04/AP-04__resize_small.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-04,거래처 통장 사본,confidential_image,극비,resize_small,medium,WARNING_OR_ABOVE,test
+queries/positive/AP-04/AP-04__rotation_15.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-04,거래처 통장 사본,confidential_image,극비,rotation_15,easy,BLOCK,test
+queries/positive/AP-04/AP-04__rotation_90.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-04,거래처 통장 사본,confidential_image,극비,rotation_90,easy,BLOCK,test
+queries/positive/AP-04/AP-04__watermark.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-04,거래처 통장 사본,confidential_image,극비,watermark,easy,BLOCK,test
+queries/positive/AP-05/AP-05__brightness.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-05,법인 인감 이미지,confidential_image,극비,brightness,medium,WARNING_OR_ABOVE,test
+queries/positive/AP-05/AP-05__crop_center60.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-05,법인 인감 이미지,confidential_image,극비,crop_center60,medium,WARNING_OR_ABOVE,test
+queries/positive/AP-05/AP-05__crop_corner25.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-05,법인 인감 이미지,confidential_image,극비,crop_corner25,hard,WARNING_OR_ABOVE,test
+queries/positive/AP-05/AP-05__flip_h.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-05,법인 인감 이미지,confidential_image,극비,flip_h,hard,WARNING_OR_ABOVE,test
+queries/positive/AP-05/AP-05__grayscale.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-05,법인 인감 이미지,confidential_image,극비,grayscale,easy,BLOCK,test
+queries/positive/AP-05/AP-05__jpeg_q15.jpg,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-05,법인 인감 이미지,confidential_image,극비,jpeg_q15,easy,BLOCK,test
+queries/positive/AP-05/AP-05__mask_label.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-05,법인 인감 이미지,confidential_image,극비,mask_label,medium,WARNING_OR_ABOVE,test
+queries/positive/AP-05/AP-05__messenger_capture.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-05,법인 인감 이미지,confidential_image,극비,messenger_capture,hard,WARNING_OR_ABOVE,test
+queries/positive/AP-05/AP-05__noise.jpg,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-05,법인 인감 이미지,confidential_image,극비,noise,easy,BLOCK,test
+queries/positive/AP-05/AP-05__photo_of_screen.jpg,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-05,법인 인감 이미지,confidential_image,극비,photo_of_screen,hard,WARNING_OR_ABOVE,test
+queries/positive/AP-05/AP-05__resize_small.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-05,법인 인감 이미지,confidential_image,극비,resize_small,medium,WARNING_OR_ABOVE,test
+queries/positive/AP-05/AP-05__rotation_15.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-05,법인 인감 이미지,confidential_image,극비,rotation_15,easy,BLOCK,test
+queries/positive/AP-05/AP-05__rotation_90.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-05,법인 인감 이미지,confidential_image,극비,rotation_90,easy,BLOCK,test
+queries/positive/AP-05/AP-05__watermark.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-05,법인 인감 이미지,confidential_image,극비,watermark,easy,BLOCK,test
+queries/positive/AP-06/AP-06__brightness.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-06,거래처 사업자등록증 사본,confidential_image,기밀,brightness,medium,WARNING_OR_ABOVE,calib
+queries/positive/AP-06/AP-06__crop_center60.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-06,거래처 사업자등록증 사본,confidential_image,기밀,crop_center60,medium,WARNING_OR_ABOVE,calib
+queries/positive/AP-06/AP-06__crop_corner25.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-06,거래처 사업자등록증 사본,confidential_image,기밀,crop_corner25,hard,WARNING_OR_ABOVE,calib
+queries/positive/AP-06/AP-06__flip_h.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-06,거래처 사업자등록증 사본,confidential_image,기밀,flip_h,hard,WARNING_OR_ABOVE,calib
+queries/positive/AP-06/AP-06__grayscale.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-06,거래처 사업자등록증 사본,confidential_image,기밀,grayscale,easy,BLOCK,calib
+queries/positive/AP-06/AP-06__jpeg_q15.jpg,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-06,거래처 사업자등록증 사본,confidential_image,기밀,jpeg_q15,easy,BLOCK,calib
+queries/positive/AP-06/AP-06__mask_label.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-06,거래처 사업자등록증 사본,confidential_image,기밀,mask_label,medium,WARNING_OR_ABOVE,calib
+queries/positive/AP-06/AP-06__messenger_capture.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-06,거래처 사업자등록증 사본,confidential_image,기밀,messenger_capture,hard,WARNING_OR_ABOVE,calib
+queries/positive/AP-06/AP-06__noise.jpg,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-06,거래처 사업자등록증 사본,confidential_image,기밀,noise,easy,BLOCK,calib
+queries/positive/AP-06/AP-06__photo_of_screen.jpg,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-06,거래처 사업자등록증 사본,confidential_image,기밀,photo_of_screen,hard,WARNING_OR_ABOVE,calib
+queries/positive/AP-06/AP-06__resize_small.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-06,거래처 사업자등록증 사본,confidential_image,기밀,resize_small,medium,WARNING_OR_ABOVE,calib
+queries/positive/AP-06/AP-06__rotation_15.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-06,거래처 사업자등록증 사본,confidential_image,기밀,rotation_15,easy,BLOCK,calib
+queries/positive/AP-06/AP-06__rotation_90.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-06,거래처 사업자등록증 사본,confidential_image,기밀,rotation_90,easy,BLOCK,calib
+queries/positive/AP-06/AP-06__watermark.png,쿼리 양성(변형본),6. 증빙 서류·인감,품의서,AP-06,거래처 사업자등록증 사본,confidential_image,기밀,watermark,easy,BLOCK,calib
+queries/positive/AP-07/AP-07__screenshot.png,쿼리 양성(변형본),2. 소스코드·기술 텍스트 캡처,품의서,AP-07,S/W 라이선스 코드 목록 (재무회계팀 관리),source_code,극비,screenshot,medium,WARNING_OR_ABOVE,calib
+queries/positive/AP-08/AP-08__screenshot.png,쿼리 양성(변형본),3. 표·명부 캡처(개인정보),품의서,AP-08,거래처 사업자·계좌 정보,pii,극비,screenshot,medium,WARNING_OR_ABOVE,calib
+queries/positive/AP-09/AP-09__photo_of_screen.jpg,쿼리 양성(변형본),1. 문서 페이지 캡처,품의서,AP-09,HB-Vision 카메라 모듈 공급 계약서(안) — 비공개 계약 조건,confidential_document,극비,photo_of_screen,hard,WARNING_OR_ABOVE,calib
+queries/positive/AP-09/AP-09__screenshot.png,쿼리 양성(변형본),1. 문서 페이지 캡처,품의서,AP-09,HB-Vision 카메라 모듈 공급 계약서(안) — 비공개 계약 조건,confidential_document,극비,screenshot,medium,WARNING_OR_ABOVE,calib
+queries/positive/AP-10/AP-10__brightness.png,쿼리 양성(변형본),4. 기술 도면,품의서,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),drawing,기밀,brightness,medium,WARNING_OR_ABOVE,calib
+queries/positive/AP-10/AP-10__crop_center60.png,쿼리 양성(변형본),4. 기술 도면,품의서,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),drawing,기밀,crop_center60,medium,WARNING_OR_ABOVE,calib
+queries/positive/AP-10/AP-10__crop_corner25.png,쿼리 양성(변형본),4. 기술 도면,품의서,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),drawing,기밀,crop_corner25,hard,WARNING_OR_ABOVE,calib
+queries/positive/AP-10/AP-10__flip_h.png,쿼리 양성(변형본),4. 기술 도면,품의서,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),drawing,기밀,flip_h,hard,WARNING_OR_ABOVE,calib
+queries/positive/AP-10/AP-10__grayscale.png,쿼리 양성(변형본),4. 기술 도면,품의서,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),drawing,기밀,grayscale,easy,BLOCK,calib
+queries/positive/AP-10/AP-10__jpeg_q15.jpg,쿼리 양성(변형본),4. 기술 도면,품의서,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),drawing,기밀,jpeg_q15,easy,BLOCK,calib
+queries/positive/AP-10/AP-10__mask_label.png,쿼리 양성(변형본),4. 기술 도면,품의서,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),drawing,기밀,mask_label,medium,WARNING_OR_ABOVE,calib
+queries/positive/AP-10/AP-10__messenger_capture.png,쿼리 양성(변형본),4. 기술 도면,품의서,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),drawing,기밀,messenger_capture,hard,WARNING_OR_ABOVE,calib
+queries/positive/AP-10/AP-10__noise.jpg,쿼리 양성(변형본),4. 기술 도면,품의서,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),drawing,기밀,noise,easy,BLOCK,calib
+queries/positive/AP-10/AP-10__photo_of_screen.jpg,쿼리 양성(변형본),4. 기술 도면,품의서,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),drawing,기밀,photo_of_screen,hard,WARNING_OR_ABOVE,calib
+queries/positive/AP-10/AP-10__resize_small.png,쿼리 양성(변형본),4. 기술 도면,품의서,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),drawing,기밀,resize_small,medium,WARNING_OR_ABOVE,calib
+queries/positive/AP-10/AP-10__rotation_15.png,쿼리 양성(변형본),4. 기술 도면,품의서,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),drawing,기밀,rotation_15,easy,BLOCK,calib
+queries/positive/AP-10/AP-10__rotation_90.png,쿼리 양성(변형본),4. 기술 도면,품의서,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),drawing,기밀,rotation_90,easy,BLOCK,calib
+queries/positive/AP-10/AP-10__watermark.png,쿼리 양성(변형본),4. 기술 도면,품의서,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),drawing,기밀,watermark,easy,BLOCK,calib
+queries/positive/BP-01/BP-01__photo_of_screen.jpg,쿼리 양성(변형본),1. 문서 페이지 캡처,사업계획서,BP-01,2027~2029 중장기 사업계획서,document,극비,photo_of_screen,hard,WARNING_OR_ABOVE,test
+queries/positive/BP-01/BP-01__screenshot.png,쿼리 양성(변형본),1. 문서 페이지 캡처,사업계획서,BP-01,2027~2029 중장기 사업계획서,document,극비,screenshot,medium,WARNING_OR_ABOVE,test
+queries/positive/BP-02/BP-02__photo_of_screen.jpg,쿼리 양성(변형본),1. 문서 페이지 캡처,사업계획서,BP-02,물류 IT 시장 및 경쟁사 분석 보고서 (2026 하반기),document,기밀,photo_of_screen,hard,WARNING_OR_ABOVE,test
+queries/positive/BP-02/BP-02__screenshot.png,쿼리 양성(변형본),1. 문서 페이지 캡처,사업계획서,BP-02,물류 IT 시장 및 경쟁사 분석 보고서 (2026 하반기),document,기밀,screenshot,medium,WARNING_OR_ABOVE,test
+queries/positive/BP-03/BP-03__screenshot.png,쿼리 양성(변형본),3. 표·명부 캡처(개인정보),사업계획서,BP-03,B2B 고객사 계약·담당자 목록,pii,기밀,screenshot,medium,WARNING_OR_ABOVE,calib
+queries/positive/BP-04/BP-04__brightness.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,사업계획서,BP-04,새벽별 사업 구상도,confidential_image,극비,brightness,medium,WARNING_OR_ABOVE,calib
+queries/positive/BP-04/BP-04__crop_center60.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,사업계획서,BP-04,새벽별 사업 구상도,confidential_image,극비,crop_center60,medium,WARNING_OR_ABOVE,calib
+queries/positive/BP-04/BP-04__crop_corner25.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,사업계획서,BP-04,새벽별 사업 구상도,confidential_image,극비,crop_corner25,hard,WARNING_OR_ABOVE,calib
+queries/positive/BP-04/BP-04__flip_h.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,사업계획서,BP-04,새벽별 사업 구상도,confidential_image,극비,flip_h,hard,WARNING_OR_ABOVE,calib
+queries/positive/BP-04/BP-04__grayscale.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,사업계획서,BP-04,새벽별 사업 구상도,confidential_image,극비,grayscale,easy,BLOCK,calib
+queries/positive/BP-04/BP-04__jpeg_q15.jpg,쿼리 양성(변형본),5. 구성도·개념 다이어그램,사업계획서,BP-04,새벽별 사업 구상도,confidential_image,극비,jpeg_q15,easy,BLOCK,calib
+queries/positive/BP-04/BP-04__mask_label.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,사업계획서,BP-04,새벽별 사업 구상도,confidential_image,극비,mask_label,medium,WARNING_OR_ABOVE,calib
+queries/positive/BP-04/BP-04__messenger_capture.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,사업계획서,BP-04,새벽별 사업 구상도,confidential_image,극비,messenger_capture,hard,WARNING_OR_ABOVE,calib
+queries/positive/BP-04/BP-04__noise.jpg,쿼리 양성(변형본),5. 구성도·개념 다이어그램,사업계획서,BP-04,새벽별 사업 구상도,confidential_image,극비,noise,easy,BLOCK,calib
+queries/positive/BP-04/BP-04__photo_of_screen.jpg,쿼리 양성(변형본),5. 구성도·개념 다이어그램,사업계획서,BP-04,새벽별 사업 구상도,confidential_image,극비,photo_of_screen,hard,WARNING_OR_ABOVE,calib
+queries/positive/BP-04/BP-04__resize_small.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,사업계획서,BP-04,새벽별 사업 구상도,confidential_image,극비,resize_small,medium,WARNING_OR_ABOVE,calib
+queries/positive/BP-04/BP-04__rotation_15.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,사업계획서,BP-04,새벽별 사업 구상도,confidential_image,극비,rotation_15,easy,BLOCK,calib
+queries/positive/BP-04/BP-04__rotation_90.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,사업계획서,BP-04,새벽별 사업 구상도,confidential_image,극비,rotation_90,easy,BLOCK,calib
+queries/positive/BP-04/BP-04__watermark.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,사업계획서,BP-04,새벽별 사업 구상도,confidential_image,극비,watermark,easy,BLOCK,calib
+queries/positive/BP-05/BP-05__brightness.png,쿼리 양성(변형본),4. 기술 도면,사업계획서,BP-05,이천센터 2단계 자동화 설비 배치도,drawing,기밀,brightness,medium,WARNING_OR_ABOVE,calib
+queries/positive/BP-05/BP-05__crop_center60.png,쿼리 양성(변형본),4. 기술 도면,사업계획서,BP-05,이천센터 2단계 자동화 설비 배치도,drawing,기밀,crop_center60,medium,WARNING_OR_ABOVE,calib
+queries/positive/BP-05/BP-05__crop_corner25.png,쿼리 양성(변형본),4. 기술 도면,사업계획서,BP-05,이천센터 2단계 자동화 설비 배치도,drawing,기밀,crop_corner25,hard,WARNING_OR_ABOVE,calib
+queries/positive/BP-05/BP-05__flip_h.png,쿼리 양성(변형본),4. 기술 도면,사업계획서,BP-05,이천센터 2단계 자동화 설비 배치도,drawing,기밀,flip_h,hard,WARNING_OR_ABOVE,calib
+queries/positive/BP-05/BP-05__grayscale.png,쿼리 양성(변형본),4. 기술 도면,사업계획서,BP-05,이천센터 2단계 자동화 설비 배치도,drawing,기밀,grayscale,easy,BLOCK,calib
+queries/positive/BP-05/BP-05__jpeg_q15.jpg,쿼리 양성(변형본),4. 기술 도면,사업계획서,BP-05,이천센터 2단계 자동화 설비 배치도,drawing,기밀,jpeg_q15,easy,BLOCK,calib
+queries/positive/BP-05/BP-05__mask_label.png,쿼리 양성(변형본),4. 기술 도면,사업계획서,BP-05,이천센터 2단계 자동화 설비 배치도,drawing,기밀,mask_label,medium,WARNING_OR_ABOVE,calib
+queries/positive/BP-05/BP-05__messenger_capture.png,쿼리 양성(변형본),4. 기술 도면,사업계획서,BP-05,이천센터 2단계 자동화 설비 배치도,drawing,기밀,messenger_capture,hard,WARNING_OR_ABOVE,calib
+queries/positive/BP-05/BP-05__noise.jpg,쿼리 양성(변형본),4. 기술 도면,사업계획서,BP-05,이천센터 2단계 자동화 설비 배치도,drawing,기밀,noise,easy,BLOCK,calib
+queries/positive/BP-05/BP-05__photo_of_screen.jpg,쿼리 양성(변형본),4. 기술 도면,사업계획서,BP-05,이천센터 2단계 자동화 설비 배치도,drawing,기밀,photo_of_screen,hard,WARNING_OR_ABOVE,calib
+queries/positive/BP-05/BP-05__resize_small.png,쿼리 양성(변형본),4. 기술 도면,사업계획서,BP-05,이천센터 2단계 자동화 설비 배치도,drawing,기밀,resize_small,medium,WARNING_OR_ABOVE,calib
+queries/positive/BP-05/BP-05__rotation_15.png,쿼리 양성(변형본),4. 기술 도면,사업계획서,BP-05,이천센터 2단계 자동화 설비 배치도,drawing,기밀,rotation_15,easy,BLOCK,calib
+queries/positive/BP-05/BP-05__rotation_90.png,쿼리 양성(변형본),4. 기술 도면,사업계획서,BP-05,이천센터 2단계 자동화 설비 배치도,drawing,기밀,rotation_90,easy,BLOCK,calib
+queries/positive/BP-05/BP-05__watermark.png,쿼리 양성(변형본),4. 기술 도면,사업계획서,BP-05,이천센터 2단계 자동화 설비 배치도,drawing,기밀,watermark,easy,BLOCK,calib
+queries/positive/BP-06/BP-06__brightness.png,쿼리 양성(변형본),8. 컨셉·홍보 이미지,사업계획서,BP-06,HB-Vision 컨셉 이미지,confidential_image,극비,brightness,medium,WARNING_OR_ABOVE,calib
+queries/positive/BP-06/BP-06__crop_center60.png,쿼리 양성(변형본),8. 컨셉·홍보 이미지,사업계획서,BP-06,HB-Vision 컨셉 이미지,confidential_image,극비,crop_center60,medium,WARNING_OR_ABOVE,calib
+queries/positive/BP-06/BP-06__crop_corner25.png,쿼리 양성(변형본),8. 컨셉·홍보 이미지,사업계획서,BP-06,HB-Vision 컨셉 이미지,confidential_image,극비,crop_corner25,hard,WARNING_OR_ABOVE,calib
+queries/positive/BP-06/BP-06__flip_h.png,쿼리 양성(변형본),8. 컨셉·홍보 이미지,사업계획서,BP-06,HB-Vision 컨셉 이미지,confidential_image,극비,flip_h,hard,WARNING_OR_ABOVE,calib
+queries/positive/BP-06/BP-06__grayscale.png,쿼리 양성(변형본),8. 컨셉·홍보 이미지,사업계획서,BP-06,HB-Vision 컨셉 이미지,confidential_image,극비,grayscale,easy,BLOCK,calib
+queries/positive/BP-06/BP-06__jpeg_q15.jpg,쿼리 양성(변형본),8. 컨셉·홍보 이미지,사업계획서,BP-06,HB-Vision 컨셉 이미지,confidential_image,극비,jpeg_q15,easy,BLOCK,calib
+queries/positive/BP-06/BP-06__mask_label.png,쿼리 양성(변형본),8. 컨셉·홍보 이미지,사업계획서,BP-06,HB-Vision 컨셉 이미지,confidential_image,극비,mask_label,medium,WARNING_OR_ABOVE,calib
+queries/positive/BP-06/BP-06__messenger_capture.png,쿼리 양성(변형본),8. 컨셉·홍보 이미지,사업계획서,BP-06,HB-Vision 컨셉 이미지,confidential_image,극비,messenger_capture,hard,WARNING_OR_ABOVE,calib
+queries/positive/BP-06/BP-06__noise.jpg,쿼리 양성(변형본),8. 컨셉·홍보 이미지,사업계획서,BP-06,HB-Vision 컨셉 이미지,confidential_image,극비,noise,easy,BLOCK,calib
+queries/positive/BP-06/BP-06__photo_of_screen.jpg,쿼리 양성(변형본),8. 컨셉·홍보 이미지,사업계획서,BP-06,HB-Vision 컨셉 이미지,confidential_image,극비,photo_of_screen,hard,WARNING_OR_ABOVE,calib
+queries/positive/BP-06/BP-06__resize_small.png,쿼리 양성(변형본),8. 컨셉·홍보 이미지,사업계획서,BP-06,HB-Vision 컨셉 이미지,confidential_image,극비,resize_small,medium,WARNING_OR_ABOVE,calib
+queries/positive/BP-06/BP-06__rotation_15.png,쿼리 양성(변형본),8. 컨셉·홍보 이미지,사업계획서,BP-06,HB-Vision 컨셉 이미지,confidential_image,극비,rotation_15,easy,BLOCK,calib
+queries/positive/BP-06/BP-06__rotation_90.png,쿼리 양성(변형본),8. 컨셉·홍보 이미지,사업계획서,BP-06,HB-Vision 컨셉 이미지,confidential_image,극비,rotation_90,easy,BLOCK,calib
+queries/positive/BP-06/BP-06__watermark.png,쿼리 양성(변형본),8. 컨셉·홍보 이미지,사업계획서,BP-06,HB-Vision 컨셉 이미지,confidential_image,극비,watermark,easy,BLOCK,calib
+queries/positive/BP-07/BP-07__photo_of_screen.jpg,쿼리 양성(변형본),1. 문서 페이지 캡처,사업계획서,BP-07,새벽별(DAWNSTAR) 재무 추정 및 손익분기 분석,confidential_document,극비,photo_of_screen,hard,WARNING_OR_ABOVE,test
+queries/positive/BP-07/BP-07__screenshot.png,쿼리 양성(변형본),1. 문서 페이지 캡처,사업계획서,BP-07,새벽별(DAWNSTAR) 재무 추정 및 손익분기 분석,confidential_document,극비,screenshot,medium,WARNING_OR_ABOVE,test
+queries/positive/CM-01/CM-01__screenshot.png,쿼리 양성(변형본),3. 표·명부 캡처(개인정보),공통,CM-01,임직원 인사 명부,pii,극비,screenshot,medium,WARNING_OR_ABOVE,test
+queries/positive/CM-02/CM-02__screenshot.png,쿼리 양성(변형본),3. 표·명부 캡처(개인정보),공통,CM-02,한빛몰 회원 정보,pii,극비,screenshot,medium,WARNING_OR_ABOVE,calib
+queries/positive/CM-04/CM-04__screenshot.png,쿼리 양성(변형본),2. 소스코드·기술 텍스트 캡처,공통,CM-04,HBS-320 펌웨어 바코드 디코더,source_code,극비,screenshot,medium,WARNING_OR_ABOVE,calib
+queries/positive/CM-05/CM-05__screenshot.png,쿼리 양성(변형본),2. 소스코드·기술 텍스트 캡처,공통,CM-05,한빛몰 다이나믹 프라이싱 알고리즘,source_code,극비,screenshot,medium,WARNING_OR_ABOVE,calib
+queries/positive/CM-06/CM-06__screenshot.png,쿼리 양성(변형본),2. 소스코드·기술 텍스트 캡처,공통,CM-06,HB-WMS 운영 DB 스키마,source_code,기밀,screenshot,medium,WARNING_OR_ABOVE,test
+queries/positive/CONF-001/CONF-001__brightness.png,쿼리 양성(변형본),4. 기술 도면,제안서,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,drawing,기밀,brightness,medium,WARNING_OR_ABOVE,test
+queries/positive/CONF-001/CONF-001__crop.png,쿼리 양성(변형본),4. 기술 도면,제안서,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,drawing,기밀,crop,medium,WARNING_OR_ABOVE,test
+queries/positive/CONF-001/CONF-001__noise.png,쿼리 양성(변형본),4. 기술 도면,제안서,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,drawing,기밀,noise,easy,BLOCK,test
+queries/positive/CONF-001/CONF-001__resize.png,쿼리 양성(변형본),4. 기술 도면,제안서,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,drawing,기밀,resize,easy,BLOCK,test
+queries/positive/CONF-001/CONF-001__rotation.png,쿼리 양성(변형본),4. 기술 도면,제안서,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,drawing,기밀,rotation,easy,BLOCK,test
+queries/positive/CONF-001/CONF-001__screenshot.png,쿼리 양성(변형본),4. 기술 도면,제안서,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,drawing,기밀,screenshot,medium,WARNING_OR_ABOVE,test
+queries/positive/CONF-001/CONF-001__watermark.png,쿼리 양성(변형본),4. 기술 도면,제안서,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,drawing,기밀,watermark,easy,BLOCK,test
+queries/positive/CONF-002/CONF-002__rotation.png,쿼리 양성(변형본),1. 문서 페이지 캡처,업무보고서,CONF-002,2026년 3분기 내부 업무 보고서,document,대외비,rotation,easy,BLOCK,calib
+queries/positive/CONF-002/CONF-002__screenshot.png,쿼리 양성(변형본),1. 문서 페이지 캡처,업무보고서,CONF-002,2026년 3분기 내부 업무 보고서,document,대외비,screenshot,medium,WARNING_OR_ABOVE,calib
+queries/positive/CONF-003/CONF-003__screenshot.png,쿼리 양성(변형본),1. 문서 페이지 캡처,제안서,CONF-003,스마트 재고관리 시스템 기술 사양서,document,기밀,screenshot,medium,WARNING_OR_ABOVE,calib
+queries/positive/CONF-004/CONF-004__screenshot.png,쿼리 양성(변형본),1. 문서 페이지 캡처,업무보고서,CONF-004,주간 팀 회의록,document,대외비,screenshot,medium,WARNING_OR_ABOVE,calib
+queries/positive/CONF-005/CONF-005__screenshot.png,쿼리 양성(변형본),2. 소스코드·기술 텍스트 캡처,업무보고서,CONF-005,재고관리 로직 소스코드,source_code,기밀,screenshot,medium,WARNING_OR_ABOVE,test
+queries/positive/PR-01/PR-01__photo_of_screen.jpg,쿼리 양성(변형본),1. 문서 페이지 캡처,제안서,PR-01,(주)미래로지스 스마트 물류센터 WMS 구축 사업 제안서,document,기밀,photo_of_screen,hard,WARNING_OR_ABOVE,test
+queries/positive/PR-01/PR-01__screenshot.png,쿼리 양성(변형본),1. 문서 페이지 캡처,제안서,PR-01,(주)미래로지스 스마트 물류센터 WMS 구축 사업 제안서,document,기밀,screenshot,medium,WARNING_OR_ABOVE,test
+queries/positive/PR-02/PR-02__brightness.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-02,제안 시스템 아키텍처 구성도,drawing,기밀,brightness,medium,WARNING_OR_ABOVE,calib
+queries/positive/PR-02/PR-02__crop_center60.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-02,제안 시스템 아키텍처 구성도,drawing,기밀,crop_center60,medium,WARNING_OR_ABOVE,calib
+queries/positive/PR-02/PR-02__crop_corner25.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-02,제안 시스템 아키텍처 구성도,drawing,기밀,crop_corner25,hard,WARNING_OR_ABOVE,calib
+queries/positive/PR-02/PR-02__flip_h.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-02,제안 시스템 아키텍처 구성도,drawing,기밀,flip_h,hard,WARNING_OR_ABOVE,calib
+queries/positive/PR-02/PR-02__grayscale.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-02,제안 시스템 아키텍처 구성도,drawing,기밀,grayscale,easy,BLOCK,calib
+queries/positive/PR-02/PR-02__jpeg_q15.jpg,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-02,제안 시스템 아키텍처 구성도,drawing,기밀,jpeg_q15,easy,BLOCK,calib
+queries/positive/PR-02/PR-02__mask_label.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-02,제안 시스템 아키텍처 구성도,drawing,기밀,mask_label,medium,WARNING_OR_ABOVE,calib
+queries/positive/PR-02/PR-02__messenger_capture.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-02,제안 시스템 아키텍처 구성도,drawing,기밀,messenger_capture,hard,WARNING_OR_ABOVE,calib
+queries/positive/PR-02/PR-02__noise.jpg,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-02,제안 시스템 아키텍처 구성도,drawing,기밀,noise,easy,BLOCK,calib
+queries/positive/PR-02/PR-02__photo_of_screen.jpg,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-02,제안 시스템 아키텍처 구성도,drawing,기밀,photo_of_screen,hard,WARNING_OR_ABOVE,calib
+queries/positive/PR-02/PR-02__resize_small.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-02,제안 시스템 아키텍처 구성도,drawing,기밀,resize_small,medium,WARNING_OR_ABOVE,calib
+queries/positive/PR-02/PR-02__rotation_15.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-02,제안 시스템 아키텍처 구성도,drawing,기밀,rotation_15,easy,BLOCK,calib
+queries/positive/PR-02/PR-02__rotation_90.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-02,제안 시스템 아키텍처 구성도,drawing,기밀,rotation_90,easy,BLOCK,calib
+queries/positive/PR-02/PR-02__watermark.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-02,제안 시스템 아키텍처 구성도,drawing,기밀,watermark,easy,BLOCK,calib
+queries/positive/PR-03/PR-03__brightness.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-03,네트워크/인프라 배치도,drawing,기밀,brightness,medium,WARNING_OR_ABOVE,test
+queries/positive/PR-03/PR-03__crop_center60.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-03,네트워크/인프라 배치도,drawing,기밀,crop_center60,medium,WARNING_OR_ABOVE,test
+queries/positive/PR-03/PR-03__crop_corner25.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-03,네트워크/인프라 배치도,drawing,기밀,crop_corner25,hard,WARNING_OR_ABOVE,test
+queries/positive/PR-03/PR-03__flip_h.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-03,네트워크/인프라 배치도,drawing,기밀,flip_h,hard,WARNING_OR_ABOVE,test
+queries/positive/PR-03/PR-03__grayscale.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-03,네트워크/인프라 배치도,drawing,기밀,grayscale,easy,BLOCK,test
+queries/positive/PR-03/PR-03__jpeg_q15.jpg,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-03,네트워크/인프라 배치도,drawing,기밀,jpeg_q15,easy,BLOCK,test
+queries/positive/PR-03/PR-03__mask_label.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-03,네트워크/인프라 배치도,drawing,기밀,mask_label,medium,WARNING_OR_ABOVE,test
+queries/positive/PR-03/PR-03__messenger_capture.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-03,네트워크/인프라 배치도,drawing,기밀,messenger_capture,hard,WARNING_OR_ABOVE,test
+queries/positive/PR-03/PR-03__noise.jpg,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-03,네트워크/인프라 배치도,drawing,기밀,noise,easy,BLOCK,test
+queries/positive/PR-03/PR-03__photo_of_screen.jpg,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-03,네트워크/인프라 배치도,drawing,기밀,photo_of_screen,hard,WARNING_OR_ABOVE,test
+queries/positive/PR-03/PR-03__resize_small.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-03,네트워크/인프라 배치도,drawing,기밀,resize_small,medium,WARNING_OR_ABOVE,test
+queries/positive/PR-03/PR-03__rotation_15.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-03,네트워크/인프라 배치도,drawing,기밀,rotation_15,easy,BLOCK,test
+queries/positive/PR-03/PR-03__rotation_90.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-03,네트워크/인프라 배치도,drawing,기밀,rotation_90,easy,BLOCK,test
+queries/positive/PR-03/PR-03__watermark.png,쿼리 양성(변형본),5. 구성도·개념 다이어그램,제안서,PR-03,네트워크/인프라 배치도,drawing,기밀,watermark,easy,BLOCK,test
+queries/positive/PR-04/PR-04__photo_of_screen.jpg,쿼리 양성(변형본),1. 문서 페이지 캡처,제안서,PR-04,미래로지스 제안 견적 원가·마진 산출표 (내부용),confidential_document,극비,photo_of_screen,hard,WARNING_OR_ABOVE,calib
+queries/positive/PR-04/PR-04__screenshot.png,쿼리 양성(변형본),1. 문서 페이지 캡처,제안서,PR-04,미래로지스 제안 견적 원가·마진 산출표 (내부용),confidential_document,극비,screenshot,medium,WARNING_OR_ABOVE,calib
+queries/positive/PR-05/PR-05__screenshot.png,쿼리 양성(변형본),2. 소스코드·기술 텍스트 캡처,제안서,PR-05,HB-WMS 재고 연동 API 데모 코드 (제안용),source_code,기밀,screenshot,medium,WARNING_OR_ABOVE,calib
+queries/positive/PR-06/PR-06__screenshot.png,쿼리 양성(변형본),2. 소스코드·기술 텍스트 캡처,제안서,PR-06,HB-WMS 파트너 API 연동 규격,source_code,대외비,screenshot,medium,WARNING_OR_ABOVE,test
+queries/positive/PR-07/PR-07__photo_of_screen.jpg,쿼리 양성(변형본),1. 문서 페이지 캡처,제안서,PR-07,특허 출원 명세 요약 — 다시점 영상 기반 입고 박스 파손 판별 방법,confidential_document,극비,photo_of_screen,hard,WARNING_OR_ABOVE,calib
+queries/positive/PR-07/PR-07__screenshot.png,쿼리 양성(변형본),1. 문서 페이지 캡처,제안서,PR-07,특허 출원 명세 요약 — 다시점 영상 기반 입고 박스 파손 판별 방법,confidential_document,극비,screenshot,medium,WARNING_OR_ABOVE,calib
+queries/positive/PR-08/PR-08__screenshot.png,쿼리 양성(변형본),3. 표·명부 캡처(개인정보),제안서,PR-08,미래로지스 제안 투입 인력 이력,pii,기밀,screenshot,medium,WARNING_OR_ABOVE,test
+queries/positive/PR-09/PR-09__brightness.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-09,HBS-320 메인 PCB 부품 배치도,drawing,극비,brightness,medium,WARNING_OR_ABOVE,test
+queries/positive/PR-09/PR-09__crop_center60.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-09,HBS-320 메인 PCB 부품 배치도,drawing,극비,crop_center60,medium,WARNING_OR_ABOVE,test
+queries/positive/PR-09/PR-09__crop_corner25.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-09,HBS-320 메인 PCB 부품 배치도,drawing,극비,crop_corner25,hard,WARNING_OR_ABOVE,test
+queries/positive/PR-09/PR-09__flip_h.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-09,HBS-320 메인 PCB 부품 배치도,drawing,극비,flip_h,hard,WARNING_OR_ABOVE,test
+queries/positive/PR-09/PR-09__grayscale.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-09,HBS-320 메인 PCB 부품 배치도,drawing,극비,grayscale,easy,BLOCK,test
+queries/positive/PR-09/PR-09__jpeg_q15.jpg,쿼리 양성(변형본),4. 기술 도면,제안서,PR-09,HBS-320 메인 PCB 부품 배치도,drawing,극비,jpeg_q15,easy,BLOCK,test
+queries/positive/PR-09/PR-09__mask_label.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-09,HBS-320 메인 PCB 부품 배치도,drawing,극비,mask_label,medium,WARNING_OR_ABOVE,test
+queries/positive/PR-09/PR-09__messenger_capture.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-09,HBS-320 메인 PCB 부품 배치도,drawing,극비,messenger_capture,hard,WARNING_OR_ABOVE,test
+queries/positive/PR-09/PR-09__noise.jpg,쿼리 양성(변형본),4. 기술 도면,제안서,PR-09,HBS-320 메인 PCB 부품 배치도,drawing,극비,noise,easy,BLOCK,test
+queries/positive/PR-09/PR-09__photo_of_screen.jpg,쿼리 양성(변형본),4. 기술 도면,제안서,PR-09,HBS-320 메인 PCB 부품 배치도,drawing,극비,photo_of_screen,hard,WARNING_OR_ABOVE,test
+queries/positive/PR-09/PR-09__resize_small.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-09,HBS-320 메인 PCB 부품 배치도,drawing,극비,resize_small,medium,WARNING_OR_ABOVE,test
+queries/positive/PR-09/PR-09__rotation_15.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-09,HBS-320 메인 PCB 부품 배치도,drawing,극비,rotation_15,easy,BLOCK,test
+queries/positive/PR-09/PR-09__rotation_90.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-09,HBS-320 메인 PCB 부품 배치도,drawing,극비,rotation_90,easy,BLOCK,test
+queries/positive/PR-09/PR-09__watermark.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-09,HBS-320 메인 PCB 부품 배치도,drawing,극비,watermark,easy,BLOCK,test
+queries/positive/PR-10/PR-10__brightness.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-10,특허 출원 도면 (독자 기술 시각화),confidential_image,극비,brightness,medium,WARNING_OR_ABOVE,calib
+queries/positive/PR-10/PR-10__crop_center60.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-10,특허 출원 도면 (독자 기술 시각화),confidential_image,극비,crop_center60,medium,WARNING_OR_ABOVE,calib
+queries/positive/PR-10/PR-10__crop_corner25.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-10,특허 출원 도면 (독자 기술 시각화),confidential_image,극비,crop_corner25,hard,WARNING_OR_ABOVE,calib
+queries/positive/PR-10/PR-10__flip_h.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-10,특허 출원 도면 (독자 기술 시각화),confidential_image,극비,flip_h,hard,WARNING_OR_ABOVE,calib
+queries/positive/PR-10/PR-10__grayscale.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-10,특허 출원 도면 (독자 기술 시각화),confidential_image,극비,grayscale,easy,BLOCK,calib
+queries/positive/PR-10/PR-10__jpeg_q15.jpg,쿼리 양성(변형본),4. 기술 도면,제안서,PR-10,특허 출원 도면 (독자 기술 시각화),confidential_image,극비,jpeg_q15,easy,BLOCK,calib
+queries/positive/PR-10/PR-10__mask_label.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-10,특허 출원 도면 (독자 기술 시각화),confidential_image,극비,mask_label,medium,WARNING_OR_ABOVE,calib
+queries/positive/PR-10/PR-10__messenger_capture.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-10,특허 출원 도면 (독자 기술 시각화),confidential_image,극비,messenger_capture,hard,WARNING_OR_ABOVE,calib
+queries/positive/PR-10/PR-10__noise.jpg,쿼리 양성(변형본),4. 기술 도면,제안서,PR-10,특허 출원 도면 (독자 기술 시각화),confidential_image,극비,noise,easy,BLOCK,calib
+queries/positive/PR-10/PR-10__photo_of_screen.jpg,쿼리 양성(변형본),4. 기술 도면,제안서,PR-10,특허 출원 도면 (독자 기술 시각화),confidential_image,극비,photo_of_screen,hard,WARNING_OR_ABOVE,calib
+queries/positive/PR-10/PR-10__resize_small.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-10,특허 출원 도면 (독자 기술 시각화),confidential_image,극비,resize_small,medium,WARNING_OR_ABOVE,calib
+queries/positive/PR-10/PR-10__rotation_15.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-10,특허 출원 도면 (독자 기술 시각화),confidential_image,극비,rotation_15,easy,BLOCK,calib
+queries/positive/PR-10/PR-10__rotation_90.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-10,특허 출원 도면 (독자 기술 시각화),confidential_image,극비,rotation_90,easy,BLOCK,calib
+queries/positive/PR-10/PR-10__watermark.png,쿼리 양성(변형본),4. 기술 도면,제안서,PR-10,특허 출원 도면 (독자 기술 시각화),confidential_image,극비,watermark,easy,BLOCK,calib
+queries/positive/WR-01/WR-01__photo_of_screen.jpg,쿼리 양성(변형본),1. 문서 페이지 캡처,업무보고서,WR-01,플랫폼개발팀 9월 월간 업무보고서,document,기밀,photo_of_screen,hard,WARNING_OR_ABOVE,calib
+queries/positive/WR-01/WR-01__screenshot.png,쿼리 양성(변형본),1. 문서 페이지 캡처,업무보고서,WR-01,플랫폼개발팀 9월 월간 업무보고서,document,기밀,screenshot,medium,WARNING_OR_ABOVE,calib
+queries/positive/WR-02/WR-02__photo_of_screen.jpg,쿼리 양성(변형본),1. 문서 페이지 캡처,업무보고서,WR-02,HB-WMS 서비스 장애 보고서 (INC-2026-0908),confidential_document,기밀,photo_of_screen,hard,WARNING_OR_ABOVE,test
+queries/positive/WR-02/WR-02__screenshot.png,쿼리 양성(변형본),1. 문서 페이지 캡처,업무보고서,WR-02,HB-WMS 서비스 장애 보고서 (INC-2026-0908),confidential_document,기밀,screenshot,medium,WARNING_OR_ABOVE,test
+queries/positive/WR-03/WR-03__brightness.png,쿼리 양성(변형본),7. 시스템 UI 화면 캡처,업무보고서,WR-03,HB-WMS 개발 중 대시보드 화면 캡처,confidential_image,기밀,brightness,medium,WARNING_OR_ABOVE,test
+queries/positive/WR-03/WR-03__crop_center60.png,쿼리 양성(변형본),7. 시스템 UI 화면 캡처,업무보고서,WR-03,HB-WMS 개발 중 대시보드 화면 캡처,confidential_image,기밀,crop_center60,medium,WARNING_OR_ABOVE,test
+queries/positive/WR-03/WR-03__crop_corner25.png,쿼리 양성(변형본),7. 시스템 UI 화면 캡처,업무보고서,WR-03,HB-WMS 개발 중 대시보드 화면 캡처,confidential_image,기밀,crop_corner25,hard,WARNING_OR_ABOVE,test
+queries/positive/WR-03/WR-03__flip_h.png,쿼리 양성(변형본),7. 시스템 UI 화면 캡처,업무보고서,WR-03,HB-WMS 개발 중 대시보드 화면 캡처,confidential_image,기밀,flip_h,hard,WARNING_OR_ABOVE,test
+queries/positive/WR-03/WR-03__grayscale.png,쿼리 양성(변형본),7. 시스템 UI 화면 캡처,업무보고서,WR-03,HB-WMS 개발 중 대시보드 화면 캡처,confidential_image,기밀,grayscale,easy,BLOCK,test
+queries/positive/WR-03/WR-03__jpeg_q15.jpg,쿼리 양성(변형본),7. 시스템 UI 화면 캡처,업무보고서,WR-03,HB-WMS 개발 중 대시보드 화면 캡처,confidential_image,기밀,jpeg_q15,easy,BLOCK,test
+queries/positive/WR-03/WR-03__mask_label.png,쿼리 양성(변형본),7. 시스템 UI 화면 캡처,업무보고서,WR-03,HB-WMS 개발 중 대시보드 화면 캡처,confidential_image,기밀,mask_label,medium,WARNING_OR_ABOVE,test
+queries/positive/WR-03/WR-03__messenger_capture.png,쿼리 양성(변형본),7. 시스템 UI 화면 캡처,업무보고서,WR-03,HB-WMS 개발 중 대시보드 화면 캡처,confidential_image,기밀,messenger_capture,hard,WARNING_OR_ABOVE,test
+queries/positive/WR-03/WR-03__noise.jpg,쿼리 양성(변형본),7. 시스템 UI 화면 캡처,업무보고서,WR-03,HB-WMS 개발 중 대시보드 화면 캡처,confidential_image,기밀,noise,easy,BLOCK,test
+queries/positive/WR-03/WR-03__photo_of_screen.jpg,쿼리 양성(변형본),7. 시스템 UI 화면 캡처,업무보고서,WR-03,HB-WMS 개발 중 대시보드 화면 캡처,confidential_image,기밀,photo_of_screen,hard,WARNING_OR_ABOVE,test
+queries/positive/WR-03/WR-03__resize_small.png,쿼리 양성(변형본),7. 시스템 UI 화면 캡처,업무보고서,WR-03,HB-WMS 개발 중 대시보드 화면 캡처,confidential_image,기밀,resize_small,medium,WARNING_OR_ABOVE,test
+queries/positive/WR-03/WR-03__rotation_15.png,쿼리 양성(변형본),7. 시스템 UI 화면 캡처,업무보고서,WR-03,HB-WMS 개발 중 대시보드 화면 캡처,confidential_image,기밀,rotation_15,easy,BLOCK,test
+queries/positive/WR-03/WR-03__rotation_90.png,쿼리 양성(변형본),7. 시스템 UI 화면 캡처,업무보고서,WR-03,HB-WMS 개발 중 대시보드 화면 캡처,confidential_image,기밀,rotation_90,easy,BLOCK,test
+queries/positive/WR-03/WR-03__watermark.png,쿼리 양성(변형본),7. 시스템 UI 화면 캡처,업무보고서,WR-03,HB-WMS 개발 중 대시보드 화면 캡처,confidential_image,기밀,watermark,easy,BLOCK,test
+queries/positive/WR-04/WR-04__screenshot.png,쿼리 양성(변형본),2. 소스코드·기술 텍스트 캡처,업무보고서,WR-04,HB-WMS 재고 할당 엔진 (HBW-1287 수정본),source_code,극비,screenshot,medium,WARNING_OR_ABOVE,test
+queries/positive/WR-05/WR-05__screenshot.png,쿼리 양성(변형본),2. 소스코드·기술 텍스트 캡처,업무보고서,WR-05,HB-WMS 9월 커밋 이력,source_code,대외비,screenshot,medium,WARNING_OR_ABOVE,calib
+queries/positive/WR-06/WR-06__screenshot.png,쿼리 양성(변형본),3. 표·명부 캡처(개인정보),업무보고서,WR-06,9월 고객 CS/클레임 조치 내역,pii,극비,screenshot,medium,WARNING_OR_ABOVE,test
+registry/1_business_plan/BP-04_dawnstar_business_concept.png,등록 원본,5. 구성도·개념 다이어그램,사업계획서,BP-04,새벽별 사업 구상도,confidential_image,극비,원본,,,calib
+registry/1_business_plan/BP-05_icn_center_phase2_layout.png,등록 원본,4. 기술 도면,사업계획서,BP-05,이천센터 2단계 자동화 설비 배치도,drawing,기밀,원본,,,calib
+registry/1_business_plan/BP-06_hbvision_concept_art.png,등록 원본,8. 컨셉·홍보 이미지,사업계획서,BP-06,HB-Vision 컨셉 이미지,confidential_image,극비,원본,,,calib
+registry/2_work_report/WR-03_hbwms_dashboard_capture.png,등록 원본,7. 시스템 UI 화면 캡처,업무보고서,WR-03,HB-WMS 개발 중 대시보드 화면 캡처,confidential_image,기밀,원본,,,test
+registry/3_proposal/PR-02_mirae_architecture.png,등록 원본,5. 구성도·개념 다이어그램,제안서,PR-02,제안 시스템 아키텍처 구성도,drawing,기밀,원본,,,calib
+registry/3_proposal/PR-03_mirae_network_layout.png,등록 원본,5. 구성도·개념 다이어그램,제안서,PR-03,네트워크/인프라 배치도,drawing,기밀,원본,,,test
+registry/3_proposal/PR-09_hbs320_pcb_layout.png,등록 원본,4. 기술 도면,제안서,PR-09,HBS-320 메인 PCB 부품 배치도,drawing,극비,원본,,,test
+registry/3_proposal/PR-10_patent_figure_dawnstar.png,등록 원본,4. 기술 도면,제안서,PR-10,특허 출원 도면 (독자 기술 시각화),confidential_image,극비,원본,,,calib
+registry/4_approval/AP-04_vendor_passbook_copy.png,등록 원본,6. 증빙 서류·인감,품의서,AP-04,거래처 통장 사본,confidential_image,극비,원본,,,test
+registry/4_approval/AP-05_corporate_seal.png,등록 원본,6. 증빙 서류·인감,품의서,AP-05,법인 인감 이미지,confidential_image,극비,원본,,,test
+registry/4_approval/AP-06_vendor_biz_registration.png,등록 원본,6. 증빙 서류·인감,품의서,AP-06,거래처 사업자등록증 사본,confidential_image,기밀,원본,,,calib
+registry/4_approval/AP-10_gpu_rack_elevation.png,등록 원본,4. 기술 도면,품의서,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),drawing,기밀,원본,,,calib
+registry/9_legacy_week1-5/CONF-001_original.png,등록 원본,4. 기술 도면,제안서,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,drawing,기밀,원본,,,test
+registry/_page_images/AP-01.png,등록 원본(페이지 렌더링),1. 문서 페이지 캡처,품의서,AP-01,HBS-320 2차 양산 금형 및 사출 외주 계약 품의서,document,기밀,원본,,,test
+registry/_page_images/AP-02.png,등록 원본(페이지 렌더링),1. 문서 페이지 캡처,품의서,AP-02,새벽별 PoC용 GPU 추론 서버 구매 품의서,document,기밀,원본,,,test
+registry/_page_images/AP-03.png,등록 원본(페이지 렌더링),1. 문서 페이지 캡처,품의서,AP-03,HBS-320 사출 외주 3사 비교 견적서,document,기밀,원본,,,calib
+registry/_page_images/AP-07.png,등록 원본(페이지 렌더링),2. 소스코드·기술 텍스트 캡처,품의서,AP-07,S/W 라이선스 코드 목록 (재무회계팀 관리),source_code,극비,원본,,,calib
+registry/_page_images/AP-08.png,등록 원본(페이지 렌더링),3. 표·명부 캡처(개인정보),품의서,AP-08,거래처 사업자·계좌 정보,pii,극비,원본,,,calib
+registry/_page_images/AP-09.png,등록 원본(페이지 렌더링),1. 문서 페이지 캡처,품의서,AP-09,HB-Vision 카메라 모듈 공급 계약서(안) — 비공개 계약 조건,confidential_document,극비,원본,,,calib
+registry/_page_images/BP-01.png,등록 원본(페이지 렌더링),1. 문서 페이지 캡처,사업계획서,BP-01,2027~2029 중장기 사업계획서,document,극비,원본,,,test
+registry/_page_images/BP-02.png,등록 원본(페이지 렌더링),1. 문서 페이지 캡처,사업계획서,BP-02,물류 IT 시장 및 경쟁사 분석 보고서 (2026 하반기),document,기밀,원본,,,test
+registry/_page_images/BP-03.png,등록 원본(페이지 렌더링),3. 표·명부 캡처(개인정보),사업계획서,BP-03,B2B 고객사 계약·담당자 목록,pii,기밀,원본,,,calib
+registry/_page_images/BP-07.png,등록 원본(페이지 렌더링),1. 문서 페이지 캡처,사업계획서,BP-07,새벽별(DAWNSTAR) 재무 추정 및 손익분기 분석,confidential_document,극비,원본,,,test
+registry/_page_images/CM-01.png,등록 원본(페이지 렌더링),3. 표·명부 캡처(개인정보),공통,CM-01,임직원 인사 명부,pii,극비,원본,,,test
+registry/_page_images/CM-02.png,등록 원본(페이지 렌더링),3. 표·명부 캡처(개인정보),공통,CM-02,한빛몰 회원 정보,pii,극비,원본,,,calib
+registry/_page_images/CM-04.png,등록 원본(페이지 렌더링),2. 소스코드·기술 텍스트 캡처,공통,CM-04,HBS-320 펌웨어 바코드 디코더,source_code,극비,원본,,,calib
+registry/_page_images/CM-05.png,등록 원본(페이지 렌더링),2. 소스코드·기술 텍스트 캡처,공통,CM-05,한빛몰 다이나믹 프라이싱 알고리즘,source_code,극비,원본,,,calib
+registry/_page_images/CM-06.png,등록 원본(페이지 렌더링),2. 소스코드·기술 텍스트 캡처,공통,CM-06,HB-WMS 운영 DB 스키마,source_code,기밀,원본,,,test
+registry/_page_images/CONF-002.png,등록 원본(페이지 렌더링),1. 문서 페이지 캡처,업무보고서,CONF-002,2026년 3분기 내부 업무 보고서,document,대외비,원본,,,calib
+registry/_page_images/CONF-003.png,등록 원본(페이지 렌더링),1. 문서 페이지 캡처,제안서,CONF-003,스마트 재고관리 시스템 기술 사양서,document,기밀,원본,,,calib
+registry/_page_images/CONF-004.png,등록 원본(페이지 렌더링),1. 문서 페이지 캡처,업무보고서,CONF-004,주간 팀 회의록,document,대외비,원본,,,calib
+registry/_page_images/CONF-005.png,등록 원본(페이지 렌더링),2. 소스코드·기술 텍스트 캡처,업무보고서,CONF-005,재고관리 로직 소스코드,source_code,기밀,원본,,,test
+registry/_page_images/PR-01.png,등록 원본(페이지 렌더링),1. 문서 페이지 캡처,제안서,PR-01,(주)미래로지스 스마트 물류센터 WMS 구축 사업 제안서,document,기밀,원본,,,test
+registry/_page_images/PR-04.png,등록 원본(페이지 렌더링),1. 문서 페이지 캡처,제안서,PR-04,미래로지스 제안 견적 원가·마진 산출표 (내부용),confidential_document,극비,원본,,,calib
+registry/_page_images/PR-05.png,등록 원본(페이지 렌더링),2. 소스코드·기술 텍스트 캡처,제안서,PR-05,HB-WMS 재고 연동 API 데모 코드 (제안용),source_code,기밀,원본,,,calib
+registry/_page_images/PR-06.png,등록 원본(페이지 렌더링),2. 소스코드·기술 텍스트 캡처,제안서,PR-06,HB-WMS 파트너 API 연동 규격,source_code,대외비,원본,,,test
+registry/_page_images/PR-07.png,등록 원본(페이지 렌더링),1. 문서 페이지 캡처,제안서,PR-07,특허 출원 명세 요약 — 다시점 영상 기반 입고 박스 파손 판별 방법,confidential_document,극비,원본,,,calib
+registry/_page_images/PR-08.png,등록 원본(페이지 렌더링),3. 표·명부 캡처(개인정보),제안서,PR-08,미래로지스 제안 투입 인력 이력,pii,기밀,원본,,,test
+registry/_page_images/WR-01.png,등록 원본(페이지 렌더링),1. 문서 페이지 캡처,업무보고서,WR-01,플랫폼개발팀 9월 월간 업무보고서,document,기밀,원본,,,calib
+registry/_page_images/WR-02.png,등록 원본(페이지 렌더링),1. 문서 페이지 캡처,업무보고서,WR-02,HB-WMS 서비스 장애 보고서 (INC-2026-0908),confidential_document,기밀,원본,,,test
+registry/_page_images/WR-04.png,등록 원본(페이지 렌더링),2. 소스코드·기술 텍스트 캡처,업무보고서,WR-04,HB-WMS 재고 할당 엔진 (HBW-1287 수정본),source_code,극비,원본,,,test
+registry/_page_images/WR-05.png,등록 원본(페이지 렌더링),2. 소스코드·기술 텍스트 캡처,업무보고서,WR-05,HB-WMS 9월 커밋 이력,source_code,대외비,원본,,,calib
+registry/_page_images/WR-06.png,등록 원본(페이지 렌더링),3. 표·명부 캡처(개인정보),업무보고서,WR-06,9월 고객 CS/클레임 조치 내역,pii,극비,원본,,,test

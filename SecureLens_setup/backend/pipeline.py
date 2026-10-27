@@ -97,7 +97,7 @@ def _log(result: dict, kind: str, user_id: str | None, file_name: str | None, da
 
 def _apply_risk(result: dict, kind: str, user_id: str | None) -> dict:
     """
-    유사도 판정 결과에 리스크 공식(R = 100·M·S·(0.5L+0.25P+0.25T))을 적용해 최종 판정을 바꾼다.
+    유사도 판정 결과에 리스크 공식(기본: 정책표 단계 점수 R = G + A + 2·(E − U))을 적용해 최종 판정을 바꾼다.
     유사도 판정은 similarity_decision 으로 남겨 둔다 (비교·설명용).
     """
     result["similarity_decision"] = result["decision"]

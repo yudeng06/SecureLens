@@ -1,0 +1,21 @@
+# SecureLens 화면 테마 (8주차 UI) — 네이비 사이드바 · 흰 카드 · 파란 강조색
+[theme]
+base = "light"
+primaryColor = "#2563eb"
+backgroundColor = "#eef1f6"
+secondaryBackgroundColor = "#f6f8fb"
+textColor = "#1b2433"
+borderColor = "#e3e8ef"
+font = "'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif"
+codeFont = "'JetBrains Mono', Consolas, monospace"
+baseRadius = "0.6rem"
+showSidebarBorder = false
+
+[theme.sidebar]
+backgroundColor = "#111c33"
+secondaryBackgroundColor = "#1b2742"
+textColor = "#c9d3e6"
+borderColor = "#2c3a5a"
+
+[client]
+toolbarMode = "minimal"

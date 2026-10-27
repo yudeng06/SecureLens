@@ -4,7 +4,7 @@ dataset_hanbit 검증 + 베이스라인 측정 (현재 SecureLens 파이프라�
 실행: python data_gen/validate.py text     # 문서·코드·개인정보 (수 분)  [--no-whitelist: 공개 양식 등록 없이]
       python data_gen/validate.py image    # 이미지 CLIP+OCR (수십 분)
       python data_gen/validate.py image_variants   # 등록용 변형본까지 함께 등록 (팀 리스크 공식의 T 계산용)
-      python data_gen/validate.py events   # 반출 시나리오 240건: 유사도 판정 vs 리스크 공식 판정 (정답 = 팀 정책표)
+      python data_gen/validate.py events   # 반출 시나리오 240건: 유사도 판정 vs 리스크 공식 v0.2 vs 정책표 단계 점수 (정답 = 팀 정책표)
 결과: dataset_hanbit/baseline/results_{text|image}.csv + 콘솔 요약
 """
 from __future__ import annotations
@@ -140,6 +140,22 @@ def run_image(with_variants: bool = False):
 KO = {"BLOCK": "차단", "WARNING": "경고", "ALLOW": "안전"}
 
 
+def stage_risk(result: dict, user_id: str | None) -> dict:
+    """같은 탐지 결과에 정책표 단계 점수(formula="stage", R = G + A + 2·(E − U))를 적용 — 두 공식 비교용."""
+    re_ = pipeline.risk_engine
+    orig = re_.risk_config
+
+    def cfg():
+        c = orig()
+        c.formula = "stage"
+        return c
+    re_.risk_config = cfg
+    try:
+        return (re_.assess_image if "clip_similarity" in result else re_.assess_file)(result, user_id)
+    finally:
+        re_.risk_config = orig
+
+
 def run_events():
     """
     반출 시도 시나리오 240건 (scenarios/upload_events.csv) 을 판단 서버로 돌려 '정답 판정'(팀 정책표)과 비교.
@@ -169,6 +185,8 @@ def run_events():
         times.append(time.perf_counter() - t0)
         risk = r.get("risk") or {}
         top = risk.get("top") or {}
+        st = stage_risk(r, e.user_id)
+        st_top = st.get("top") or {}
         rows.append({"event_id": e.event_id, "user_id": e.user_id, "department": e.department, "role": e.role,
                      "file": e.file, "label": e.label, "matched_asset": e.matched_asset,
                      "confidentiality_level": e.confidentiality_level, "permission": e.permission,
@@ -178,14 +196,18 @@ def run_events():
                      "risk_decision": KO[r["decision"]], "R": risk.get("risk"),
                      "M": top.get("M"), "L": top.get("L"), "P": top.get("P"), "T": top.get("T"),
                      "P_reason": top.get("P_reason"), "override": top.get("override"),
-                     "top_asset": top.get("doc_id")})
+                     "top_asset": top.get("doc_id"),
+                     "stage_decision": KO[st["decision"]], "stage_R": st.get("risk"),
+                     "G": st_top.get("G"), "A": st_top.get("A"), "E": st_top.get("E"), "U": st_top.get("U"),
+                     "x": st_top.get("M"), "stage_override": st_top.get("override")})
         if i % 40 == 0:
             print(f"{i}/{len(ev)}", flush=True)
     df = pd.DataFrame(rows)
     df.to_csv(OUT / "results_events.csv", index=False, encoding="utf-8-sig")
     order = ["안전", "경고", "차단"]
     print(f"\n===== 반출 시나리오 {len(df)}건 (정답 = 팀 정책표) =====")
-    for col, name in (("similarity_decision", "유사도만 (5주차 방식)"), ("risk_decision", f"리스크 공식 v{pipeline.risk_engine.scorer().VERSION}")):
+    for col, name in (("similarity_decision", "유사도만 (5주차 방식)"), ("risk_decision", "리스크 공식 v0.2 (가중합)"),
+                      ("stage_decision", "정책표 단계 점수 (R = G + A + 2·(E − U))")):
         agree = (df[col] == df.desired).mean()
         under = ((df.desired == "차단") & (df[col] == "안전")).mean()
         fp = ((df.label == 0) & (df[col] != "안전")).sum() / max((df.label == 0).sum(), 1)
