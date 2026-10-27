@@ -140,14 +140,16 @@ def run_image(with_variants: bool = False):
 KO = {"BLOCK": "차단", "WARNING": "경고", "ALLOW": "안전"}
 
 
-def stage_risk(result: dict, user_id: str | None) -> dict:
-    """같은 탐지 결과에 정책표 단계 점수(formula="stage", R = G + A + 2·(E − U))를 적용 — 두 공식 비교용."""
+def formula_risk(result: dict, user_id: str | None, formula: str) -> dict:
+    """같은 탐지 결과에 지정한 공식을 적용 — 두 공식 비교용.
+    formula="stage": 정책표 단계 점수 R = G + A + 2·(E − U) / "v0.2": 가중합.
+    (기본값이 stage 로 바뀐 뒤 r["decision"] 은 stage 이므로, v0.2 열도 반드시 명시해서 계산한다)"""
     re_ = pipeline.risk_engine
     orig = re_.risk_config
 
     def cfg():
         c = orig()
-        c.formula = "stage"
+        c.formula = formula
         return c
     re_.risk_config = cfg
     try:
@@ -181,11 +183,12 @@ def run_events():
         if p.suffix.lower() in SUPPORTED:
             r = pipeline.detect_file(p.read_bytes(), p.name, user_id=e.user_id)
         else:
-            r = pipeline.detect(Image.open(p).convert("RGB"), user_id=e.user_id)
+            # data: 파일 해시 → 같은 파일을 다른 사람이 보내면 유사도 결과 재사용 (8주차 결과 캐시)
+            r = pipeline.detect(Image.open(p).convert("RGB"), user_id=e.user_id, data=p.read_bytes())
         times.append(time.perf_counter() - t0)
-        risk = r.get("risk") or {}
+        risk = formula_risk(r, e.user_id, "v0.2")
         top = risk.get("top") or {}
-        st = stage_risk(r, e.user_id)
+        st = formula_risk(r, e.user_id, "stage")
         st_top = st.get("top") or {}
         rows.append({"event_id": e.event_id, "user_id": e.user_id, "department": e.department, "role": e.role,
                      "file": e.file, "label": e.label, "matched_asset": e.matched_asset,
@@ -193,7 +196,7 @@ def run_events():
                      "variant_type": e.variant_type, "difficulty": e.difficulty, "channel": e.channel,
                      "desired": e.desired_decision,
                      "similarity_decision": KO[r.get("similarity_decision", r["decision"])],
-                     "risk_decision": KO[r["decision"]], "R": risk.get("risk"),
+                     "risk_decision": KO[risk["decision"]], "R": risk.get("risk"),
                      "M": top.get("M"), "L": top.get("L"), "P": top.get("P"), "T": top.get("T"),
                      "P_reason": top.get("P_reason"), "override": top.get("override"),
                      "top_asset": top.get("doc_id"),
@@ -213,7 +216,8 @@ def run_events():
         fp = ((df.label == 0) & (df[col] != "안전")).sum() / max((df.label == 0).sum(), 1)
         print(f"\n[{name}] 정답 일치 {agree:.1%} | 차단해야 할 것을 통과 {under:.1%} | 무관 파일 오탐 {fp:.1%}")
         print(pd.crosstab(df.desired, df[col]).reindex(index=order, columns=order, fill_value=0).to_string())
-    print(f"\n판정 시간: 평균 {sum(times) / len(times):.2f}s (이미지 {df.file.str.endswith(('.png', '.jpg')).sum()}건 포함)")
+    print(f"\n판정 시간: 평균 {sum(times) / len(times):.2f}s (이미지 {df.file.str.endswith(('.png', '.jpg')).sum()}건 포함, "
+          f"같은 파일 재사용 {df.file.duplicated().sum()}건)")
 
 
 if __name__ == "__main__":
