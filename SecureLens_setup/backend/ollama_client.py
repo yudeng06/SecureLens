@@ -41,7 +41,7 @@ def explain_detection(result: dict) -> str:
     m = result.get("matched_metadata") or {}
     ocr = result.get("ocr_similarity")
     a = result.get("clip_best_angle", 0)
-    fix = {"mirror": "좌우 반전", "rect": "원근 보정"}.get(a, f"회전 {a}°")
+    fix = {"mirror": "좌우 반전", "rect": "원근 보정", "embed": "캡처 안 이미지 영역"}.get(a, f"회전 {a}°")
     prompt = f"""당신은 기업 DLP(정보유출방지) 시스템의 보안 분석 보조자입니다.
 아래는 직원이 업로드한 이미지에 대한 자동 탐지 결과입니다. 수치는 이미 계산된 실제 값이며, 수치를 바꾸거나 새로 만들지 마세요.
 

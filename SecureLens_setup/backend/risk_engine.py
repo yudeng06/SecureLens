@@ -113,14 +113,16 @@ def assess_file(result: dict, user_id: str | None) -> dict:
         md = result["matched_metadata"] or {}
         metas.setdefault(sem["document_id"], asset_meta(sem["document_id"], md, md.get("file_type")))
         hits.append(s.VectorHit(sem["document_id"], "semantic-embed", "원본", sem["similarity"]))
-    ident = result.get("identifier")
-    if ident and result["decision"] != "ALLOW":
-        # 식별값이 그대로 나온 문서 → 유사도는 낮아도 그 문서의 발췌로 보고 WARNING 기준값을 M 입력으로 쓴다
+    # 식별값(7주차)·표 칸(8주차)이 그대로 나온 문서 → 유사도는 낮아도 그 문서의 발췌로 보고
+    # WARNING 기준값을 M 입력으로 쓴다
+    for exact in (result.get("identifier"), result.get("table_cells")):
+        if not exact or result["decision"] == "ALLOW":
+            continue
         md = result["matched_metadata"] or {}
-        metas.setdefault(ident["document_id"], asset_meta(ident["document_id"], md, md.get("file_type")))
-        best = max((c["doc_similarity"] for c in result["candidates"] if c["document_id"] == ident["document_id"]),
+        metas.setdefault(exact["document_id"], asset_meta(exact["document_id"], md, md.get("file_type")))
+        best = max((c["doc_similarity"] for c in result["candidates"] if c["document_id"] == exact["document_id"]),
                    default=0.0)
-        hits.append(s.VectorHit(ident["document_id"], "text-embed", "원본", max(best, config.DOC_WARNING_THRESHOLD)))
+        hits.append(s.VectorHit(exact["document_id"], "text-embed", "원본", max(best, config.DOC_WARNING_THRESHOLD)))
     return _assess(hits, metas, user_id, "text")
 
 
