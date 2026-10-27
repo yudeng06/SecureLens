@@ -210,7 +210,8 @@ def show_image_result(result: dict, img: Image.Image, label: str, uploader: str,
 
         detail = result["ocr_detail"]
         angle = result["clip_best_angle"]
-        clip_note = ({"mirror": "좌우 반전 보정", "rect": "원근 보정 (모니터 촬영)"}.get(angle, f"회전 보정 {angle}°")
+        clip_note = ({"mirror": "좌우 반전 보정", "rect": "원근 보정 (모니터 촬영)",
+                      "embed": "캡처 안 이미지 영역 (메신저 캡처)"}.get(angle, f"회전 보정 {angle}°")
                      if config.CLIP_ROTATION_TTA else "TTA 꺼짐")
         ui.table(["항목", "값", "비고"], [
             ["CLIP Image Similarity", f'<span class="m">{result["clip_similarity"]:.3f}</span>', esc(clip_note)],
@@ -221,7 +222,8 @@ def show_image_result(result: dict, img: Image.Image, label: str, uploader: str,
             ["Risk Level", f'<span class="m">{result["risk_level"]}</span>', ""],
             ["Decision", ui.decision_pill(result["decision"]), ""],
         ], wrap_cols=(2,))
-        ui.caption(f"처리 시간 {result['elapsed_sec']:.1f}s · 정책: BLOCK ≥ {config.IMAGE_BLOCK_THRESHOLD} / "
+        ui.caption(("같은 파일 앞 결과 재사용 (리스크만 재계산) · " if result.get("cached") else "")
+                   + f"처리 시간 {result['elapsed_sec']:.1f}s · 정책: BLOCK ≥ {config.IMAGE_BLOCK_THRESHOLD} / "
                    f"WARNING ≥ {config.WARNING_THRESHOLD} (CLIP 단독: BLOCK ≥ {config.CLIP_ONLY_BLOCK_THRESHOLD} / "
                    f"WARNING ≥ {config.CLIP_ONLY_WARNING_THRESHOLD})")
 
@@ -280,10 +282,15 @@ def show_file_result(fr: dict, file_label: str, uploader: str, admin: bool, key:
         if ident:
             rows.append(["고유 식별값 일치", esc(f"{len(ident['matched'])}개 · {ident['document_id']}"),
                          "개인정보·거래처 1건 발췌 의심"])
+        tc = fr.get("table_cells")
+        if tc:
+            rows.append(["표 칸 일치", esc(f"{tc['matched']}/{tc['cells']}칸 · {tc['document_id']}"),
+                         "표 일부 열·행 발췌 의심"])
         rows += [["Security Level", ui.level_pill(meta["security_level"]) if meta else "-", ""],
                  ["Decision", ui.decision_pill(fr["decision"]), ""]]
         ui.table(["항목", "값", "비고"], rows, wrap_cols=(2,))
-        ui.caption(f"처리 시간 {fr['elapsed_sec']:.2f}s · 계산: 임베딩×{config.DOC_EMBED_WEIGHT} + "
+        ui.caption(("같은 파일 앞 결과 재사용 (리스크만 재계산) · " if fr.get("cached") else "")
+                   + f"처리 시간 {fr['elapsed_sec']:.2f}s · 계산: 임베딩×{config.DOC_EMBED_WEIGHT} + "
                    f"n-gram×{1 - config.DOC_EMBED_WEIGHT:.1f} · 정책: BLOCK ≥ {config.BLOCK_THRESHOLD} / "
                    f"WARNING ≥ {config.DOC_WARNING_THRESHOLD}")
         if len(fr["candidates"]) > 1:
@@ -750,6 +757,56 @@ def page_audit():
                 audit_log.clear()
                 st.session_state.pop("log_clear_ck", None)
                 st.rerun()
+
+    audit_report(logs)
+
+
+def audit_report(logs: list[dict]):
+    """보안팀 현황 리포트 (8주차): 감사 로그를 부서·자산·사용자·채널·날짜별로 집계."""
+    rep = audit_log.report(logs)
+    with card("audit_report"):
+        ui.section("보안팀 현황 리포트", sub="부서·자산·사용자·채널별 차단 / 경고 / 안전 건수")
+        if not rep["total"]:
+            ui.caption("기록된 판정이 없습니다.")
+            return
+
+        def tbl(rows, label, with_name=False):
+            ui.table([label] + (["이름"] if with_name else []) + ["차단", "경고", "안전", "합계"], [
+                [f'<b class="m">{esc(g["key"])}</b>'] + ([esc(g.get("name") or "-")] if with_name else [])
+                + [f'<span class="m">{g[k]}</span>' for k in ("BLOCK", "WARNING", "ALLOW", "total")]
+                for g in rows], num_cols=tuple(range(2 if with_name else 1, 6 if with_name else 5)))
+
+        def head(text):
+            ui.md(f'<div style="color:var(--sl-fg);font-weight:700;margin:6px 0">{esc(text)}</div>')
+
+        c1, c2 = st.columns(2)
+        with c1:
+            head("부서별")
+            tbl(rep["by_department"], "부서")
+            head("채널별")
+            tbl(rep["by_channel"], "채널")
+        with c2:
+            head("자산별 (차단·경고 건)")
+            if rep["by_asset"]:
+                tbl(rep["by_asset"], "자산", True)
+            else:
+                ui.caption("없음")
+            head("사용자별 (차단·경고가 있었던 사용자)")
+            if rep["by_user"]:
+                tbl(rep["by_user"], "사용자")
+            else:
+                ui.caption("없음")
+        if len(rep["by_day"]) > 1:
+            head("날짜별 추이")
+            st.bar_chart(pd.DataFrame(rep["by_day"]).set_index("key")[["BLOCK", "WARNING", "ALLOW"]])
+        if rep["repeat_attempts"]:
+            ui.msg("같은 파일 반복 시도 (차단·경고 후 재시도): "
+                   + ", ".join(f"{r['user_id']} {r['count']}회" for r in rep["repeat_attempts"]), "warn")
+        l, r = st.columns([4, 1], vertical_alignment="center")
+        with l:
+            ui.caption("집계만 담습니다 (파일 원문·전체 해시 없음). API: GET /audit_report?fmt=md")
+        r.download_button("현황 리포트 (MD)", audit_log.report_markdown(rep).encode("utf-8"),
+                          "securelens_report.md", "text/markdown", width="stretch")
 
 
 # ════════════════════════════════════════════════
