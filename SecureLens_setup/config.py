@@ -287,3 +287,20 @@ USE_CELL_MATCH = True
 CELL_MATCH_MIN = 5
 CELL_MATCH_RATIO = 0.6
 TABULAR_EXTENSIONS = {".csv", ".tsv", ".xlsx"}
+
+# ──────────────────────────────────────────────
+# 문서 속 인감 검출 (9주차, ai/seal.py) — 7주차 피드백: 한문 인감·문서 안에 박힌 인감
+# ──────────────────────────────────────────────
+#  붉은 잉크 덩어리 중 정사각형에 가까운 것을 인감으로 잘라, 등록 인감과 '붉은 잉크만 남긴 그림'끼리 비교.
+#  판정 임계값은 새로 정하지 않고 기존 CLIP 단독 기준(CLIP_ONLY_WARNING/BLOCK)을 그대로 쓴다.
+#  인감 글자에서 우리 회사명(한글·한문)이 읽히면 '회사명 일치', 다른 회사명이 읽히면 우리 인감이 아님.
+USE_SEAL = True
+SEAL_MIN_SAT = 70                   # 붉은 잉크로 볼 최소 채도 (0~255)
+SEAL_MIN_SIDE = 60                  # 인감 후보 최소 크기 (px, 원본 기준)
+SEAL_MIN_FILL = 0.55                # 덩어리 바깥선 안쪽이 상자에서 차지하는 비율 (원 ≈ 0.785, 붉은 테두리 상자는 낮음)
+SEAL_MAX_PER_IMAGE = 4
+SEAL_OCR_LANG = "kor+chi_tra"
+SEAL_ASSET_MIN_AREA = 0.25          # 등록 이미지에서 인감이 이 비율 이상이면 '인감 자산'으로 봄
+COMPANY_NAMES_HANJA = ["韓光技術", "韓光"]   # 한빛테크 한문 등록 상호 (가상)
+SEAL_OCR_ANGLES = [0, -8, 8, -15, 15]   # 문서에 기울여 찍힌 인감 글자 읽기
+SEAL_MATCH_TH = 0.83                  # 인영 대조 기준: calib 음성(seal_eval + 기존 데이터셋) 인영 일치도 최댓값 0.807 + 0.02 (tools/eval_seal.py 가 계산)

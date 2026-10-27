@@ -19,7 +19,7 @@ from pathlib import Path
 from PIL import Image
 
 import config
-from ai import clip_model, document_parser, embedded, ocr_model, rectify, text_embedding
+from ai import clip_model, document_parser, embedded, ocr_model, rectify, seal, text_embedding
 from backend import audit_log, risk_engine, risk_policy, similarity
 from database import chroma_manager as db
 
@@ -88,6 +88,67 @@ def _ocr_doc_freq():
         _ocr_freq_cache = (key, similarity.ngram_doc_freq_with_public(merged.values(), public.values()),
                            similarity.public_grams(public.values()))
     return _ocr_freq_cache[1], _ocr_freq_cache[2]
+
+
+_seal_cache: tuple[tuple, dict] | None = None
+
+
+def _seal_assets() -> dict:
+    """등록 이미지 중 '인감 자산'(이미지 대부분이 인감 1개)의 인영 마스크·CLIP 벡터. 등록 상태가 바뀔 때만 다시 계산."""
+    global _seal_cache
+    key = db.registry_version()
+    if _seal_cache is None or _seal_cache[0] != key:
+        assets = {}
+        for d in db.list_documents():
+            did = d["document_id"]
+            path = config.CONFIDENTIAL_DIR / d["file_name"]
+            if "#" in did or not path.exists():
+                continue
+            found = seal.find_seals(Image.open(path))
+            if found and found[0]["area_ratio"] >= config.SEAL_ASSET_MIN_AREA:
+                m = seal.ink_mask(found[0]["norm"])
+                if m is not None:
+                    assets[did] = {"mask": m, "vec": clip_model.embed_image(found[0]["norm"])}
+        _seal_cache = (key, assets)
+    return _seal_cache[1]
+
+
+def _seal_candidates(image: Image.Image, query_text: str = "") -> tuple[list[dict], dict, bool]:
+    """문서 속 인감 (9주차): 업로드 이미지의 붉은 인감을 잘라 등록 인감과 인영 대조.
+    가운데 띠 일치도 ≥ SEAL_MATCH_TH 인 것만 후보로 올리고, 강도는 기존 CLIP 단독 기준으로 판정 (최소 WARNING).
+    반환: (후보들, 인감 자산별 최고 인영 일치도, 업로드 이미지가 인감 단독인가)"""
+    assets = _seal_assets()
+    if not assets:
+        return [], {}, False
+    out, best_imp, seal_alone = {}, {}, False
+    for s in seal.find_seals(image):
+        q = seal.ink_mask(s["norm"])
+        if q is None:
+            continue
+        seal_alone |= s["area_ratio"] >= config.SEAL_ASSET_MIN_AREA
+        qv = None
+        for aid, a in assets.items():
+            imp = seal.impression_score(q, a["mask"])
+            best_imp[aid] = max(best_imp.get(aid, 0.0), imp)
+            if imp < config.SEAL_MATCH_TH:
+                continue
+            if (s["area_ratio"] >= config.SEAL_ASSET_MIN_AREA
+                    and _company_mismatch(query_text, db.get_document(aid)["metadata"]["ocr_text"])):
+                continue   # 인감 단독 이미지에서 다른 회사명이 읽힘 (규칙 ⓪-1) → 인영이 비슷해도 우리 인감 아님
+                           # (문서 속 인감에는 적용 안 함: 문서 OCR 이 우리 회사명 줄을 놓치면 오판)
+            qv = clip_model.embed_image(s["norm"]) if qv is None else qv
+            clip_sim = similarity.cosine(qv, a["vec"])
+            d = risk_policy.evaluate_image(clip_sim, clip_only=True)
+            if d.decision == "ALLOW":
+                d = risk_policy.evaluate(1.0, block_th=2.0, warn_th=1.0)   # 인영이 맞으면 최소 WARNING
+            c = {"document_id": aid, "metadata": db.get_document(aid)["metadata"], "clip_similarity": clip_sim,
+                 "clip_best_angle": "seal", "ocr_similarity": None, "ocr_detail": None, "final_similarity": clip_sim,
+                 "score_method": f"문서 속 인감 인영 대조 {imp:.2f} ≥ {config.SEAL_MATCH_TH} (인감 CLIP {clip_sim:.3f})",
+                 "unique_match": None, "decision": d.decision, "seal_box": s["box"], "seal_impression": imp}
+            prev = out.get(aid)
+            if prev is None or imp > prev["seal_impression"]:
+                out[aid] = c
+    return list(out.values()), best_imp, seal_alone
 
 
 def _log(result: dict, kind: str, user_id: str | None, file_name: str | None, data: bytes | None,
@@ -269,6 +330,24 @@ def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None 
             "clip_best_angle": angle,
             **j,
         })
+    # 5) 문서 속 인감 (9주차): 인영이 맞으면 그 인감 자산 후보를 추가 (같은 자산 후보보다 강할 때만 교체).
+    #    공개 양식 화이트리스트(규칙 ⓪)보다 우선 — 공개 서식에 찍힌 우리 인감도 유출이므로
+    if config.USE_SEAL:
+        seal_cands, best_imp, seal_alone = _seal_candidates(
+            image, ocr["text"] if ocr.get("quality", 1.0) >= config.OCR_MIN_QUALITY else "")
+        if seal_alone:
+            # 업로드가 인감 단독 이미지인데 인영이 안 맞음 → 모양만 같은 타사 인감 (한문 인감은 OCR 회사명 규칙이 못 읽음)
+            for c in candidates:
+                aid = c["document_id"].split("#")[0]
+                if aid in best_imp and best_imp[aid] < config.SEAL_MATCH_TH and c["decision"] != "ALLOW":
+                    c["decision"] = "ALLOW"
+                    c["score_method"] += f" → 인영 불일치 {best_imp[aid]:.2f} < {config.SEAL_MATCH_TH} (타사 인감)"
+        for sc in seal_cands:
+            i = next((k for k, c in enumerate(candidates) if c["document_id"] == sc["document_id"]), None)
+            if i is None:
+                candidates.append(sc)
+            elif risk_policy.DECISION_RANK[sc["decision"]] > risk_policy.DECISION_RANK[candidates[i]["decision"]]:
+                candidates[i] = sc
     # 판정이 가장 강한 후보 우선, 같으면 점수 순 (CLIP 단독과 CLIP+OCR 은 임계값이 달라 점수만으로 비교 불가)
     candidates.sort(key=lambda c: (risk_policy.DECISION_RANK[c["decision"]], c["final_similarity"]),
                     reverse=True)

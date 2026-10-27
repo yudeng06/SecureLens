@@ -211,7 +211,8 @@ def show_image_result(result: dict, img: Image.Image, label: str, uploader: str,
         detail = result["ocr_detail"]
         angle = result["clip_best_angle"]
         clip_note = ({"mirror": "좌우 반전 보정", "rect": "원근 보정 (모니터 촬영)",
-                      "embed": "캡처 안 이미지 영역 (메신저 캡처)"}.get(angle, f"회전 보정 {angle}°")
+                      "embed": "캡처 안 이미지 영역 (메신저 캡처)",
+                      "seal": "문서 속 인감 대조 (붉은 인감 영역)"}.get(angle, f"회전 보정 {angle}°")
                      if config.CLIP_ROTATION_TTA else "TTA 꺼짐")
         ui.table(["항목", "값", "비고"], [
             ["CLIP Image Similarity", f'<span class="m">{result["clip_similarity"]:.3f}</span>', esc(clip_note)],
