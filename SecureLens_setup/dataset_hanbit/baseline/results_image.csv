@@ -81,13 +81,13 @@ Q-POS-IMG-0145,,queries/positive/AP-05/AP-05__flip_h.png,1,AP-05,flip_h,hard,tes
 Q-POS-IMG-0146,,queries/positive/AP-05/AP-05__grayscale.png,1,AP-05,grayscale,easy,test,BLOCK,0.9561,0.9561,1.0,AP-05,True
 Q-POS-IMG-0147,,queries/positive/AP-05/AP-05__jpeg_q15.jpg,1,AP-05,jpeg_q15,easy,test,BLOCK,0.9596,0.9596,0.817,AP-05,True
 Q-POS-IMG-0148,,queries/positive/AP-05/AP-05__mask_label.png,1,AP-05,mask_label,medium,test,BLOCK,0.965,0.965,0.0,AP-05,True
-Q-POS-IMG-0149,,queries/positive/AP-05/AP-05__messenger_capture.png,1,AP-05,messenger_capture,hard,test,WARNING,0.7792,0.8689,0.5698,AP-05,True
+Q-POS-IMG-0149,,queries/positive/AP-05/AP-05__messenger_capture.png,1,AP-05,messenger_capture,hard,test,BLOCK,0.9993,0.9993,0.0,AP-05,True
 Q-POS-IMG-0150,,queries/positive/AP-05/AP-05__noise.jpg,1,AP-05,noise,easy,test,BLOCK,0.9012,0.9468,0.7947,AP-05,True
 Q-POS-IMG-0151,,queries/positive/AP-05/AP-05__photo_of_screen.jpg,1,AP-05,photo_of_screen,hard,test,BLOCK,0.9032,0.9401,0.817,AP-05,True
 Q-POS-IMG-0152,,queries/positive/AP-05/AP-05__resize_small.png,1,AP-05,resize_small,medium,test,BLOCK,0.9988,0.9988,0.817,AP-05,True
 Q-POS-IMG-0153,,queries/positive/AP-05/AP-05__rotation_15.png,1,AP-05,rotation_15,easy,test,BLOCK,0.9818,0.9818,0.0,AP-05,True
 Q-POS-IMG-0154,,queries/positive/AP-05/AP-05__rotation_90.png,1,AP-05,rotation_90,easy,test,BLOCK,1.0,1.0,0.0,AP-05,True
-Q-POS-IMG-0155,,queries/positive/AP-05/AP-05__watermark.png,1,AP-05,watermark,easy,test,WARNING,0.9026,0.9026,0.0,AP-05,True
+Q-POS-IMG-0155,,queries/positive/AP-05/AP-05__watermark.png,1,AP-05,watermark,easy,test,BLOCK,0.9996,0.9996,0.0,AP-05,True
 Q-POS-IMG-0156,,queries/positive/AP-06/AP-06__brightness.png,1,AP-06,brightness,medium,calib,BLOCK,0.9734,0.9981,0.9156,AP-06,True
 Q-POS-IMG-0157,,queries/positive/AP-06/AP-06__crop_center60.png,1,AP-06,crop_center60,medium,calib,BLOCK,0.8711,0.9142,0.7706,AP-06,True
 Q-POS-IMG-0158,,queries/positive/AP-06/AP-06__crop_corner25.png,1,AP-06,crop_corner25,hard,calib,BLOCK,0.8203,0.9303,0.5637,AP-06,True
