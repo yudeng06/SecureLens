@@ -118,7 +118,7 @@ def policy_dialog(admin: bool):
 
 
 # ════════════════════════════════════════════════
-# 검사 결과 화면 (직원 업로드 · 관리자 우회 테스트 공통)
+# 검사 결과 화면 (직원·관리자 업로드 · 관리자 우회 테스트 공통)
 # ════════════════════════════════════════════════
 def result_header(result: dict, title_sub: str, file_label: str, uploader: str, admin: bool, key: str,
                   thumb: Image.Image | None = None):
@@ -186,10 +186,12 @@ def summary_stats(result: dict, sim_label: str, sim_sub: str):
     ])
 
 
-def show_image_result(result: dict, img: Image.Image, label: str, uploader: str, admin: bool, key: str):
+def show_image_result(result: dict, img: Image.Image, label: str, uploader: str, admin: bool, key: str,
+                      sub: str | None = None):
     meta = result["matched_metadata"]
-    result_header(result, "업로드한 이미지와 회사의 기밀자료를 비교한 결과입니다." if not admin
-                  else "변형 이미지와 회사의 기밀자료를 비교한 결과입니다.", label, uploader, admin, key, img)
+    sub = sub or ("변형 이미지와 회사의 기밀자료를 비교한 결과입니다." if admin
+                  else "업로드한 이미지와 회사의 기밀자료를 비교한 결과입니다.")
+    result_header(result, sub, label, uploader, admin, key, img)
 
     cands = result["candidates"]
     if cands:
@@ -753,53 +755,78 @@ def page_audit():
 
 
 # ════════════════════════════════════════════════
-# 직원 화면 (업로드 검사)
+# 업로드 검사 (직원: 내 권한으로 검사 / 관리자: 검사 대상 사용자를 골라 검사)
 # ════════════════════════════════════════════════
 def current_user() -> dict:
     return risk_engine.users()[st.session_state["auth_user"]]
 
 
-def page_upload_image():
+def target_user(admin: bool, key: str) -> dict:
+    """직원은 본인, 관리자는 검사 대상 사용자를 고른다 (리스크 공식의 권한 A·P 가 이 사용자 기준으로 계산됨)."""
     me = current_user()
+    if not admin:
+        return me
+    users = risk_engine.users()
+    ids = list(users)
+    uid = st.selectbox("검사 대상 사용자 (권한 계산 기준)", ids, index=ids.index(me["user_id"]), key=key,
+                       format_func=lambda i: user_label(users.get(i)))
+    return users[uid]
+
+
+def page_upload_image(admin: bool = False):
+    p = "adm_" if admin else ""
     left, right = st.columns([1, 1.8], gap="medium")
-    with left, card("emp_img_up"):
+    with left, card(f"{p}emp_img_up"):
         ui.page_header("이미지 업로드", "업로드한 이미지가 회사 기밀 자료와 유사한지 자동으로 검사합니다.")
-        emp = st.file_uploader("이미지를 드래그하여 업로드하거나 클릭하여 선택하세요.", type=IMAGE_TYPES, key="emp")
+        who = target_user(admin, f"{p}who_img")
+        emp = st.file_uploader("이미지를 드래그하여 업로드하거나 클릭하여 선택하세요.", type=IMAGE_TYPES, key=f"{p}emp")
         if st.button("검사하기", type="primary", disabled=emp is None, width="stretch"):
             img = Image.open(emp).convert("RGB")
             with st.spinner("검사 중..."):
-                st.session_state.update(
-                    emp_result=detect(img, user_id=me["user_id"], file_name=emp.name, data=emp.getvalue(),
-                                      channel="직원 업로드"), emp_img=img, emp_label=emp.name)
+                st.session_state.update({
+                    f"{p}emp_result": detect(img, user_id=who["user_id"], file_name=emp.name, data=emp.getvalue(),
+                                             channel="관리자 업로드" if admin else "직원 업로드"),
+                    f"{p}emp_img": img, f"{p}emp_label": emp.name, f"{p}emp_user": who})
     with right:
-        if st.session_state.get("emp_result"):
-            show_image_result(st.session_state["emp_result"], st.session_state["emp_img"],
-                              st.session_state["emp_label"], user_label(me), False, "emp")
+        if st.session_state.get(f"{p}emp_result"):
+            show_image_result(st.session_state[f"{p}emp_result"], st.session_state[f"{p}emp_img"],
+                              st.session_state[f"{p}emp_label"], user_label(st.session_state[f"{p}emp_user"]), admin,
+                              f"{p}emp", sub="업로드한 이미지와 회사의 기밀자료를 비교한 결과입니다.")
         else:
             ui.empty("검사 결과가 여기에 표시됩니다.", "왼쪽에서 이미지를 올리고 '검사하기'를 누르세요.")
 
 
-def page_upload_file():
-    me = current_user()
+def page_upload_file(admin: bool = False):
+    p = "adm_" if admin else ""
     left, right = st.columns([1, 1.8], gap="medium")
-    with left, card("emp_file_up"):
+    with left, card(f"{p}emp_file_up"):
         ui.page_header("문서 업로드", "첨부파일 안의 텍스트를 추출해 회사 기밀 문서와 비교합니다.")
+        who = target_user(admin, f"{p}who_file")
         q_up = st.file_uploader("파일을 드래그하여 업로드하거나 클릭하여 선택하세요.", type=config.DOC_UPLOAD_TYPES,
-                                key="f_detect")
+                                key=f"{p}f_detect")
         if st.button("파일 검사", type="primary", disabled=q_up is None, width="stretch"):
             try:
                 with st.spinner("텍스트 추출 → 임베딩 → ChromaDB 검색 중..."):
-                    st.session_state.update(
-                        file_result=detect_file(q_up.getvalue(), q_up.name, user_id=me["user_id"], channel="직원 업로드"),
-                        file_label=q_up.name)
+                    st.session_state.update({
+                        f"{p}file_result": detect_file(q_up.getvalue(), q_up.name, user_id=who["user_id"],
+                                                       channel="관리자 업로드" if admin else "직원 업로드"),
+                        f"{p}file_label": q_up.name, f"{p}file_user": who})
             except ValueError as e:
                 ui.msg(str(e), "bad")
     with right:
-        if st.session_state.get("file_result"):
-            show_file_result(st.session_state["file_result"], st.session_state["file_label"], user_label(me),
-                             False, "file")
+        if st.session_state.get(f"{p}file_result"):
+            show_file_result(st.session_state[f"{p}file_result"], st.session_state[f"{p}file_label"],
+                             user_label(st.session_state[f"{p}file_user"]), admin, f"{p}file")
         else:
             ui.empty("검사 결과가 여기에 표시됩니다.", "왼쪽에서 파일을 올리고 '파일 검사'를 누르세요.")
+
+
+def page_admin_image():
+    page_upload_image(admin=True)
+
+
+def page_admin_file():
+    page_upload_file(admin=True)
 
 
 def page_guide():
@@ -843,8 +870,10 @@ if admin:
         "policy": st.Page(page_policy, title="판단 정책 관리", icon=":material/policy:"),
         "test": st.Page(page_test, title="우회 탐지 테스트", icon=":material/science:"),
         "audit": st.Page(page_audit, title="감사 로그", icon=":material/receipt_long:"),
+        "image": st.Page(page_admin_image, title="이미지 업로드", icon=":material/image:"),
+        "file": st.Page(page_admin_file, title="문서 업로드", icon=":material/description:"),
     }
-    nav = st.navigation({"": [PAGES["dash"]],
+    nav = st.navigation({"": [PAGES["dash"], PAGES["image"], PAGES["file"]],
                          "기밀자료": [PAGES["register"], PAGES["assets"], PAGES["public"]],
                          "정책 · 검증": [PAGES["policy"], PAGES["test"], PAGES["audit"]]})
 else:
