@@ -8,7 +8,10 @@ SecureLens - 이미지 변형 우회 기밀유출 탐지 PoC (Streamlit)
 """
 import base64
 import io
+import random
+import re
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,7 +41,7 @@ LEVEL_CELL = {"1급 기밀": "color:#dc2626;font-weight:700", "2급 기밀": "co
               "3급 기밀": "color:#2563eb;font-weight:700"}
 
 
-@st.cache_resource(show_spinner="AI 모델 로딩 중 (CLIP / Text Embedding)...")
+@st.cache_resource(show_spinner=False)  # 로그인 직후 boot() 접속 화면에서 모델을 미리 불러옴
 def warm_up():
     clip_model.load_model()
     text_embedding.load_model()
@@ -309,6 +312,31 @@ def show_file_result(fr: dict, file_label: str, uploader: str, admin: bool, key:
 # ════════════════════════════════════════════════
 # 로그인
 # ════════════════════════════════════════════════
+BOOT_STEP_MIN = 0.5  # 모델이 이미 메모리에 있어도 단계마다 이만큼은 보여 줌 (화면 깜빡임 방지)
+
+
+def boot(user: dict):
+    """로그인 직후 접속 중 화면. 모델 로딩을 실제로 한 단계씩 진행하며 체크리스트를 갱신한다."""
+    steps = [("계정 확인", lambda: None), ("이미지 모델 (CLIP) 불러오기", clip_model.load_model),
+             ("텍스트 임베딩 모델 불러오기", text_embedding.load_model)]
+    if config.USE_SEMANTIC:
+        steps.append(("의미 검색 모델 (e5) 불러오기", text_embedding.load_semantic_model))
+    labels = [s[0] for s in steps]
+    dest = "관리자 화면" if auth.is_admin(user) else "업로드 검사 화면"
+    sub = f"{user['department']} · {dest}으로 이동합니다"
+    tip = random.randrange(len(ui.BOOT_TIPS))
+    box = st.empty()
+    times = []
+    for _, load in steps:
+        box.html(ui.boot_screen(f"{user['성명']}님, 접속하는 중입니다", sub, labels, times, tip))
+        t0 = time.perf_counter()
+        load()
+        times.append(time.perf_counter() - t0)
+        time.sleep(max(0.0, BOOT_STEP_MIN - times[-1]))
+    box.html(ui.boot_screen("준비 완료", sub, labels, times, tip))
+    time.sleep(0.6)
+
+
 def page_login():
     st.write("")
     left, right = st.columns([1, 1], gap="large", vertical_alignment="center")
@@ -329,6 +357,7 @@ def page_login():
             if ok:
                 user = auth.authenticate(uid, pw)
                 if user:
+                    boot(user)
                     st.session_state["auth_user"] = user["user_id"]
                     st.rerun()
                 else:
@@ -380,6 +409,48 @@ def level_radio(key: str):
                     format_func=lambda l: f"{l} ({ui.LEVELS[l][0]}) — {ui.LEVELS[l][2]}")
 
 
+# 문서 ID 규칙: 영문·숫자 + 하이픈. '#' 은 변형본 구분자(AP-01#rotate)라 금지, 같은 유형 안 중복은 upsert 덮어쓰기라 금지
+DOC_ID_RE = re.compile(r"[A-Z0-9]+(?:-[A-Z0-9]+)*")
+DOC_ID_MAX = 30
+
+
+def next_doc_id(prefix: str = "CONF") -> str:
+    nums = [int(m.group(1)) for d in db.list_documents() + db.list_text_documents()
+            if (m := re.fullmatch(rf"{prefix}-(\d+)", d["document_id"]))]
+    return f"{prefix}-{max(nums, default=0) + 1:03d}"
+
+
+def check_doc_id(doc_id: str, kind: str) -> str | None:
+    """등록 전 문서 ID 검사 (kind: image | file). 문제가 있으면 안내 문구, 없으면 None."""
+    if "#" in doc_id:
+        return "'#'은 변형본 구분용 내부 기호라 문서 ID에 쓸 수 없습니다."
+    if not DOC_ID_RE.fullmatch(doc_id) or len(doc_id) > DOC_ID_MAX:
+        return f"문서 ID는 영문 대문자·숫자와 하이픈(-)만, {DOC_ID_MAX}자 이내로 쓸 수 있습니다. 예: {next_doc_id()}"
+    same = db.get_document(doc_id) if kind == "image" else db.get_text_document(doc_id)
+    if same:
+        label = "이미지" if kind == "image" else "문서 파일"
+        return (f"{doc_id} 는 이미 {label}로 등록된 ID입니다 ({same['metadata'].get('document_name')}). "
+                f"그대로 등록하면 기존 기밀자료가 덮어써지므로 다른 ID(추천: {next_doc_id()})를 쓰거나 "
+                "기밀자료 관리에서 기존 문서를 먼저 삭제하세요.")
+    return None
+
+
+def id_rules_help():
+    with st.popover("?", help="문서 ID · 문서명 작성 규칙"):
+        ui.md(f"""
+<div class="sl-guide"><h4><span class="sl-step">1</span>문서 ID</h4><ul>
+<li><b>형식</b>: 영문 대문자 접두어 + 하이픈 + 번호 (예: CONF-003). 소문자는 대문자로 바뀝니다.</li>
+<li><b>사용 가능 문자</b>: 영문 · 숫자 · 하이픈(-), {DOC_ID_MAX}자 이내. '#'은 쓸 수 없습니다.</li>
+<li><b>중복 금지</b>: 같은 유형(이미지 / 문서 파일)에 이미 있는 ID는 등록되지 않습니다. 기존 자료가 덮어써지는 것을 막기 위해서입니다.</li>
+<li><b>같은 자산의 다른 형태</b>: 이미지로 등록한 자산을 문서 파일로도 등록할 때는 같은 ID를 씁니다.</li>
+<li><b>표시 위치</b>: 검사 결과와 감사 로그에 그대로 남습니다.</li></ul></div>
+<div class="sl-guide"><h4><span class="sl-step">2</span>문서명</h4><ul>
+<li><b>내용</b>: 문서 종류를 알 수 있는 짧은 이름 (예: 3분기 내부업무보고서)</li>
+<li><b>주의</b>: 직원 검사 결과 화면에도 보이므로 기밀 수치·고객명은 넣지 않습니다.</li>
+<li><b>파일명과 별개</b>: 업로드한 파일 이름과 달라도 됩니다.</li></ul></div>""")
+        ui.msg(f"다음 추천 ID: {next_doc_id()}", "info")
+
+
 def page_register():
     ui.page_header("기밀자료 등록", "회사 기밀 이미지나 문서 파일을 등록하고 보안 등급을 지정합니다.",
                    "홈 › 기밀자료 관리 › 기밀자료 등록")
@@ -392,19 +463,26 @@ def page_register():
                 ui.section("파일 업로드", 1)
                 up = st.file_uploader("기밀 문서 이미지", type=IMAGE_TYPES)
             with right, card("reg_img_info"):
-                ui.section("보안 등급 · 기본 정보", 2)
+                h1, h2 = st.columns([8, 1], vertical_alignment="center")
+                with h1:
+                    ui.section("보안 등급 · 기본 정보", 2)
+                with h2:
+                    id_rules_help()
                 level = level_radio("lvl_img")
                 a, b = st.columns(2)
-                doc_id = a.text_input("문서 ID", value="CONF-001")
+                doc_id = a.text_input("문서 ID", value=next_doc_id()).strip().upper()
                 doc_name = b.text_input("문서명", value="설계도면_A")
                 submitted = st.form_submit_button("등록하기", type="primary")
         if submitted:
-            if not (doc_id and doc_name and up):
+            id_err = check_doc_id(doc_id, "image") if doc_id else None
+            if not (doc_id and doc_name.strip() and up):
                 ui.msg("문서 ID, 문서명, 이미지를 모두 입력하세요.", "bad")
+            elif id_err:
+                ui.msg(id_err, "bad")
             else:
-                with st.spinner("CLIP 임베딩 → OCR → 텍스트 임베딩 → ChromaDB 저장 중..."):
+                with ui.traffic_light("CLIP 임베딩 → OCR → 텍스트 임베딩 → ChromaDB 저장 중..."):
                     st.session_state["reg_img_done"] = register_document(
-                        Image.open(up), doc_id.strip(), doc_name.strip(), level, up.name)
+                        Image.open(up), doc_id, doc_name.strip(), level, up.name)
         r = st.session_state.get("reg_img_done")
         if r:
             ui.msg(f"✅ {r['document_id']} 등록 완료 ({r['elapsed_sec']:.1f}s) · "
@@ -421,18 +499,26 @@ def page_register():
                 ui.section("파일 업로드", 1)
                 f_up = st.file_uploader("기밀 문서 파일", type=config.DOC_UPLOAD_TYPES, key="f_reg")
             with right, card("reg_file_info"):
-                ui.section("보안 등급 · 기본 정보", 2)
+                h1, h2 = st.columns([8, 1], vertical_alignment="center")
+                with h1:
+                    ui.section("보안 등급 · 기본 정보", 2)
+                with h2:
+                    id_rules_help()
                 f_level = level_radio("lvl_file")
                 a, b = st.columns(2)
-                f_id = a.text_input("문서 ID", value="CONF-002")
+                f_id = a.text_input("문서 ID", value=next_doc_id()).strip().upper()
                 f_name = b.text_input("문서명", value="3분기 내부업무보고서")
                 f_submit = st.form_submit_button("등록하기", type="primary")
         if f_submit:
-            if not (f_id and f_name and f_up):
+            id_err = check_doc_id(f_id, "file") if f_id else None
+            if not (f_id and f_name.strip() and f_up):
                 ui.msg("문서 ID, 문서명, 파일을 모두 입력하세요.", "bad")
+            elif id_err:
+                ui.msg(id_err, "bad")
             else:
                 try:
-                    r = register_file(f_up.getvalue(), f_id.strip(), f_name.strip(), f_level, f_up.name)
+                    with ui.traffic_light("텍스트 추출 → 임베딩 → ChromaDB 저장 중..."):
+                        r = register_file(f_up.getvalue(), f_id, f_name.strip(), f_level, f_up.name)
                     ui.msg(f"✅ {r['document_id']} 등록 완료 ({r['file_type']}, 텍스트 {r['text_chars']}자)", "ok")
                 except ValueError as e:
                     ui.msg(str(e), "bad")
@@ -675,10 +761,11 @@ def page_test():
                 st.session_state.update(test_img=img, test_label=t_label, test_result=None, test_ollama_text=None)
             ready = st.session_state.get("test_img") is not None
             if b2.button("탐지 테스트", type="primary", disabled=not ready, width="stretch"):
-                with st.spinner("CLIP 검색 + OCR + 유사도 계산 중..."):
+                with ui.traffic_light("CLIP 검색 + OCR + 유사도 계산 중...") as tl:
                     st.session_state["test_result"] = detect(st.session_state["test_img"], user_id=target_user or None,
                                                              file_name=st.session_state["test_label"],
                                                              channel="관리자 테스트")
+                    tl["decision"] = st.session_state["test_result"]["decision"]
                     st.session_state["test_user"] = target_user
                     st.session_state["test_ollama_text"] = None
             i1, i2 = st.columns(2)
@@ -840,11 +927,12 @@ def page_upload_image(admin: bool = False):
         emp = st.file_uploader("이미지를 드래그하여 업로드하거나 클릭하여 선택하세요.", type=IMAGE_TYPES, key=f"{p}emp")
         if st.button("검사하기", type="primary", disabled=emp is None, width="stretch"):
             img = Image.open(emp).convert("RGB")
-            with st.spinner("검사 중..."):
+            with ui.traffic_light("검사 중...") as tl:
                 st.session_state.update({
                     f"{p}emp_result": detect(img, user_id=who["user_id"], file_name=emp.name, data=emp.getvalue(),
                                              channel="관리자 업로드" if admin else "직원 업로드"),
                     f"{p}emp_img": img, f"{p}emp_label": emp.name, f"{p}emp_user": who})
+                tl["decision"] = st.session_state[f"{p}emp_result"]["decision"]
     with right:
         if st.session_state.get(f"{p}emp_result"):
             show_image_result(st.session_state[f"{p}emp_result"], st.session_state[f"{p}emp_img"],
@@ -864,11 +952,12 @@ def page_upload_file(admin: bool = False):
                                 key=f"{p}f_detect")
         if st.button("파일 검사", type="primary", disabled=q_up is None, width="stretch"):
             try:
-                with st.spinner("텍스트 추출 → 임베딩 → ChromaDB 검색 중..."):
+                with ui.traffic_light("텍스트 추출 → 임베딩 → ChromaDB 검색 중...") as tl:
                     st.session_state.update({
                         f"{p}file_result": detect_file(q_up.getvalue(), q_up.name, user_id=who["user_id"],
                                                        channel="관리자 업로드" if admin else "직원 업로드"),
                         f"{p}file_label": q_up.name, f"{p}file_user": who})
+                    tl["decision"] = st.session_state[f"{p}file_result"]["decision"]
             except ValueError as e:
                 ui.msg(str(e), "bad")
     with right:

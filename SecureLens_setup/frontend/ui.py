@@ -5,7 +5,9 @@
 """
 from __future__ import annotations
 
+import base64
 import html
+from contextlib import contextmanager
 
 import streamlit as st
 
@@ -107,6 +109,47 @@ CSS = """
 .sl-guide li b{color:var(--sl-fg)}
 .sl-empty{border:1.5px dashed #c9d8fa;border-radius:12px;background:var(--sl-primary-soft);padding:48px 20px;text-align:center;color:var(--sl-muted);font-size:13.5px}
 .sl-empty b{display:block;color:var(--sl-fg);font-size:15px;margin-bottom:4px}
+[data-stale="true"]{opacity:1 !important;filter:none !important}
+.sl-tl{position:fixed;inset:0;z-index:999990;background:rgba(15,23,42,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:default}
+label.sl-tl-wrap input{display:none}
+label.sl-tl-wrap input:checked+.sl-tl{display:none}
+.sl-tl.done{cursor:pointer;animation:sl-tl-out .4s ease 3s forwards}
+.sl-tl-box{background:#1f2430;border:3px solid #3a4152;border-radius:30px;padding:14px;display:grid;gap:12px}
+.sl-tl-box i{display:block;width:58px;height:58px;border-radius:50%;opacity:.16}
+.sl-tl-box .r{background:#ef4444}.sl-tl-box .y{background:#f59e0b}.sl-tl-box .g{background:#22c55e}
+.sl-tl.wait .sl-tl-box i{animation:sl-tl-blink 1.8s infinite}
+.sl-tl.wait .sl-tl-box .y{animation-delay:-1.2s}.sl-tl.wait .sl-tl-box .r{animation-delay:-.6s}
+.sl-tl.done .sl-tl-box i.on{opacity:1;transform:scale(1.06)}
+.sl-tl-msg{color:#fff;font-size:17px;font-weight:700;text-align:center}
+.sl-tl-sub{color:#cbd5e1;font-size:13px;text-align:center}
+.sl-tl-dots span{display:inline-block;width:7px;height:7px;margin:0 3px;border-radius:50%;background:#cbd5e1;animation:sl-tl-dot 1.2s infinite}
+.sl-tl-dots span:nth-child(2){animation-delay:.2s}.sl-tl-dots span:nth-child(3){animation-delay:.4s}
+@keyframes sl-tl-blink{0%,33%{opacity:1;transform:scale(1.06)}34%,100%{opacity:.16;transform:none}}
+@keyframes sl-tl-dot{0%,80%,100%{opacity:.2}40%{opacity:1}}
+@keyframes sl-tl-out{to{opacity:0;visibility:hidden}}
+.sl-boot{position:fixed;inset:0;z-index:999990;background:#111c33;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.sl-boot-card{width:100%;max-width:440px;display:grid;gap:18px;justify-items:center;text-align:center}
+.sl-boot-logo{position:relative;width:96px;height:96px;display:grid;place-items:center}
+.sl-boot-ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,255,255,.12);border-top-color:#60a5fa;animation:sl-spin 1.1s linear infinite}
+.sl-boot-ring.done{animation:none;border-color:#22c55e}
+.sl-boot h2{color:#fff;font-size:21px;font-weight:700;margin:0;padding:0}
+.sl-boot p{color:#8794ad;font-size:13px;margin:2px 0 0}
+.sl-boot-steps{width:100%;display:grid;gap:8px;text-align:left}
+.sl-boot-step{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;color:#8794ad;font-size:13.5px}
+.sl-boot-step i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-style:normal;flex:none;border:2px solid #3a4763;box-sizing:border-box}
+.sl-boot-step.run{color:#fff;border-color:rgba(96,165,250,.5)}
+.sl-boot-step.run i{border-color:#60a5fa;border-top-color:transparent;animation:sl-spin .8s linear infinite}
+.sl-boot-step.ok{color:#cbd5e1}
+.sl-boot-step.ok i{background:#22c55e;border-color:#22c55e;color:#fff}
+.sl-boot-step small{margin-left:auto;font-family:var(--sl-mono);font-size:11.5px;color:#64748b}
+.sl-boot-bar{width:100%;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.sl-boot-bar b{display:block;height:100%;background:#60a5fa;transition:width .4s}
+.sl-boot-dots{display:flex;gap:6px}.sl-boot-dots span{width:8px;height:8px;border-radius:50%}
+.sl-boot-tips{position:relative;width:100%;min-height:40px;color:#94a3b8;font-size:12.5px;line-height:1.5}
+.sl-boot-tips div{position:absolute;inset:0;opacity:0;animation:sl-tip 10s infinite}
+.sl-boot-tips b{color:#fff}
+@keyframes sl-spin{to{transform:rotate(360deg)}}
+@keyframes sl-tip{0%{opacity:0}3%,22%{opacity:1}25%,100%{opacity:0}}
 </style>
 """
 
@@ -207,3 +250,69 @@ def status(rows: list[tuple[str, str]]) -> None:
 
 def empty(title: str, text: str) -> None:
     md(f'<div class="sl-empty"><b>{esc(title)}</b>{esc(text)}</div>')
+
+
+# 검사 대기 신호등 (초록 → 노랑 → 빨강 순환, 끝나면 판정 색에서 멈춤 · 3초 뒤 또는 클릭 시 닫힘)
+TL_RESULT = {"ALLOW": ("g", "안전"), "WARNING": ("y", "경고"), "BLOCK": ("r", "차단")}
+
+
+def _lights(on: str = "") -> str:
+    return '<div class="sl-tl-box">' + "".join(f'<i class="{c}{" on" if c == on else ""}"></i>' for c in "ryg") + "</div>"
+
+
+@contextmanager
+def traffic_light(text: str):
+    """with ui.traffic_light("검사 중...") as tl: r = detect(...); tl["decision"] = r["decision"]
+    decision 을 넣지 않으면 (등록 등) 끝나는 즉시 닫힌다."""
+    box = st.empty()
+    box.html(f'<div class="sl-tl wait">{_lights()}<div class="sl-tl-msg">{esc(text)}</div>'
+             '<div class="sl-tl-dots"><span></span><span></span><span></span></div></div>')
+    tl: dict = {}
+    try:
+        yield tl
+    finally:
+        decision = tl.get("decision")
+        if decision not in TL_RESULT:
+            box.empty()
+        else:
+            color, label = TL_RESULT[decision]
+            box.html(f'<label class="sl-tl-wrap"><input type="checkbox"><div class="sl-tl done">{_lights(color)}'
+                     f'<div class="sl-tl-msg">{label} · {esc(DECISION[decision][2])}</div>'
+                     '<div class="sl-tl-sub">클릭하면 바로 결과를 볼 수 있습니다</div></div></label>')
+
+
+# 로그인 직후 접속 중 화면 (모델 로딩 단계 체크리스트 + 진행 막대 + 기능 소개 문구)
+BOOT_TIPS = [
+    "회전·크롭·워터마크로 바꾼 이미지도 원본과 비교해 찾아냅니다.",
+    "모니터를 찍은 사진도 원근을 보정해서 검사합니다.",
+    "감사 로그에는 파일 내용 대신 해시와 판정 근거만 남습니다.",
+    "문서 속 붉은 인감도 따로 찾아 대조합니다.",
+]
+
+
+# st.html 은 인라인 svg 를 지우므로 img data URI 로 넣는다
+_LOGO_URI = "data:image/svg+xml;base64," + base64.b64encode(
+    LOGO_SVG.format(s=44).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').encode()).decode()
+
+
+def boot_screen(title: str, sub: str, steps: list[str], times: list[float], tip_start: int = 0) -> str:
+    """steps 중 len(times) 개는 끝났고 (걸린 시간 표시), 다음 하나가 진행 중. 모두 끝나면 완료 상태."""
+    done = len(times) >= len(steps)
+    rows = []
+    for i, label in enumerate(steps):
+        if i < len(times):
+            t = "준비됨" if times[i] < 0.05 else f"{times[i]:.1f}s"
+            rows.append(f'<div class="sl-boot-step ok"><i>✓</i>{esc(label)}<small>{t}</small></div>')
+        else:
+            rows.append(f'<div class="sl-boot-step{" run" if i == len(times) else ""}"><i></i>{esc(label)}</div>')
+    tips = "".join(f'<div style="animation-delay:{k * 2.5}s"><b>알고 계셨나요?</b> {esc(BOOT_TIPS[(tip_start + k) % len(BOOT_TIPS)])}</div>'
+                   for k in range(len(BOOT_TIPS)))
+    return (f'<div class="sl-boot"><div class="sl-boot-card">'
+            f'<div class="sl-boot-logo"><div class="sl-boot-ring{" done" if done else ""}"></div>'
+            f'<img src="{_LOGO_URI}" width="44" height="44" alt=""></div>'
+            f'<div><h2>{esc(title)}</h2><p>{esc(sub)}</p></div>'
+            f'<div class="sl-boot-steps">{"".join(rows)}</div>'
+            f'<div class="sl-boot-bar"><b style="width:{len(times) / len(steps) * 100:.0f}%"></b></div>'
+            '<div class="sl-boot-dots"><span style="background:#ef4444"></span><span style="background:#f59e0b"></span>'
+            '<span style="background:#22c55e"></span></div>'
+            f'<div class="sl-boot-tips">{tips}</div></div></div>')
