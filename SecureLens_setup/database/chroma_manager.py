@@ -238,3 +238,9 @@ def reset_all() -> None:
             client.delete_collection(name)
         except Exception:
             pass
+
+
+def registry_version() -> tuple:
+    """등록 상태 식별값 (컬렉션별 ID 목록). 등록·삭제가 있으면 바뀐다 → 판정 결과 캐시 무효화용."""
+    return tuple(tuple(sorted(c.get(include=[])["ids"]))
+                 for c in (image_collection(), doc_collection(), public_collection()))

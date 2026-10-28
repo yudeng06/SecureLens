@@ -105,6 +105,19 @@ def ngram_containment(query_text: str, original_text: str, n: int = config.CHAR_
     return sum(w(g) for g in q & o) / sum(w(g) for g in q)
 
 
+def ngram_candidates(query_text: str, texts: dict[str, str], strip: str = WS_ONLY,
+                     k: int = config.NGRAM_CANDIDATES, min_cov: float = config.NGRAM_CANDIDATE_MIN) -> list[str]:
+    """
+    업로드 글자가 많이 들어 있는 등록 문서 ID (포함률 상위 k개, min_cov 이상). 8주차.
+    벡터 검색은 '의미'로 후보를 찾아서, 숫자·이름만 있는 표 발췌처럼 의미가 약한 글자는 원본을 놓친다.
+    """
+    q = _ngrams(query_text, config.CHAR_NGRAM, strip)
+    if len(q) < config.IMAGE_TEXT_MIN_NGRAMS:
+        return []
+    cov = {i: len(q & _ngrams(t, config.CHAR_NGRAM, strip)) / len(q) for i, t in texts.items() if t}
+    return [i for i, c in sorted(cov.items(), key=lambda x: -x[1])[:k] if c >= min_cov]
+
+
 def text_similarity(
     query_text: str, query_vec: np.ndarray | None,
     original_text: str, original_vec: np.ndarray | None,
@@ -178,3 +191,37 @@ def identifier_match(query_text: str, texts: dict[str, str]) -> dict | None:
         return None
     doc_id = max(hits, key=lambda k: (len(hits[k]), -len(flat[k])))  # 같으면 짧은 문서(발췌 비중이 큰 쪽)
     return {"document_id": doc_id, "matched": sorted(hits[doc_id])}
+
+
+def table_cells(text: str) -> list[str]:
+    """표 텍스트(csv "a,b" / xlsx·docx "a | b")의 칸 값. 첫 줄(머리글)·1글자 값·숫자만 짧은 값은 뺀다."""
+    rows = [r for r in (text or "").splitlines() if r.strip()][1:]
+    cells = []
+    for r in rows:
+        for c in re.split(r"\s*[|,\t]\s*", r):
+            c = re.sub(r"\s+", "", c.strip().strip('"')).lower()
+            if len(c) >= 2 and not re.fullmatch(r"[\d.%]{1,3}", c):
+                cells.append(c)
+    return cells
+
+
+def cell_match(query_text: str, texts: dict[str, str]) -> dict | None:
+    """
+    표 파일 칸 단위 일치 (8주차): 업로드 표의 칸 값이 등록 문서에 그대로 있는지 문서별로 센다.
+    여러 문서에 흔한 값(ID_MAX_DOCS 초과: 부서명·직급 등)은 제외. identifier_match 와 같은 방식.
+    반환: {"document_id", "matched": 일치 칸 수, "cells": 전체 칸 수, "ratio"} — 가장 많이 일치한 문서. 없으면 None.
+    """
+    cells = sorted(set(table_cells(query_text)))
+    if not cells:
+        return None
+    flat = {k: re.sub(r"\s+", "", v or "").lower() for k, v in texts.items()}
+    hits: dict[str, int] = {}
+    for c in cells:
+        where = [k for k, v in flat.items() if c in v]
+        if 0 < len(where) <= config.ID_MAX_DOCS:
+            for k in where:
+                hits[k] = hits.get(k, 0) + 1
+    if not hits:
+        return None
+    doc_id = max(hits, key=lambda k: (hits[k], -len(flat[k])))
+    return {"document_id": doc_id, "matched": hits[doc_id], "cells": len(cells), "ratio": hits[doc_id] / len(cells)}

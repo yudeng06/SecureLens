@@ -128,6 +128,13 @@ def audit_log_list(limit: int = 100, decision: str | None = None):
     return audit_log.read(limit, decision)
 
 
+@app.get("/audit_report")
+def audit_report(since: str | None = None, fmt: str = "json"):
+    """보안팀 현황 리포트 (8주차): 부서·자산·사용자·채널별 차단/경고 집계. fmt=md 면 Markdown."""
+    rep = audit_log.report(since=since)
+    return {"markdown": audit_log.report_markdown(rep)} if fmt == "md" else rep
+
+
 @app.get("/policy")
 def policy_get():
     return {"overrides": policy_settings.load(), "editable": list(policy_settings.EDITABLE)}

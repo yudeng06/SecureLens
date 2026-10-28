@@ -72,6 +72,84 @@ def read(limit: int | None = None, decision: str | None = None) -> list[dict]:
     return rows[:limit] if limit else rows
 
 
+FLAGGED = ("BLOCK", "WARNING")
+
+
+def report(rows: list[dict] | None = None, since: str | None = None, top: int = 10) -> dict:
+    """
+    보안팀 현황 리포트 (8주차): 감사 로그를 부서·자산·사용자·채널·날짜별로 집계.
+    since: 'YYYY-MM-DD' 이후 기록만. 표는 [{"key", "BLOCK", "WARNING", "ALLOW", "total"}] (차단·경고 많은 순).
+    """
+    rows = read() if rows is None else rows
+    if since:
+        rows = [r for r in rows if r["time"][:10] >= since]
+
+    def group(key, limit=top) -> list[dict]:
+        acc: dict[str, dict] = {}
+        for r in rows:
+            k = key(r) or "미식별"
+            g = acc.setdefault(k, {"key": k, "BLOCK": 0, "WARNING": 0, "ALLOW": 0, "total": 0})
+            g[r["decision"]] += 1
+            g["total"] += 1
+        out = sorted(acc.values(), key=lambda g: (g["BLOCK"], g["WARNING"], g["total"]), reverse=True)
+        return out[:limit] if limit else out
+
+    flagged = [r for r in rows if r["decision"] in FLAGGED]
+    # 같은 사용자가 같은 파일(해시)을 차단·경고 후 다시 보내려 한 경우 = 반복 시도 (우회 의심)
+    seen: dict[tuple, int] = {}
+    for r in flagged:
+        if r.get("sha256"):
+            k = (r["user_id"], r["sha256"])
+            seen[k] = seen.get(k, 0) + 1
+    repeats = [{"user_id": u, "sha256": h[:12], "count": c} for (u, h), c in seen.items() if c >= 2]
+    asset_names = {r["asset_id"]: r.get("asset_name") for r in rows if r.get("asset_id")}
+    return {
+        "period": [rows[-1]["time"][:10], rows[0]["time"][:10]] if rows else None,   # read() 는 최신순
+        "total": len(rows),
+        "counts": {d: sum(r["decision"] == d for r in rows) for d in ("BLOCK", "WARNING", "ALLOW")},
+        "by_department": group(lambda r: r.get("department")),
+        "by_asset": [{**g, "name": asset_names.get(g["key"])}
+                     for g in group(lambda r: r.get("asset_id") if r["decision"] in FLAGGED else None)
+                     if g["key"] != "미식별"],
+        "by_user": [g for g in group(lambda r: r["user_id"]) if g["BLOCK"] + g["WARNING"] > 0],
+        "by_channel": group(lambda r: r.get("channel")),
+        "by_day": sorted(group(lambda r: r["time"][:10], limit=None), key=lambda g: g["key"]),
+        "overrides": sorted({r["override"] for r in flagged if r.get("override")}),
+        "repeat_attempts": sorted(repeats, key=lambda x: -x["count"]),
+    }
+
+
+def report_markdown(rep: dict) -> str:
+    """report() 결과를 보안팀 공유용 Markdown 으로 (파일 내용·원문 없이 집계만)."""
+    c = rep["counts"]
+    lines = ["# SecureLens 보안팀 현황 리포트",
+             f"- 기간: {' ~ '.join(rep['period']) if rep['period'] else '기록 없음'}",
+             f"- 전체 판정 {rep['total']}건: 차단 {c['BLOCK']} · 경고 {c['WARNING']} · 안전 {c['ALLOW']}", ""]
+
+    def table(title, rows, label, with_name=False):
+        if not rows:
+            return
+        lines.extend([f"## {title}", f"| {label} |{' 이름 |' if with_name else ''} 차단 | 경고 | 안전 | 합계 |",
+                      f"|---|{'---|' if with_name else ''}---:|---:|---:|---:|"])
+        for g in rows:
+            name = f" {g.get('name') or '-'} |" if with_name else ""
+            lines.append(f"| {g['key']} |{name} {g['BLOCK']} | {g['WARNING']} | {g['ALLOW']} | {g['total']} |")
+        lines.append("")
+
+    table("부서별", rep["by_department"], "부서")
+    table("자산별 (차단·경고 건)", rep["by_asset"], "자산", with_name=True)
+    table("사용자별 (차단·경고가 있었던 사용자)", rep["by_user"], "사용자")
+    table("채널별", rep["by_channel"], "채널")
+    if rep["repeat_attempts"]:
+        lines.append("## 같은 파일 반복 시도 (차단·경고 후 재시도)")
+        lines.extend(f"- {r['user_id']}: 파일 {r['sha256']}… {r['count']}회" for r in rep["repeat_attempts"])
+        lines.append("")
+    if rep["overrides"]:
+        lines.append("## 적용된 강제 규칙")
+        lines.extend(f"- {o}" for o in rep["overrides"])
+    return "\n".join(lines)
+
+
 def clear() -> None:
     if config.AUDIT_LOG_PATH.exists():
         config.AUDIT_LOG_PATH.unlink()

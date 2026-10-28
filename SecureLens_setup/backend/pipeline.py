@@ -10,14 +10,16 @@
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import time
+from collections import OrderedDict
 from pathlib import Path
 
 from PIL import Image
 
 import config
-from ai import clip_model, document_parser, ocr_model, rectify, text_embedding
+from ai import clip_model, document_parser, embedded, ocr_model, rectify, seal, text_embedding
 from backend import audit_log, risk_engine, risk_policy, similarity
 from database import chroma_manager as db
 
@@ -88,6 +90,67 @@ def _ocr_doc_freq():
     return _ocr_freq_cache[1], _ocr_freq_cache[2]
 
 
+_seal_cache: tuple[tuple, dict] | None = None
+
+
+def _seal_assets() -> dict:
+    """등록 이미지 중 '인감 자산'(이미지 대부분이 인감 1개)의 인영 마스크·CLIP 벡터. 등록 상태가 바뀔 때만 다시 계산."""
+    global _seal_cache
+    key = db.registry_version()
+    if _seal_cache is None or _seal_cache[0] != key:
+        assets = {}
+        for d in db.list_documents():
+            did = d["document_id"]
+            path = config.CONFIDENTIAL_DIR / d["file_name"]
+            if "#" in did or not path.exists():
+                continue
+            found = seal.find_seals(Image.open(path))
+            if found and found[0]["area_ratio"] >= config.SEAL_ASSET_MIN_AREA:
+                m = seal.ink_mask(found[0]["norm"])
+                if m is not None:
+                    assets[did] = {"mask": m, "vec": clip_model.embed_image(found[0]["norm"])}
+        _seal_cache = (key, assets)
+    return _seal_cache[1]
+
+
+def _seal_candidates(image: Image.Image, query_text: str = "") -> tuple[list[dict], dict, bool]:
+    """문서 속 인감 (9주차): 업로드 이미지의 붉은 인감을 잘라 등록 인감과 인영 대조.
+    가운데 띠 일치도 ≥ SEAL_MATCH_TH 인 것만 후보로 올리고, 강도는 기존 CLIP 단독 기준으로 판정 (최소 WARNING).
+    반환: (후보들, 인감 자산별 최고 인영 일치도, 업로드 이미지가 인감 단독인가)"""
+    assets = _seal_assets()
+    if not assets:
+        return [], {}, False
+    out, best_imp, seal_alone = {}, {}, False
+    for s in seal.find_seals(image):
+        q = seal.ink_mask(s["norm"])
+        if q is None:
+            continue
+        seal_alone |= s["area_ratio"] >= config.SEAL_ASSET_MIN_AREA
+        qv = None
+        for aid, a in assets.items():
+            imp = seal.impression_score(q, a["mask"])
+            best_imp[aid] = max(best_imp.get(aid, 0.0), imp)
+            if imp < config.SEAL_MATCH_TH:
+                continue
+            if (s["area_ratio"] >= config.SEAL_ASSET_MIN_AREA
+                    and _company_mismatch(query_text, db.get_document(aid)["metadata"]["ocr_text"])):
+                continue   # 인감 단독 이미지에서 다른 회사명이 읽힘 (규칙 ⓪-1) → 인영이 비슷해도 우리 인감 아님
+                           # (문서 속 인감에는 적용 안 함: 문서 OCR 이 우리 회사명 줄을 놓치면 오판)
+            qv = clip_model.embed_image(s["norm"]) if qv is None else qv
+            clip_sim = similarity.cosine(qv, a["vec"])
+            d = risk_policy.evaluate_image(clip_sim, clip_only=True)
+            if d.decision == "ALLOW":
+                d = risk_policy.evaluate(1.0, block_th=2.0, warn_th=1.0)   # 인영이 맞으면 최소 WARNING
+            c = {"document_id": aid, "metadata": db.get_document(aid)["metadata"], "clip_similarity": clip_sim,
+                 "clip_best_angle": "seal", "ocr_similarity": None, "ocr_detail": None, "final_similarity": clip_sim,
+                 "score_method": f"문서 속 인감 인영 대조 {imp:.2f} ≥ {config.SEAL_MATCH_TH} (인감 CLIP {clip_sim:.3f})",
+                 "unique_match": None, "decision": d.decision, "seal_box": s["box"], "seal_impression": imp}
+            prev = out.get(aid)
+            if prev is None or imp > prev["seal_impression"]:
+                out[aid] = c
+    return list(out.values()), best_imp, seal_alone
+
+
 def _log(result: dict, kind: str, user_id: str | None, file_name: str | None, data: bytes | None,
          channel: str | None) -> dict:
     """보안팀 감사 로그 기록 (요구사항 다). 기록 항목은 result["audit"] 로도 돌려준다."""
@@ -121,11 +184,42 @@ def reassess(result: dict, user_id: str | None, file_name: str | None = None, da
     return _log(r, kind, user_id, file_name, data, channel)
 
 
+_result_cache: OrderedDict = OrderedDict()
+
+
+def _cache_key(kind: str, data: bytes | None, *extra) -> tuple | None:
+    """같은 파일 판정 결과 캐시 키 (8주차): 파일 해시 + 등록 상태. 원본 바이트가 없으면 캐시 안 함."""
+    if not config.USE_RESULT_CACHE or not data:
+        return None
+    return (kind, hashlib.sha256(data).hexdigest(), extra, db.registry_version())
+
+
+def _cached(key, t0: float, user_id, file_name, data, channel) -> dict | None:
+    """캐시에 있으면 유사도 단계는 그대로 쓰고 리스크만 다시 계산 (reassess)."""
+    if key is None or key not in _result_cache:
+        return None
+    _result_cache.move_to_end(key)
+    r = reassess(_result_cache[key], user_id, file_name, data, channel)
+    r.update(cached=True, elapsed_sec=time.perf_counter() - t0)
+    return r
+
+
+def _store(key, result: dict) -> None:
+    if key is not None:
+        _result_cache[key] = {**result, "cached": False}
+        while len(_result_cache) > config.RESULT_CACHE_SIZE:
+            _result_cache.popitem(last=False)
+
+
 def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None = None,
            file_name: str | None = None, data: bytes | None = None, channel: str | None = None) -> dict:
     """이미지 탐지. file_name·data(원본 바이트, 해시용)·channel 은 감사 로그에만 쓰인다."""
     t0 = time.perf_counter()
     use_tta = config.CLIP_ROTATION_TTA if use_tta is None else use_tta
+    key = _cache_key("image", data, use_tta)
+    hit = _cached(key, t0, user_id, file_name, data, channel)
+    if hit is not None:
+        return hit
     image = clip_model.rotate_white(image, 0)
 
     # 1) OCR (모니터 촬영이면 원근 보정본도 읽어 봄) + 텍스트 임베딩
@@ -145,27 +239,47 @@ def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None 
         # 원근 보정본으로 읽혔으면 보정본 모양도 비교 (반전·회전 비교는 그대로 유지: 반전된 화면 촬영본 대비)
         query_vecs["rect"] = clip_model.embed_image(rect)
 
-    # 3) ChromaDB 후보 검색 (이미지 벡터 검색 ∪ 텍스트 벡터 검색)
+    # 2-1) 메신저·화면 캡처 안의 이미지 영역 (8주차): 잘라낸 영역의 모양·글자도 따로 비교
+    #      (대화방 배경·말풍선 글자가 섞이면 CLIP 점수와 '고유 내용 일치' 비율이 낮아져 놓치던 문제)
+    texts = [(ocr["text"], query_text_vec, ocr)]
+    # (모니터 촬영처럼 원근 보정 영역이 잡힌 사진은 보정 쪽에서 처리하므로 건너뜀)
+    emb = embedded.crop(image) if config.USE_EMBED_CROP and rect is None else None
+    if emb is not None:
+        query_vecs["embed"] = clip_model.embed_image(emb)
+        e_ocr = ocr_model.extract_text(emb, try_rotations=False)
+        if similarity.ngram_count(e_ocr["text"]) >= config.IMAGE_TEXT_MIN_NGRAMS:
+            texts.append((e_ocr["text"], text_embedding.embed_text(e_ocr["text"]), e_ocr))
+
+    # 3) ChromaDB 후보 검색 (이미지 벡터 검색 ∪ 텍스트 벡터 검색 ∪ 글자 겹침 상위 문서)
     candidate_ids: set[str] = set()
     for v in query_vecs.values():
         candidate_ids |= {h["id"] for h in db.search_images(v)}
-    if query_text_vec is not None:
-        candidate_ids |= {h["id"] for h in db.search_texts(query_text_vec)}
+    for t, tv, _ in texts:
+        if tv is not None:
+            candidate_ids |= {h["id"] for h in db.search_texts(tv)}
+    if candidate_ids:
+        ocr_all = db.ocr_texts()
+        for t, _, _ in texts:
+            candidate_ids |= set(similarity.ngram_candidates(t, ocr_all))
 
     # 4) 후보별 유사도 계산
     candidates = []
     ocr_freq, pub = _ocr_doc_freq() if candidate_ids else (None, set())
-    # 업로드 이미지 글자가 '제대로' 읽혔는가 → 글자 근거 규칙 적용 여부
-    text_reliable = (ocr.get("quality", 1.0) >= config.OCR_MIN_QUALITY
-                     and similarity.ngram_count(ocr["text"]) >= config.IMAGE_TEXT_MIN_NGRAMS)
+
+    def reliable(o: dict) -> bool:
+        """업로드 이미지 글자가 '제대로' 읽혔는가 → 글자 근거 규칙 적용 여부"""
+        return o.get("quality", 1.0) >= config.OCR_MIN_QUALITY and similarity.ngram_count(o["text"]) >= config.IMAGE_TEXT_MIN_NGRAMS
+
+    def weak(o: dict) -> bool:
+        """글자가 몇 개밖에 안 읽힘 (8주차): 쓰레기 글자 몇 개로 '다른 문서' 판단을 하지 않음"""
+        return config.WEAK_OCR_CLIP_ONLY and not o.get("rectified") and o.get("score", 1e9) < config.OCR_MIN_CHARS
+
+    text_reliable = reliable(ocr)
     public_cov = similarity.public_coverage(ocr["text"], pub) if text_reliable else 0.0
-    for cid in candidate_ids:
-        doc = db.get_document(cid)
-        if doc is None:
-            continue
-        clip_sim, angle = similarity.clip_similarity_tta(query_vecs, doc["image_vec"])
-        ocr_res = similarity.ocr_similarity(ocr["text"], query_text_vec,
-                                            doc["metadata"]["ocr_text"], doc["text_vec"], ocr_freq)
+
+    def judge(doc: dict, clip_sim: float, text: str, text_vec, o: dict) -> dict:
+        """후보 1개를 업로드 글자 1벌(전체 또는 잘라낸 영역)로 판정."""
+        ocr_res = similarity.ocr_similarity(text, text_vec, doc["metadata"]["ocr_text"], doc["text_vec"], ocr_freq)
         ocr_sim = ocr_res["score"] if ocr_res else None
         final, method = similarity.final_similarity(clip_sim, ocr_sim)
         decision = risk_policy.evaluate_image(final, clip_only=ocr_sim is None)
@@ -174,33 +288,66 @@ def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None 
             # 규칙 ⓪: 글자 대부분이 공개 양식 → 빈 양식·공개 자료로 보고 ALLOW
             decision = risk_policy.evaluate(0.0)
             method += f" → 공개 양식 일치 {public_cov:.2f} (화이트리스트)"
-        elif ocr.get("quality", 1.0) >= config.OCR_MIN_QUALITY and _company_mismatch(ocr["text"], doc["metadata"]["ocr_text"]):
+        elif o.get("quality", 1.0) >= config.OCR_MIN_QUALITY and _company_mismatch(text, doc["metadata"]["ocr_text"]):
             # 규칙 ⓪-1 (7주차): 인감·로고류 자산인데 업로드 글자의 회사명이 다름 → 타사 인감·로고
             decision = risk_policy.evaluate(0.0)
             method += " → 회사명 불일치 (타사 인감·로고로 판단)"
-        elif text_reliable and ocr_res is not None:
+        elif reliable(o) and weak(o) and clip_sim >= config.CLIP_ONLY_BLOCK_THRESHOLD:
+            # 규칙 ①-0 (8주차): 글자는 몇 개만(쓰레기 글자) 읽혔는데 모양이 거의 같음 → 글자 비교 대신 CLIP 단독
+            #   (15° 기울인 통장 사본처럼 OCR 실패로 '다른 문서' 판정되던 문제. 모양이 애매하면 기존 규칙 ① 그대로)
+            final, method = clip_sim, "CLIP only (글자 거의 안 읽힘, 모양 일치)"
+            decision = risk_policy.evaluate_image(final, clip_only=True)
+        elif reliable(o) and ocr_res is not None:
             # 규칙 ①: 글자는 읽혔는데 이 문서만의 내용이 거의 없음 → 다른 문서 (빈 양식·같은 템플릿)
-            unique = similarity.unique_match_ratio(ocr["text"], doc["metadata"]["ocr_text"], ocr_freq)
+            unique = similarity.unique_match_ratio(text, doc["metadata"]["ocr_text"], ocr_freq)
             if unique < config.IMAGE_MIN_UNIQUE:
                 decision = risk_policy.evaluate(0.0)
                 method += f" → 고유 내용 일치 {unique:.2f} < {config.IMAGE_MIN_UNIQUE} (다른 문서로 판단)"
-        elif text_reliable and not doc["metadata"]["ocr_text"]:
+        elif reliable(o) and not doc["metadata"]["ocr_text"]:
             # 규칙 ②: 업로드엔 글자가 있는데 후보엔 없음 → 모양만으로는 판정하지 않음
             decision = risk_policy.evaluate(1.0 if clip_sim >= config.CLIP_ONLY_BLOCK_THRESHOLD else 0.0,
                                             block_th=2.0, warn_th=1.0)
             method += " → 후보에 글자 없음 (모양 단독 판정 제한)"
+        return {"ocr_similarity": ocr_sim, "ocr_detail": ocr_res, "final_similarity": final,
+                "score_method": method, "unique_match": unique, "decision": decision.decision}
+
+    for cid in candidate_ids:
+        doc = db.get_document(cid)
+        if doc is None:
+            continue
+        clip_sim, angle = similarity.clip_similarity_tta(query_vecs, doc["image_vec"])
+        # 글자 1벌씩 판정해 가장 강한 쪽 (잘라낸 영역 쪽이 채택되면 근거에 표시)
+        tries = [judge(doc, clip_sim, t, tv, o) for t, tv, o in texts]
+        best_try = max(enumerate(tries), key=lambda x: (risk_policy.DECISION_RANK[x[1]["decision"]],
+                                                       x[1]["final_similarity"]))
+        j = best_try[1]
+        if best_try[0] > 0:
+            j["score_method"] += " [캡처 안 이미지 영역]"
         candidates.append({
             "document_id": cid,
             "metadata": doc["metadata"],
             "clip_similarity": clip_sim,
             "clip_best_angle": angle,
-            "ocr_similarity": ocr_sim,
-            "ocr_detail": ocr_res,
-            "final_similarity": final,
-            "score_method": method,
-            "unique_match": unique,
-            "decision": decision.decision,
+            **j,
         })
+    # 5) 문서 속 인감 (9주차): 인영이 맞으면 그 인감 자산 후보를 추가 (같은 자산 후보보다 강할 때만 교체).
+    #    공개 양식 화이트리스트(규칙 ⓪)보다 우선 — 공개 서식에 찍힌 우리 인감도 유출이므로
+    if config.USE_SEAL:
+        seal_cands, best_imp, seal_alone = _seal_candidates(
+            image, ocr["text"] if ocr.get("quality", 1.0) >= config.OCR_MIN_QUALITY else "")
+        if seal_alone:
+            # 업로드가 인감 단독 이미지인데 인영이 안 맞음 → 모양만 같은 타사 인감 (한문 인감은 OCR 회사명 규칙이 못 읽음)
+            for c in candidates:
+                aid = c["document_id"].split("#")[0]
+                if aid in best_imp and best_imp[aid] < config.SEAL_MATCH_TH and c["decision"] != "ALLOW":
+                    c["decision"] = "ALLOW"
+                    c["score_method"] += f" → 인영 불일치 {best_imp[aid]:.2f} < {config.SEAL_MATCH_TH} (타사 인감)"
+        for sc in seal_cands:
+            i = next((k for k, c in enumerate(candidates) if c["document_id"] == sc["document_id"]), None)
+            if i is None:
+                candidates.append(sc)
+            elif risk_policy.DECISION_RANK[sc["decision"]] > risk_policy.DECISION_RANK[candidates[i]["decision"]]:
+                candidates[i] = sc
     # 판정이 가장 강한 후보 우선, 같으면 점수 순 (CLIP 단독과 CLIP+OCR 은 임계값이 달라 점수만으로 비교 불가)
     candidates.sort(key=lambda c: (risk_policy.DECISION_RANK[c["decision"]], c["final_similarity"]),
                     reverse=True)
@@ -213,7 +360,8 @@ def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None 
             "ocr_detail": None, "final_similarity": 0.0, "score_method": "등록된 기밀 문서 없음",
             "decision": decision.decision, "risk_level": decision.risk_level,
             "message": decision.message, "query_ocr_text": ocr["text"],
-            "query_ocr_angle": ocr["angle"], "query_rectified": ocr["rectified"], "candidates": [],
+            "query_ocr_angle": ocr["angle"], "query_rectified": ocr["rectified"], "query_embedded": emb is not None,
+            "candidates": [],
             "elapsed_sec": time.perf_counter() - t0,
         }, "image", user_id)
         return _log(result, "image", user_id, file_name, data, channel)
@@ -236,11 +384,13 @@ def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None 
         "query_ocr_text": ocr["text"],
         "query_ocr_angle": ocr["angle"],
         "query_rectified": ocr["rectified"],
+        "query_embedded": emb is not None,
         "public_coverage": public_cov,
         "candidates": candidates,
     }
     _apply_risk(result, "image", user_id)
     result["elapsed_sec"] = time.perf_counter() - t0
+    _store(key, result)
     return _log(result, "image", user_id, file_name, data, channel)
 
 
@@ -308,6 +458,10 @@ def register_file(data: bytes, document_id: str, document_name: str,
 def detect_file(data: bytes, file_name: str, user_id: str | None = None, channel: str | None = None) -> dict:
     """업로드된 문서 파일이 등록된 기밀 문서와 얼마나 유사한지 판정."""
     t0 = time.perf_counter()
+    key = _cache_key("file", data, Path(file_name).suffix.lower())
+    hit = _cached(key, t0, user_id, file_name, data, channel)
+    if hit is not None:
+        return hit
     text = document_parser.extract_text(data, file_name)
     query_vec = text_embedding.embed_text(text)
 
@@ -316,11 +470,15 @@ def detect_file(data: bytes, file_name: str, user_id: str | None = None, channel
     if query_vec is not None:
         doc_freq, pub = _doc_freq()
         public_cov = similarity.public_coverage(text, pub, strip=similarity.DOC_STRIP)
-        for hit in db.search_text_documents(query_vec):
-            doc = db.get_text_document(hit["id"])
+        # 의미 벡터 검색 ∪ 글자 겹침 상위 문서 (8주차: 숫자·이름만 있는 표 발췌도 원본을 후보에 넣음)
+        ids = [h["id"] for h in db.search_text_documents(query_vec)]
+        ids += [i for i in similarity.ngram_candidates(text, db.text_document_texts(), strip=similarity.DOC_STRIP)
+                if i not in ids]
+        for cid in ids:
+            doc = db.get_text_document(cid)
             res = similarity.doc_similarity(text, query_vec, doc["text"], doc["text_vec"], doc_freq)
             candidates.append({
-                "document_id": hit["id"],
+                "document_id": cid,
                 "metadata": doc["metadata"],
                 "doc_similarity": res["score"],
                 "doc_detail": res,
@@ -369,6 +527,23 @@ def detect_file(data: bytes, file_name: str, user_id: str | None = None, channel
                 best = hit
         else:
             ident = None
+    # 표 파일 칸 단위 일치 규칙(8주차): 이름 열만 뽑는 식의 표 발췌
+    cells = None
+    if (config.USE_CELL_MATCH and query_vec is not None and public_cov < config.PUBLIC_COVERAGE_ALLOW
+            and Path(file_name).suffix.lower() in config.TABULAR_EXTENSIONS):
+        cells = similarity.cell_match(text, db.text_document_texts())
+        if cells and cells["matched"] >= config.CELL_MATCH_MIN and cells["ratio"] >= config.CELL_MATCH_RATIO:
+            if decision.decision == "ALLOW":
+                decision = risk_policy.evaluate(config.DOC_WARNING_THRESHOLD, warn_th=config.DOC_WARNING_THRESHOLD)
+                method = f"표 칸 {cells['matched']}/{cells['cells']}개 일치 (표 일부 열·행 발췌 의심)"
+                hit = next((c for c in candidates if c["document_id"] == cells["document_id"]), None)
+                if hit is None:
+                    doc = db.get_text_document(cells["document_id"])
+                    hit = {"document_id": cells["document_id"], "metadata": doc["metadata"],
+                           "doc_similarity": score, "doc_detail": None}
+                best = hit
+        else:
+            cells = None
     result = {
         "matched": best is not None,
         "matched_metadata": best["metadata"] if best else None,
@@ -378,6 +553,7 @@ def detect_file(data: bytes, file_name: str, user_id: str | None = None, channel
         "score_method": method,
         "semantic": sem,
         "identifier": ident,
+        "table_cells": cells,
         "public_coverage": public_cov,
         "decision": decision.decision,
         "risk_level": decision.risk_level,
@@ -387,4 +563,5 @@ def detect_file(data: bytes, file_name: str, user_id: str | None = None, channel
     }
     _apply_risk(result, "file", user_id)
     result["elapsed_sec"] = time.perf_counter() - t0
+    _store(key, result)
     return _log(result, "file", user_id, file_name, data, channel)

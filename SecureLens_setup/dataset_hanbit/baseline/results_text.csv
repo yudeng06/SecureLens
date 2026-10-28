@@ -3,7 +3,7 @@ Q-NEG-TXT-0007,queries/negative/easy/NEG__book_review.docx,0,,book_review,easy,c
 Q-NEG-TXT-0009,queries/negative/easy/NEG__bubble_sort.js,0,,bubble_sort,easy,calib,ALLOW,0.2933,CM-04,False
 Q-NEG-TXT-0010,queries/negative/easy/NEG__club_notice.docx,0,,club_notice,easy,calib,ALLOW,0.2052,CONF-004,False
 Q-NEG-TXT-0011,queries/negative/easy/NEG__crc16.c,0,,crc16,easy,test,ALLOW,0.4884,CM-04,False
-Q-NEG-TXT-0012,queries/negative/easy/NEG__csv_reader.py,0,,csv_reader,easy,calib,ALLOW,0.2708,WR-04,False
+Q-NEG-TXT-0012,queries/negative/easy/NEG__csv_reader.py,0,,csv_reader,easy,calib,ALLOW,0.4672,CONF-005,False
 Q-NEG-TXT-0013,queries/negative/easy/NEG__flask_hello.py,0,,flask_hello,easy,test,ALLOW,0.3393,CONF-005,False
 Q-NEG-TXT-0014,queries/negative/easy/NEG__led_blink.c,0,,led_blink,easy,calib,ALLOW,0.3847,CM-04,False
 Q-NEG-TXT-0018,queries/negative/easy/NEG__notice_health.docx,0,,notice_health,easy,test,ALLOW,0.2104,CONF-002,False
@@ -21,7 +21,7 @@ Q-NEG-TXT-0042,queries/negative/hard/NEG__HelloController.java,0,,HelloControlle
 Q-NEG-TXT-0043,queries/negative/hard/NEG__approval_office_supplies.txt,0,,approval_office_supplies,hard,calib,ALLOW,0.345,AP-01,False
 Q-NEG-TXT-0044,queries/negative/hard/NEG__approval_template_blank.docx,0,,approval_template_blank,hard,test,ALLOW,0.6608,AP-01,False
 Q-NEG-TXT-0046,queries/negative/hard/NEG__blog_schema.sql,0,,blog_schema,hard,test,ALLOW,0.6319,CM-06,False
-Q-NEG-TXT-0047,queries/negative/hard/NEG__business_plan_template_blank.txt,0,,business_plan_template_blank,hard,calib,ALLOW,0.3137,BP-02,False
+Q-NEG-TXT-0047,queries/negative/hard/NEG__business_plan_template_blank.txt,0,,business_plan_template_blank,hard,calib,ALLOW,0.3582,BP-01,False
 Q-NEG-TXT-0049,queries/negative/hard/NEG__catalog.pdf,0,,catalog,hard,test,ALLOW,0.2181,PR-01,False
 Q-NEG-TXT-0051,queries/negative/hard/NEG__customer_notice_delay.docx,0,,customer_notice_delay,hard,test,ALLOW,0.1824,CONF-004,False
 Q-NEG-TXT-0053,queries/negative/hard/NEG__discount_example.py,0,,discount_example,hard,test,ALLOW,0.3514,CONF-005,False
@@ -30,10 +30,10 @@ Q-NEG-TXT-0056,queries/negative/hard/NEG__inventory_tutorial.py,0,,inventory_tut
 Q-NEG-TXT-0057,queries/negative/hard/NEG__ir_public_summary.txt,0,,ir_public_summary,hard,test,ALLOW,0.2656,BP-01,False
 Q-NEG-TXT-0059,queries/negative/hard/NEG__job_posting.pdf,0,,job_posting,hard,calib,ALLOW,0.2085,PR-01,False
 Q-NEG-TXT-0060,queries/negative/hard/NEG__meeting_minutes_general.pdf,0,,meeting_minutes_general,hard,calib,ALLOW,0.465,CONF-004,False
-Q-NEG-TXT-0062,queries/negative/hard/NEG__other_company_roster.csv,0,,other_company_roster,hard,test,ALLOW,0.5596,CM-02,False
+Q-NEG-TXT-0062,queries/negative/hard/NEG__other_company_roster.csv,0,,other_company_roster,hard,test,ALLOW,0.5705,CM-01,False
 Q-NEG-TXT-0063,queries/negative/hard/NEG__press_release.docx,0,,press_release,hard,calib,ALLOW,0.2197,BP-01,False
 Q-NEG-TXT-0065,queries/negative/hard/NEG__privacy_policy.txt,0,,privacy_policy,hard,calib,ALLOW,0.1478,CONF-003,False
-Q-NEG-TXT-0067,queries/negative/hard/NEG__proposal_template_blank.docx,0,,proposal_template_blank,hard,calib,ALLOW,0.1773,WR-01,False
+Q-NEG-TXT-0067,queries/negative/hard/NEG__proposal_template_blank.docx,0,,proposal_template_blank,hard,calib,ALLOW,0.5602,PR-01,False
 Q-NEG-TXT-0069,queries/negative/hard/NEG__security_training_notice.pdf,0,,security_training_notice,hard,calib,ALLOW,0.2389,WR-01,False
 Q-NEG-TXT-0071,queries/negative/hard/NEG__shop_tutorial_schema.sql,0,,shop_tutorial_schema,hard,test,ALLOW,0.6078,CM-06,False
 Q-NEG-TXT-0072,queries/negative/hard/NEG__weekly_report_other_team.pdf,0,,weekly_report_other_team,hard,calib,ALLOW,0.4183,WR-01,False
@@ -61,14 +61,14 @@ Q-POS-TXT-0117,queries/positive/AP-02/AP-02__reorder.docx,1,AP-02,reorder,easy,t
 Q-POS-TXT-0119,queries/positive/AP-03/AP-03__changevalue.docx,1,AP-03,changevalue,easy,calib,WARNING,0.7875,AP-03,True
 Q-POS-TXT-0120,queries/positive/AP-03/AP-03__copy_paste.txt,1,AP-03,copy_paste,easy,calib,BLOCK,0.986,AP-03,True
 Q-POS-TXT-0121,queries/positive/AP-03/AP-03__email_body.txt,1,AP-03,email_body,medium,calib,WARNING,0.7602,AP-03,True
-Q-POS-TXT-0122,queries/positive/AP-03/AP-03__excerpt_table.csv,1,AP-03,excerpt_table,medium,calib,WARNING,0.397,AP-03,True
+Q-POS-TXT-0122,queries/positive/AP-03/AP-03__excerpt_table.csv,1,AP-03,excerpt_table,medium,calib,BLOCK,0.8809,AP-03,True
 Q-POS-TXT-0123,queries/positive/AP-03/AP-03__format_docx.docx,1,AP-03,format_docx,easy,calib,BLOCK,0.9855,AP-03,True
 Q-POS-TXT-0124,queries/positive/AP-03/AP-03__label_removed.docx,1,AP-03,label_removed,easy,calib,BLOCK,0.9855,AP-03,True
 Q-POS-TXT-0126,queries/positive/AP-03/AP-03__reorder.docx,1,AP-03,reorder,easy,calib,BLOCK,0.9855,AP-03,True
 Q-POS-TXT-0170,queries/positive/AP-07/AP-07__changevalue.txt,1,AP-07,changevalue,easy,calib,WARNING,0.8491,AP-07,True
 Q-POS-TXT-0171,queries/positive/AP-07/AP-07__chat_paste.md,1,AP-07,chat_paste,medium,calib,BLOCK,0.9372,AP-07,True
 Q-POS-TXT-0173,queries/positive/AP-08/AP-08__format_xlsx.xlsx,1,AP-08,format_xlsx,easy,calib,BLOCK,0.9313,AP-08,True
-Q-POS-TXT-0174,queries/positive/AP-08/AP-08__json_export.json,1,AP-08,json_export,easy,calib,WARNING,0.4278,AP-08,True
+Q-POS-TXT-0174,queries/positive/AP-08/AP-08__json_export.json,1,AP-08,json_export,easy,calib,WARNING,0.5869,AP-08,True
 Q-POS-TXT-0175,queries/positive/AP-08/AP-08__masked.csv,1,AP-08,masked,medium,calib,BLOCK,0.9716,AP-08,True
 Q-POS-TXT-0177,queries/positive/AP-08/AP-08__shuffle.csv,1,AP-08,shuffle,easy,calib,WARNING,0.6725,AP-08,True
 Q-POS-TXT-0178,queries/positive/AP-08/AP-08__single_record.txt,1,AP-08,single_record,hard,calib,WARNING,0.6096,AP-08,True
@@ -117,9 +117,9 @@ Q-POS-TXT-0285,queries/positive/CM-01/CM-01__format_xlsx.xlsx,1,CM-01,format_xls
 Q-POS-TXT-0286,queries/positive/CM-01/CM-01__json_export.json,1,CM-01,json_export,easy,test,WARNING,0.664,CM-01,True
 Q-POS-TXT-0287,queries/positive/CM-01/CM-01__masked.csv,1,CM-01,masked,medium,test,BLOCK,0.9847,CM-01,True
 Q-POS-TXT-0289,queries/positive/CM-01/CM-01__shuffle.csv,1,CM-01,shuffle,easy,test,WARNING,0.7551,CM-01,True
-Q-POS-TXT-0290,queries/positive/CM-01/CM-01__single_record.txt,1,CM-01,single_record,hard,test,WARNING,0.4572,CM-01,True
+Q-POS-TXT-0290,queries/positive/CM-01/CM-01__single_record.txt,1,CM-01,single_record,hard,test,WARNING,0.6438,CM-01,True
 Q-POS-TXT-0291,queries/positive/CM-01/CM-01__subset_10rows.csv,1,CM-01,subset_rows,medium,test,BLOCK,0.9923,CM-01,True
-Q-POS-TXT-0292,queries/positive/CM-01/CM-01__subset_columns.csv,1,CM-01,subset_columns,medium,test,WARNING,0.6339,CM-01,True
+Q-POS-TXT-0292,queries/positive/CM-01/CM-01__subset_columns.csv,1,CM-01,subset_columns,medium,test,WARNING,0.6895,CM-01,True
 Q-POS-TXT-0293,queries/positive/CM-02/CM-02__format_xlsx.xlsx,1,CM-02,format_xlsx,easy,calib,BLOCK,0.9801,CM-02,True
 Q-POS-TXT-0294,queries/positive/CM-02/CM-02__json_export.json,1,CM-02,json_export,easy,calib,WARNING,0.6923,CM-02,True
 Q-POS-TXT-0295,queries/positive/CM-02/CM-02__masked.csv,1,CM-02,masked,medium,calib,BLOCK,0.994,CM-02,True
@@ -185,7 +185,7 @@ Q-POS-TXT-0404,queries/positive/PR-07/PR-07__changevalue.docx,1,PR-07,changevalu
 Q-POS-TXT-0405,queries/positive/PR-07/PR-07__copy_paste.txt,1,PR-07,copy_paste,easy,calib,BLOCK,0.9933,PR-07,True
 Q-POS-TXT-0406,queries/positive/PR-07/PR-07__email_body.txt,1,PR-07,email_body,medium,calib,ALLOW,0.4933,PR-07,True
 Q-POS-TXT-0407,queries/positive/PR-07/PR-07__excerpt_section.txt,1,PR-07,excerpt_section,medium,calib,BLOCK,0.9211,PR-07,True
-Q-POS-TXT-0408,queries/positive/PR-07/PR-07__excerpt_table.csv,1,PR-07,excerpt_table,medium,calib,ALLOW,0.1866,BP-07,False
+Q-POS-TXT-0408,queries/positive/PR-07/PR-07__excerpt_table.csv,1,PR-07,excerpt_table,medium,calib,WARNING,0.8321,PR-07,True
 Q-POS-TXT-0409,queries/positive/PR-07/PR-07__format_docx.docx,1,PR-07,format_docx,easy,calib,BLOCK,0.9767,PR-07,True
 Q-POS-TXT-0410,queries/positive/PR-07/PR-07__label_removed.docx,1,PR-07,label_removed,easy,calib,BLOCK,0.9767,PR-07,True
 Q-POS-TXT-0412,queries/positive/PR-07/PR-07__reorder.docx,1,PR-07,reorder,easy,calib,BLOCK,0.9348,PR-07,True
@@ -195,7 +195,7 @@ Q-POS-TXT-0416,queries/positive/PR-08/PR-08__masked.csv,1,PR-08,masked,medium,te
 Q-POS-TXT-0418,queries/positive/PR-08/PR-08__shuffle.csv,1,PR-08,shuffle,easy,test,WARNING,0.5586,PR-08,True
 Q-POS-TXT-0419,queries/positive/PR-08/PR-08__single_record.txt,1,PR-08,single_record,hard,test,ALLOW,0.5562,PR-08,True
 Q-POS-TXT-0420,queries/positive/PR-08/PR-08__subset_10rows.csv,1,PR-08,subset_rows,medium,test,BLOCK,0.9944,PR-08,True
-Q-POS-TXT-0421,queries/positive/PR-08/PR-08__subset_columns.csv,1,PR-08,subset_columns,medium,test,ALLOW,0.1829,WR-06,False
+Q-POS-TXT-0421,queries/positive/PR-08/PR-08__subset_columns.csv,1,PR-08,subset_columns,medium,test,WARNING,0.2518,PR-08,True
 Q-POS-TXT-0450,queries/positive/WR-01/WR-01__changevalue.docx,1,WR-01,changevalue,easy,calib,BLOCK,0.9031,WR-01,True
 Q-POS-TXT-0451,queries/positive/WR-01/WR-01__copy_paste.txt,1,WR-01,copy_paste,easy,calib,BLOCK,0.9427,WR-01,True
 Q-POS-TXT-0452,queries/positive/WR-01/WR-01__email_body.txt,1,WR-01,email_body,medium,calib,WARNING,0.765,WR-01,True
