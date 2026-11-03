@@ -1,5 +1,5 @@
 """
-시연 준비 (7주차 중간발표): (주)한빛테크 기밀 자산 43건 + 공개 양식 3건을 실제 앱 DB(database/chroma_db)에 등록
+시연 준비 (7주차 중간발표): (주)한빛테크 기밀 자산 43건 + 한문 인감 1건(10주차) + 공개 양식 3건을 실제 앱 DB(database/chroma_db)에 등록
 실행 (SecureLens_setup 폴더에서):
     python tools/demo_setup.py            # 비어 있는 것만 등록 (이미 등록된 ID 는 건너뜀)
     python tools/demo_setup.py --reset    # DB 를 비우고 처음부터 등록 (약 5~10분, CPU)
@@ -26,6 +26,8 @@ DS = ROOT / "dataset_hanbit"
 WHITELIST = [("queries/negative/hard/NEG__approval_template_blank.docx", "표준 품의서 양식 (공개)"),
              ("queries/negative/hard/NEG__proposal_template_blank.docx", "표준 제안서 양식 (공개)"),
              ("queries/negative/hard/NEG__business_plan_template_blank.txt", "표준 사업계획서 양식 (공개)")]
+# 9주차 인감 평가 세트의 한문 법인 인감 (문서 속 한문 인감 시연용, 10주차 추가)
+EXTRA_IMAGES = [("seal_eval/registry/AP-11_corporate_seal_hanja.png", "AP-11", "법인 인감 (한문)", "1급 기밀")]
 SUPPORTED = {".docx", ".xlsx", ".pdf", ".txt", ".md", ".csv", ".json", *config.CODE_EXTENSIONS}
 
 
@@ -53,6 +55,10 @@ def main(reset: bool):
         if p.suffix.lower() in SUPPORTED and a.asset_id not in have_doc:
             pipeline.register_file(p.read_bytes(), a.asset_id, a.title, a.security_level_name, p.name)
         print(f"  [{i:2d}/{len(assets)}] {a.asset_id} {a.title}", flush=True)
+    for f, aid, title, level in EXTRA_IMAGES:
+        if aid not in have_img and (DS / f).exists():
+            pipeline.register_document(Image.open(DS / f).convert("RGB"), aid, title, level, Path(f).name)
+            print(f"  [추가] {aid} {title}", flush=True)
     print(f"\n완료: 이미지 {len(db.list_documents())}건 · 문서 {len(db.list_text_documents())}건 · "
           f"공개 양식 {len(db.list_public())}건 ({time.perf_counter() - t0:.0f}s)")
     print("다음: python -m streamlit run frontend/app.py")

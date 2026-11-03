@@ -135,6 +135,13 @@ def audit_report(since: str | None = None, fmt: str = "json"):
     return {"markdown": audit_log.report_markdown(rep)} if fmt == "md" else rep
 
 
+@app.get("/audit_weekly")
+def audit_weekly(end: str | None = None, days: int = 7, fmt: str = "json"):
+    """주간 리포트 (10주차): end 까지 days 일 vs 직전 같은 기간. fmt=md 면 Markdown."""
+    wk = audit_log.weekly_report(end, days)
+    return {"markdown": audit_log.weekly_markdown(wk)} if fmt == "md" else wk
+
+
 @app.get("/policy")
 def policy_get():
     return {"overrides": policy_settings.load(), "editable": list(policy_settings.EDITABLE)}

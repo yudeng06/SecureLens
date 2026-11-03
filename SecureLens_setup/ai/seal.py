@@ -17,16 +17,27 @@ from PIL import Image
 import config
 
 
-def red_mask(image: Image.Image) -> np.ndarray:
+def red_mask(image: Image.Image, min_sat: int | None = None) -> np.ndarray:
     """붉은 잉크 픽셀 (HSV: 빨강 색상 · 채도·밝기 기준 이상)."""
     hsv = cv2.cvtColor(np.asarray(image.convert("RGB")), cv2.COLOR_RGB2HSV)
     h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    return ((h <= 10) | (h >= 165)) & (s >= config.SEAL_MIN_SAT) & (v >= 60)
+    return ((h <= 10) | (h >= 165)) & (s >= (min_sat or config.SEAL_MIN_SAT)) & (v >= 60)
+
+
+def ink(crop: Image.Image) -> np.ndarray:
+    """인감 잉크 마스크 (10주차: 흐린 인감 보정). JPEG 압축·스캔 흐림·축소로 얇은 한문 획의 채도가 떨어지면
+    기준 채도만으로는 획이 끊긴다 → 확실한 붉은 잉크(SEAL_MIN_SAT) 바로 옆(2px)의 연한 붉은 픽셀(SEAL_WEAK_SAT)까지
+    이어 붙인다 (이력 임계값). 떨어져 있는 연한 붉은 얼룩은 붙지 않는다."""
+    strong = red_mask(crop)
+    if not config.SEAL_WEAK_SAT:
+        return strong
+    near = cv2.dilate(strong.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    return strong | (red_mask(crop, config.SEAL_WEAK_SAT) & near)
 
 
 def normalize(crop: Image.Image) -> Image.Image:
     """붉은 잉크만 검게, 나머지는 흰색 (아래 글자·바탕·색 차이 제거)."""
-    m = red_mask(crop)
+    m = ink(crop)
     m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((2, 2), np.uint8)).astype(bool)
     side = max(crop.size)
     out = Image.new("L", (side, side), 255)       # 정사각형 캔버스 가운데에 (CLIP 입력 비율 통일)

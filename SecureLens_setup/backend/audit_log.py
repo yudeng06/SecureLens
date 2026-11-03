@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 import config
 
@@ -75,14 +75,17 @@ def read(limit: int | None = None, decision: str | None = None) -> list[dict]:
 FLAGGED = ("BLOCK", "WARNING")
 
 
-def report(rows: list[dict] | None = None, since: str | None = None, top: int = 10) -> dict:
+def report(rows: list[dict] | None = None, since: str | None = None, top: int = 10,
+           until: str | None = None) -> dict:
     """
     보안팀 현황 리포트 (8주차): 감사 로그를 부서·자산·사용자·채널·날짜별로 집계.
-    since: 'YYYY-MM-DD' 이후 기록만. 표는 [{"key", "BLOCK", "WARNING", "ALLOW", "total"}] (차단·경고 많은 순).
+    since/until: 'YYYY-MM-DD' (양끝 포함) 기간 기록만. 표는 [{"key", "BLOCK", "WARNING", "ALLOW", "total"}] (차단·경고 많은 순).
     """
     rows = read() if rows is None else rows
     if since:
         rows = [r for r in rows if r["time"][:10] >= since]
+    if until:
+        rows = [r for r in rows if r["time"][:10] <= until]
 
     def group(key, limit=top) -> list[dict]:
         acc: dict[str, dict] = {}
@@ -117,6 +120,89 @@ def report(rows: list[dict] | None = None, since: str | None = None, top: int = 
         "overrides": sorted({r["override"] for r in flagged if r.get("override")}),
         "repeat_attempts": sorted(repeats, key=lambda x: -x["count"]),
     }
+
+
+def _delta_rows(cur: list[dict], prev: list[dict]) -> list[dict]:
+    """같은 key 끼리 이번 기간 vs 지난 기간 차단·경고 건수 비교 (증가 큰 순)."""
+    p = {g["key"]: g for g in prev}
+    keys = {g["key"] for g in cur} | set(p)
+    c = {g["key"]: g for g in cur}
+    out = []
+    for k in keys:
+        now = c.get(k, {}).get("BLOCK", 0) + c.get(k, {}).get("WARNING", 0)
+        before = p.get(k, {}).get("BLOCK", 0) + p.get(k, {}).get("WARNING", 0)
+        if now or before:
+            out.append({"key": k, "name": (c.get(k) or p.get(k) or {}).get("name"),
+                        "now": now, "before": before, "delta": now - before})
+    return sorted(out, key=lambda g: (-g["delta"], -g["now"], g["key"]))
+
+
+def weekly_report(end: str | None = None, days: int = 7, rows: list[dict] | None = None, top: int = 10) -> dict:
+    """
+    주간 리포트 (10주차): end 날짜까지 days 일(이번 기간)과 그 직전 같은 길이(지난 기간)를 비교.
+    - 판정별 건수 증감, 차단·경고 비율 변화
+    - 부서·자산·사용자별 차단·경고 증감 (새로 등장 / 급증한 곳을 보안팀이 먼저 보도록)
+    """
+    rows = read() if rows is None else rows
+    end_d = date.fromisoformat(end) if end else date.today()
+    start_d = end_d - timedelta(days=days - 1)
+    prev_end, prev_start = start_d - timedelta(days=1), start_d - timedelta(days=days)
+    cur = report(rows, since=start_d.isoformat(), until=end_d.isoformat(), top=None)
+    prev = report(rows, since=prev_start.isoformat(), until=prev_end.isoformat(), top=None)
+
+    def rate(rep):
+        return round((rep["counts"]["BLOCK"] + rep["counts"]["WARNING"]) / rep["total"], 4) if rep["total"] else None
+
+    cur_rate, prev_rate = rate(cur), rate(prev)
+    return {
+        "range": [start_d.isoformat(), end_d.isoformat()],
+        "prev_range": [prev_start.isoformat(), prev_end.isoformat()],
+        "current": cur, "previous": prev,
+        "delta": {d: cur["counts"][d] - prev["counts"][d] for d in ("BLOCK", "WARNING", "ALLOW")}
+                 | {"total": cur["total"] - prev["total"]},
+        "flag_rate": [cur_rate, prev_rate],
+        "by_department": _delta_rows(cur["by_department"], prev["by_department"])[:top],
+        "by_asset": _delta_rows(cur["by_asset"], prev["by_asset"])[:top],
+        "by_user": _delta_rows(cur["by_user"], prev["by_user"])[:top],
+        "new_assets": sorted({g["key"] for g in cur["by_asset"]} - {g["key"] for g in prev["by_asset"]}),
+    }
+
+
+def weekly_markdown(wk: dict) -> str:
+    """weekly_report() 결과를 보안팀 공유용 Markdown 으로."""
+    cur, prev, d = wk["current"], wk["previous"], wk["delta"]
+    sign = lambda v: f"{v:+d}"
+    pct = lambda v: "-" if v is None else f"{v * 100:.1f}%"
+    lines = ["# SecureLens 주간 보안 리포트",
+             f"- 이번 기간: {' ~ '.join(wk['range'])} / 지난 기간: {' ~ '.join(wk['prev_range'])}", "",
+             "| 구분 | 이번 | 지난 | 증감 |", "|---|---:|---:|---:|"]
+    for k, label in (("BLOCK", "차단"), ("WARNING", "경고"), ("ALLOW", "안전")):
+        lines.append(f"| {label} | {cur['counts'][k]} | {prev['counts'][k]} | {sign(d[k])} |")
+    lines.append(f"| 전체 | {cur['total']} | {prev['total']} | {sign(d['total'])} |")
+    lines.append(f"| 차단·경고 비율 | {pct(wk['flag_rate'][0])} | {pct(wk['flag_rate'][1])} | |")
+    lines.append("")
+
+    def table(title, rows, label, with_name=False):
+        if not rows:
+            return
+        lines.extend([f"## {title}", f"| {label} |{' 이름 |' if with_name else ''} 이번 | 지난 | 증감 |",
+                      f"|---|{'---|' if with_name else ''}---:|---:|---:|"])
+        for g in rows:
+            name = f" {g.get('name') or '-'} |" if with_name else ""
+            lines.append(f"| {g['key']} |{name} {g['now']} | {g['before']} | {sign(g['delta'])} |")
+        lines.append("")
+
+    table("부서별 차단·경고 증감", wk["by_department"], "부서")
+    table("자산별 차단·경고 증감", wk["by_asset"], "자산", with_name=True)
+    table("사용자별 차단·경고 증감", wk["by_user"], "사용자")
+    if wk["new_assets"]:
+        lines.append("## 이번 기간 처음 걸린 자산")
+        lines.extend(f"- {a}" for a in wk["new_assets"])
+        lines.append("")
+    if cur["repeat_attempts"]:
+        lines.append("## 같은 파일 반복 시도 (이번 기간)")
+        lines.extend(f"- {r['user_id']}: 파일 {r['sha256']}… {r['count']}회" for r in cur["repeat_attempts"])
+    return "\n".join(lines)
 
 
 def report_markdown(rep: dict) -> str:

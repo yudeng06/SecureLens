@@ -7,6 +7,7 @@ SecureLens - 이미지 변형 우회 기밀유출 탐지 PoC (Streamlit)
  - 그 외 직원 → 업로드 검사 화면만 (관리자 페이지는 메뉴에도 없고 실행되지도 않음)
 """
 import base64
+import datetime as dt
 import io
 import random
 import re
@@ -849,6 +850,52 @@ def page_audit():
                 st.rerun()
 
     audit_report(logs)
+    audit_weekly(logs)
+
+
+def audit_weekly(logs: list[dict]):
+    """주간 리포트 (10주차): 고른 기간 vs 직전 같은 길이 기간의 차단·경고 증감."""
+    with card("audit_weekly"):
+        ui.section("주간 보안 리포트", sub="이번 기간과 직전 같은 기간을 비교해 늘어난 부서·자산·사용자를 먼저 보여 줍니다")
+        a, b = st.columns(2)
+        end = a.date_input("기간 마지막 날", value=dt.date.today(), key="wk_end")
+        days = b.segmented_control("기간 길이", [7, 14, 30], default=7, key="wk_days",
+                                   format_func=lambda d: f"{d}일") or 7
+        wk = audit_log.weekly_report(end.isoformat(), days, rows=logs)
+        cur, d = wk["current"], wk["delta"]
+        ui.caption(f"이번 {' ~ '.join(wk['range'])}  vs  지난 {' ~ '.join(wk['prev_range'])}")
+        if not cur["total"] and not wk["previous"]["total"]:
+            ui.caption("두 기간 모두 기록된 판정이 없습니다.")
+            return
+        rate = lambda v: "-" if v is None else f"{v * 100:.1f}%"
+        ui.stats([("전체 판정", cur["total"], f"지난 기간 대비 {d['total']:+d}", ""),
+                  ("차단", cur["counts"]["BLOCK"], f"{d['BLOCK']:+d}", "bad"),
+                  ("경고", cur["counts"]["WARNING"], f"{d['WARNING']:+d}", "warn"),
+                  ("차단·경고 비율", rate(wk["flag_rate"][0]), f"지난 기간 {rate(wk['flag_rate'][1])}", "")])
+
+        def tbl(rows, label, with_name=False):
+            if not rows:
+                ui.caption("없음")
+                return
+            ui.table([label] + (["이름"] if with_name else []) + ["이번", "지난", "증감"], [
+                [f'<b class="m">{esc(g["key"])}</b>'] + ([esc(g.get("name") or "-")] if with_name else [])
+                + [f'<span class="m">{g["now"]}</span>', f'<span class="m">{g["before"]}</span>',
+                   f'<b class="m">{g["delta"]:+d}</b>']
+                for g in rows], num_cols=tuple(range(2 if with_name else 1, 5 if with_name else 4)))
+
+        c1, c2, c3 = st.columns(3)
+        for col, key, label, named in ((c1, "by_department", "부서", False), (c2, "by_asset", "자산", True),
+                                       (c3, "by_user", "사용자", False)):
+            with col:
+                ui.md(f'<div style="color:var(--sl-fg);font-weight:700;margin:6px 0">{label}별 차단·경고 증감</div>')
+                tbl(wk[key], label, named)
+        if wk["new_assets"]:
+            ui.msg("이번 기간 처음 걸린 자산: " + ", ".join(wk["new_assets"]), "warn")
+        l, r = st.columns([4, 1], vertical_alignment="center")
+        with l:
+            ui.caption("집계만 담습니다 (파일 원문 없음). API: GET /audit_weekly?end=YYYY-MM-DD&days=7&fmt=md")
+        r.download_button("주간 리포트 (MD)", audit_log.weekly_markdown(wk).encode("utf-8"),
+                          f"securelens_weekly_{wk['range'][1]}.md", "text/markdown", width="stretch")
 
 
 def audit_report(logs: list[dict]):

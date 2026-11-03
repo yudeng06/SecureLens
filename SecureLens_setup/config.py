@@ -44,7 +44,7 @@ OCR_LANG = "kor+eng"
 OCR_MAX_SIDE = 2400                 # OCR 전에 긴 변을 이 크기로 축소 (CPU 속도용)
 # 0°에서 글자가 거의 안 읽히면 아래 각도들로 다시 시도 (회전 이미지 대응)
 # ±15°·±30° 는 2026-10-05 추가: 살짝 기울인 캡처(15° 회전)가 OCR 실패 → CLIP 단독 판정으로 넘어가던 문제
-OCR_RETRY_ANGLES = [-15, 15, -30, 30, -45, 45, 90, -90, 180]
+OCR_RETRY_ANGLES = [-15, 15, 90, -90, 180]   # 10주차 OCR 경량화: 9각(±30·±45 포함) → 5각. calib 에서 OCR 시간 86%, 내용 보존 −0.002 (tools/ocr_speed.py)
 OCR_MIN_CHARS = 60                  # 신뢰도 가중 글자 수가 이보다 적으면 "읽기 실패"로 보고 재시도
 OCR_RETRY_GAMMA = 3.0               # 밝기 과다(글자 흐림) 이미지 재시도 시 감마 보정값 (>1 이면 어둡게)
 OCR_MIN_CONF = 50                  # Tesseract 단어 신뢰도(0~100) 이 값 미만은 버림
@@ -296,6 +296,7 @@ TABULAR_EXTENSIONS = {".csv", ".tsv", ".xlsx"}
 #  인감 글자에서 우리 회사명(한글·한문)이 읽히면 '회사명 일치', 다른 회사명이 읽히면 우리 인감이 아님.
 USE_SEAL = True
 SEAL_MIN_SAT = 70                   # 붉은 잉크로 볼 최소 채도 (0~255)
+SEAL_WEAK_SAT = 40                  # 10주차: 확실한 잉크 바로 옆이면 이 채도까지 잉크로 이어 붙임 (흐린·JPEG 인감 획 끊김 보정, 0=끔)
 SEAL_MIN_SIDE = 60                  # 인감 후보 최소 크기 (px, 원본 기준)
 SEAL_MIN_FILL = 0.55                # 덩어리 바깥선 안쪽이 상자에서 차지하는 비율 (원 ≈ 0.785, 붉은 테두리 상자는 낮음)
 SEAL_MAX_PER_IMAGE = 4
@@ -303,4 +304,4 @@ SEAL_OCR_LANG = "kor+chi_tra"
 SEAL_ASSET_MIN_AREA = 0.25          # 등록 이미지에서 인감이 이 비율 이상이면 '인감 자산'으로 봄
 COMPANY_NAMES_HANJA = ["韓光技術", "韓光"]   # 한빛테크 한문 등록 상호 (가상)
 SEAL_OCR_ANGLES = [0, -8, 8, -15, 15]   # 문서에 기울여 찍힌 인감 글자 읽기
-SEAL_MATCH_TH = 0.83                  # 인영 대조 기준: calib 음성(seal_eval + 기존 데이터셋) 인영 일치도 최댓값 0.807 + 0.02 (tools/eval_seal.py 가 계산)
+SEAL_MATCH_TH = 0.85                  # 인영 대조 기준: calib 음성(seal_eval + 기존 데이터셋) 인영 일치도 최댓값 + 0.02 (tools/eval_seal.py 가 계산; 9주차 0.807→0.83, 10주차 흐린 획 보정 후 0.835→0.85)
