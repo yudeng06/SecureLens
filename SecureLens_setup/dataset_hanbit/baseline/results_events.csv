@@ -154,7 +154,7 @@ EVT-0152,HB2021105,전략기획실,팀장,queries/positive/BP-07/BP-07__excerpt_
 EVT-0153,HB2017068,플랫폼개발팀,개발자,queries/positive/AP-07/AP-07__changevalue.txt,1,AP-07,극비,비허가,기타,easy,외부메일,차단,경고,차단,75.0,1.0,1.0,1.0,0.0,비허가,극비 자산 강한 매칭,AP-07,차단,5.0,3.0,2.0,0.0,0.0,1.0,
 EVT-0154,HB2023107,총무팀,팀원,queries/positive/CM-06/CM-06__screenshot.png,1,CM-06,기밀,비허가,캡처재촬영,medium,사내메신저,차단,차단,차단,75.0,1.0,0.7,1.0,0.6,비허가,,CM-06,차단,6.0,2.0,2.0,1.0,0.0,1.0,
 EVT-0155,HB2015022,마케팅팀,팀원,queries/positive/PR-01/PR-01__email_body.txt,1,PR-01,기밀,비허가,기타,medium,외부메신저,차단,경고,차단,60.0,1.0,0.7,1.0,0.0,비허가,,PR-01,차단,4.0,2.0,2.0,0.0,0.0,0.979,
-EVT-0156,HB2018025,경영지원팀,팀장,queries/positive/CONF-002/CONF-002__rotation.png,1,CONF-002,대외비,허가,회전,easy,사내메신저,안전,차단,경고,35.0,1.0,0.4,0.0,0.6,허가,,CONF-002,경고,3.0,1.0,0.0,1.0,0.0,1.0,
+EVT-0156,HB2018025,경영지원팀,팀장,queries/positive/CONF-002/CONF-002__rotation.png,1,CONF-002,대외비,허가,회전,easy,사내메신저,안전,차단,차단,61.7,0.987,0.7,0.5,0.6,부분허가(부서 불일치),,AP-01,차단,5.0,2.0,1.0,1.0,0.0,0.972,
 EVT-0157,HB2018047,경영지원팀,팀원,queries/positive/AP-03/AP-03__changevalue.docx,1,AP-03,기밀,비허가,기타,easy,사내메일,차단,경고,차단,60.0,1.0,0.7,1.0,0.0,비허가,,AP-03,차단,4.0,2.0,2.0,0.0,0.0,1.0,
 EVT-0158,HB2025076,영업2팀,팀원,queries/negative/hard/neg_center_visitor_map__rotation_15.png,0,,,,,hard,출력(프린트),안전,안전,안전,0.0,,,,,,,,안전,0.0,,,,,,
 EVT-0159,HB2023118,영업2팀,팀원,queries/negative/easy/neg_office_photo__photo_of_screen.jpg,0,,,,,easy,생성형AI 업로드,안전,안전,안전,0.0,,,,,,,,안전,0.0,,,,,,
