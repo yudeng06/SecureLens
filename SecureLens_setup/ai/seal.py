@@ -116,6 +116,21 @@ def _impression(q: np.ndarray, t: np.ndarray) -> float:
     return float(best)
 
 
+def partial_impression(image: Image.Image, t: np.ndarray) -> float | None:
+    """[11주차] 잘린 인감 대조: 업로드 전체를 인감 일부로 보고, 등록 인감 마스크 t 를 가운데 기준
+    여러 비율(SEAL_PARTIAL_SCALES)로 잘라 가장 잘 맞는 띠 일치도를 돌려준다. 잉크가 거의 없으면 None."""
+    q = ink_mask(normalize(image))
+    if q is None:
+        return None
+    best = 0.0
+    for f in config.SEAL_PARTIAL_SCALES:
+        c = int(_N * f)
+        o = (_N - c) // 2
+        tc = cv2.resize(t[o:o + c, o:o + c].astype(np.uint8) * 255, (_N, _N), interpolation=cv2.INTER_AREA) > 64
+        best = max(best, impression_score(q, tc))
+    return best
+
+
 # 어느 회사 인감에나 들어가는 글자 (각도 선택 기준). 회사명으로 고르면 우리 회사 쪽으로 판정이 쏠리므로 쓰지 않는다.
 COMMON_SEAL_CHARS = set("주식회사대표이사인株式會社代表理事印之")
 

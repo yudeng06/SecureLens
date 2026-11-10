@@ -43,7 +43,7 @@ Q-NEG-IMG-0085,,queries/negative/hard/neg_hbs320_public_banner__jpeg_q15.jpg,0,,
 Q-NEG-IMG-0086,,queries/negative/hard/neg_hbs320_public_banner__photo_of_screen.jpg,0,,neg_hbs320_public_banner+photo_of_screen,hard,calib,ALLOW,0.6012,0.7495,0.255,PR-02,False
 Q-NEG-IMG-0087,,queries/negative/hard/neg_hbs320_public_banner__rotation_15.png,0,,neg_hbs320_public_banner+rotation_15,hard,test,ALLOW,0.6255,0.7905,0.2407,AP-05,False
 Q-NEG-IMG-0088,,queries/negative/hard/neg_other_company_seal.png,0,,neg_other_company_seal,hard,test,ALLOW,0.8844,0.9979,0.6197,AP-05,False
-Q-NEG-IMG-0089,,queries/negative/hard/neg_other_company_seal__crop_center60.png,0,,neg_other_company_seal+crop_center60,hard,test,BLOCK,0.9729,0.9729,0.0,AP-05,False
+Q-NEG-IMG-0089,,queries/negative/hard/neg_other_company_seal__crop_center60.png,0,,neg_other_company_seal+crop_center60,hard,test,ALLOW,0.9729,0.9729,0.0,AP-05,False
 Q-NEG-IMG-0090,,queries/negative/hard/neg_other_company_seal__jpeg_q15.jpg,0,,neg_other_company_seal+jpeg_q15,hard,calib,ALLOW,0.8546,0.9539,0.623,AP-05,False
 Q-NEG-IMG-0091,,queries/negative/hard/neg_other_company_seal__photo_of_screen.jpg,0,,neg_other_company_seal+photo_of_screen,hard,calib,ALLOW,0.8455,0.9408,0.623,AP-05,False
 Q-NEG-IMG-0092,,queries/negative/hard/neg_other_company_seal__rotation_15.png,0,,neg_other_company_seal+rotation_15,hard,calib,ALLOW,0.9198,0.9791,0.7812,AP-05,False

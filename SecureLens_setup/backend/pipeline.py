@@ -342,6 +342,21 @@ def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None 
                 if aid in best_imp and best_imp[aid] < config.SEAL_MATCH_TH and c["decision"] != "ALLOW":
                     c["decision"] = "ALLOW"
                     c["score_method"] += f" → 인영 불일치 {best_imp[aid]:.2f} < {config.SEAL_MATCH_TH} (타사 인감)"
+        elif seal.red_mask(image).mean() >= config.SEAL_PARTIAL_MIN_RED:
+            # [11주차] 잘린 인감: 인감 단독으로 안 잡혔는데 이미지 대부분이 붉은 잉크 → 가운데만 자른 인감일 수 있음
+            #   (원 테두리가 끊겨 find_seals 가 못 잡음). 등록 인감도 같은 비율로 잘라 띠를 대조하고,
+            #   띠가 보이는데(≥ SEAL_PARTIAL_MIN_IMP) 어느 등록 인감과도 안 맞으면(< SEAL_MATCH_TH) 타사 인감 일부로 보고,
+            #   인감 자산 후보와 '그림만 비교한(CLIP 단독)' 다른 자산 후보를 ALLOW (인감 조각이 도면 등과 모양이 비슷한 것은 근거 아님).
+            #   띠가 안 보이는 크롭(모서리 등, < SEAL_PARTIAL_MIN_IMP)은 판단할 수 없으므로 판정을 그대로 둔다.
+            imps = {aid: seal.partial_impression(image, a["mask"]) for aid, a in _seal_assets().items()}
+            imps = {k: v for k, v in imps.items() if v is not None}
+            best = max(imps.values(), default=None)
+            if best is not None and config.SEAL_PARTIAL_MIN_IMP <= best < config.SEAL_MATCH_TH:
+                for c in candidates:
+                    aid = c["document_id"].split("#")[0]
+                    if c["decision"] != "ALLOW" and (aid in imps or c["ocr_similarity"] is None):
+                        c["decision"] = "ALLOW"
+                        c["score_method"] += f" → 잘린 인감 인영 불일치 {best:.2f} < {config.SEAL_MATCH_TH} (타사 인감 일부)"
         for sc in seal_cands:
             i = next((k for k, c in enumerate(candidates) if c["document_id"] == sc["document_id"]), None)
             if i is None:

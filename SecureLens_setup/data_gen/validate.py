@@ -216,6 +216,9 @@ def run_events():
         fp = ((df.label == 0) & (df[col] != "안전")).sum() / max((df.label == 0).sum(), 1)
         print(f"\n[{name}] 정답 일치 {agree:.1%} | 차단해야 할 것을 통과 {under:.1%} | 무관 파일 오탐 {fp:.1%}")
         print(pd.crosstab(df.desired, df[col]).reindex(index=order, columns=order, fill_value=0).to_string())
+    import json   # 11주차: v1.0 기준 점검(tools/v1_check.py)이 읽는 판정 시간 기록
+    (OUT / "timing_events.json").write_text(json.dumps(
+        {"mean_s": round(sum(times) / len(times), 3), "n": len(times), "reused": int(df.file.duplicated().sum())}), encoding="utf-8")
     print(f"\n판정 시간: 평균 {sum(times) / len(times):.2f}s (이미지 {df.file.str.endswith(('.png', '.jpg')).sum()}건 포함, "
           f"같은 파일 재사용 {df.file.duplicated().sum()}건)")
 
