@@ -478,6 +478,8 @@ def detect_file(data: bytes, file_name: str, user_id: str | None = None, channel
     if hit is not None:
         return hit
     text = document_parser.extract_text(data, file_name)
+    if not text.strip():  # 12주차: 글자 없는 문서(스캔 PDF 등)를 '안전'으로 조용히 통과시키지 않음
+        raise ValueError(document_parser.NO_TEXT_MSG)
     query_vec = text_embedding.embed_text(text)
 
     candidates = []

@@ -58,10 +58,18 @@ def _xlsx_text(data: bytes) -> str:
     return "\n".join(lines)
 
 
+UNREADABLE_MSG = ("파일을 열 수 없습니다 — 암호가 걸렸거나 손상된 파일일 수 있습니다. "
+                  "검사하지 못한 파일은 외부로 보내기 전에 보안팀 확인이 필요합니다.")
+NO_TEXT_MSG = ("문서에서 글자를 찾지 못했습니다 — 스캔본이나 이미지만 들어 있는 문서는 아직 검사하지 못합니다. "
+               "외부로 보내기 전에 보안팀 확인이 필요합니다.")
+
+
 def _pdf_text(data: bytes) -> str:
     from pypdf import PdfReader
 
     reader = PdfReader(io.BytesIO(data))
+    if reader.is_encrypted and not reader.decrypt(""):
+        raise ValueError("encrypted pdf")
     return "\n".join((p.extract_text() or "") for p in reader.pages).strip()
 
 
@@ -90,10 +98,13 @@ def extract_text(data: bytes, file_name: str) -> str:
     """파일 바이트 → 텍스트."""
     ext = Path(file_name).suffix.lower()
     file_type(file_name)  # 지원 형식 검사
-    if ext == ".docx":
-        return _docx_text(data)
-    if ext == ".xlsx":
-        return _xlsx_text(data)
-    if ext == ".pdf":
-        return _pdf_text(data)
+    try:
+        if ext == ".docx":
+            return _docx_text(data)
+        if ext == ".xlsx":
+            return _xlsx_text(data)
+        if ext == ".pdf":
+            return _pdf_text(data)
+    except Exception as e:  # 12주차: 암호 걸린 Office(OLE 컨테이너) · 암호 PDF · 손상 파일 → 화면 오류 대신 안내
+        raise ValueError(UNREADABLE_MSG) from e
     return _plain_text(data)

@@ -43,7 +43,38 @@ check("page_upload 하나로 통합, 옛 이미지/문서 업로드 함수 없�
 check("직원·관리자 메뉴에 '파일 업로드' 하나", src.count('title="파일 업로드"') == 2
       and 'title="이미지 업로드"' not in src and 'title="문서 업로드"' not in src)
 
-# ── 3. 실제 검사 (선택) ──
+# ── 3. 열 수 없는 문서 → 화면 오류 대신 안내 (ValueError) ──
+import io  # noqa: E402
+
+from pypdf import PdfWriter  # noqa: E402
+
+from ai import document_parser as dp  # noqa: E402
+
+
+def pdf_bytes(password=None):
+    w = PdfWriter()
+    w.add_blank_page(width=200, height=200)
+    if password:
+        w.encrypt(password)
+    b = io.BytesIO()
+    w.write(b)
+    return b.getvalue()
+
+
+def raises_msg(data, name, msg):
+    try:
+        dp.extract_text(data, name)
+    except ValueError as e:
+        return str(e) == msg
+    return False
+
+
+check("암호 걸린 Office 문서(OLE 컨테이너) → 안내", raises_msg(b"\xd0\xcf\x11\xe0" + b"0" * 600, "급여.docx", dp.UNREADABLE_MSG))
+check("손상된 엑셀 → 안내", raises_msg(b"not a zip", "명부.xlsx", dp.UNREADABLE_MSG))
+check("암호 걸린 PDF → 안내", raises_msg(pdf_bytes("pw1234"), "견적서.pdf", dp.UNREADABLE_MSG))
+check("글자 없는 PDF(스캔본 가정)는 텍스트 빈 값", dp.extract_text(pdf_bytes(), "scan.pdf").strip() == "")
+
+# ── 4. 실제 검사 (선택) ──
 if "--full" in sys.argv:
     import io
 
@@ -61,6 +92,11 @@ if "--full" in sys.argv:
         else:
             res = pipeline.detect_file(data, f.name, user_id="HB2017002")
         check(f"{f.suffix} → {kind} 경로로 검사, 등록 원본이라 차단", res["decision"] == "BLOCK", res["decision"])
+    try:
+        pipeline.detect_file(pdf_bytes(), "scan.pdf", user_id="HB2017002")
+        check("글자 없는 PDF → '안전'으로 통과시키지 않고 안내", False, "판정이 나옴")
+    except ValueError as e:
+        check("글자 없는 PDF → '안전'으로 통과시키지 않고 안내", str(e) == dp.NO_TEXT_MSG)
 
 print(f"\n{sum(results)}/{len(results)} 통과")
 sys.exit(0 if all(results) else 1)
