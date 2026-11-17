@@ -25,7 +25,7 @@ from PIL import Image
 
 import config
 from ai import clip_model, text_embedding
-from backend import audit_log, auth, image_transform, ollama_client, policy_settings, risk_engine
+from backend import audit_log, auth, image_transform, ollama_client, policy_settings, risk_engine, upload_router
 from backend.pipeline import detect, detect_file, register_document, register_file, register_public
 from database import chroma_manager as db
 from frontend import ui
@@ -965,62 +965,54 @@ def target_user(admin: bool, key: str) -> dict:
     return users[uid]
 
 
-def page_upload_image(admin: bool = False):
+def page_upload(admin: bool = False):
+    """12주차: 업로드 창 하나 — 확장자로 이미지 검사 / 문서 검사를 자동 분류 (backend/upload_router.py)."""
     p = "adm_" if admin else ""
     left, right = st.columns([1, 1.8], gap="medium")
-    with left, card(f"{p}emp_img_up"):
-        ui.page_header("이미지 업로드", "업로드한 이미지가 회사 기밀 자료와 유사한지 자동으로 검사합니다.")
-        who = target_user(admin, f"{p}who_img")
-        emp = st.file_uploader("이미지를 드래그하여 업로드하거나 클릭하여 선택하세요.", type=IMAGE_TYPES, key=f"{p}emp")
-        if st.button("검사하기", type="primary", disabled=emp is None, width="stretch"):
-            img = Image.open(emp).convert("RGB")
-            with ui.traffic_light("검사 중...") as tl:
-                st.session_state.update({
-                    f"{p}emp_result": detect(img, user_id=who["user_id"], file_name=emp.name, data=emp.getvalue(),
-                                             channel="관리자 업로드" if admin else "직원 업로드"),
-                    f"{p}emp_img": img, f"{p}emp_label": emp.name, f"{p}emp_user": who})
-                tl["decision"] = st.session_state[f"{p}emp_result"]["decision"]
+    with left, card(f"{p}emp_up"):
+        ui.page_header("파일 업로드", "이미지든 문서든 그대로 올리세요. 형식을 자동으로 구분해 회사 기밀 자료와 비교합니다.")
+        who = target_user(admin, f"{p}who_up")
+        up = st.file_uploader("파일을 드래그하여 업로드하거나 클릭하여 선택하세요.", type=upload_router.ALL_EXTS,
+                              key=f"{p}up")
+        kind = upload_router.kind_of(up.name) if up is not None else None
+        if up is not None:
+            ui.caption(f"자동 분류: {upload_router.label(kind)}")
+        if st.button("검사하기", type="primary", disabled=kind is None, width="stretch"):
+            channel = "관리자 업로드" if admin else "직원 업로드"
+            for k in ("emp_result", "file_result"):
+                st.session_state.pop(f"{p}{k}", None)
+            try:
+                with ui.traffic_light("검사 중...") as tl:
+                    if kind == "image":
+                        img = Image.open(up).convert("RGB")
+                        res = detect(img, user_id=who["user_id"], file_name=up.name, data=up.getvalue(), channel=channel)
+                        st.session_state.update({f"{p}emp_result": res, f"{p}emp_img": img,
+                                                 f"{p}emp_label": up.name, f"{p}emp_user": who})
+                    else:
+                        res = detect_file(up.getvalue(), up.name, user_id=who["user_id"], channel=channel)
+                        st.session_state.update({f"{p}file_result": res, f"{p}file_label": up.name,
+                                                 f"{p}file_user": who})
+                    tl["decision"] = res["decision"]
+                st.session_state[f"{p}up_kind"] = kind
+            except ValueError as e:
+                ui.msg(str(e), "bad")
+        ui.caption("지원 형식: 이미지(png · jpg 등) · 문서(Word · Excel · PDF · 코드 · 텍스트). "
+                   "압축 · 암호 · 한글(hwp) · 파워포인트는 아직 검사하지 않습니다.")
     with right:
-        if st.session_state.get(f"{p}emp_result"):
+        shown = st.session_state.get(f"{p}up_kind")
+        if shown == "image" and st.session_state.get(f"{p}emp_result"):
             show_image_result(st.session_state[f"{p}emp_result"], st.session_state[f"{p}emp_img"],
                               st.session_state[f"{p}emp_label"], user_label(st.session_state[f"{p}emp_user"]), admin,
                               f"{p}emp", sub="업로드한 이미지와 회사의 기밀자료를 비교한 결과입니다.")
-        else:
-            ui.empty("검사 결과가 여기에 표시됩니다.", "왼쪽에서 이미지를 올리고 '검사하기'를 누르세요.")
-
-
-def page_upload_file(admin: bool = False):
-    p = "adm_" if admin else ""
-    left, right = st.columns([1, 1.8], gap="medium")
-    with left, card(f"{p}emp_file_up"):
-        ui.page_header("문서 업로드", "첨부파일 안의 텍스트를 추출해 회사 기밀 문서와 비교합니다.")
-        who = target_user(admin, f"{p}who_file")
-        q_up = st.file_uploader("파일을 드래그하여 업로드하거나 클릭하여 선택하세요.", type=config.DOC_UPLOAD_TYPES,
-                                key=f"{p}f_detect")
-        if st.button("파일 검사", type="primary", disabled=q_up is None, width="stretch"):
-            try:
-                with ui.traffic_light("텍스트 추출 → 임베딩 → ChromaDB 검색 중...") as tl:
-                    st.session_state.update({
-                        f"{p}file_result": detect_file(q_up.getvalue(), q_up.name, user_id=who["user_id"],
-                                                       channel="관리자 업로드" if admin else "직원 업로드"),
-                        f"{p}file_label": q_up.name, f"{p}file_user": who})
-                    tl["decision"] = st.session_state[f"{p}file_result"]["decision"]
-            except ValueError as e:
-                ui.msg(str(e), "bad")
-    with right:
-        if st.session_state.get(f"{p}file_result"):
+        elif shown == "document" and st.session_state.get(f"{p}file_result"):
             show_file_result(st.session_state[f"{p}file_result"], st.session_state[f"{p}file_label"],
                              user_label(st.session_state[f"{p}file_user"]), admin, f"{p}file")
         else:
-            ui.empty("검사 결과가 여기에 표시됩니다.", "왼쪽에서 파일을 올리고 '파일 검사'를 누르세요.")
+            ui.empty("검사 결과가 여기에 표시됩니다.", "왼쪽에서 파일을 올리고 '검사하기'를 누르세요.")
 
 
-def page_admin_image():
-    page_upload_image(admin=True)
-
-
-def page_admin_file():
-    page_upload_file(admin=True)
+def page_admin_upload():
+    page_upload(admin=True)
 
 
 def page_guide():
@@ -1030,6 +1022,7 @@ def page_guide():
     with c1, card("guide_how"):
         ui.section("검사는 이렇게 진행됩니다")
         ui.md('<div class="sl-guide"><ul>'
+              "<li><b>업로드는 한 곳</b>: 이미지인지 문서인지 고를 필요 없이 '파일 업로드'에 올리면 형식을 보고 자동으로 나눠 검사합니다.</li>"
               "<li><b>이미지</b>: 그림 자체의 유사도(CLIP)와 이미지 속 글자(OCR)를 함께 비교합니다. "
               "회전·크롭·워터마크·밝기·노이즈·모니터 촬영도 보정해서 비교합니다.</li>"
               "<li><b>문서 파일</b>: 파일 안의 텍스트를 꺼내 의미와 문장 일치율을 비교합니다. (Word · Excel · PDF · 코드)</li>"
@@ -1064,16 +1057,14 @@ if admin:
         "policy": st.Page(page_policy, title="판단 정책 관리", icon=":material/policy:"),
         "test": st.Page(page_test, title="우회 탐지 테스트", icon=":material/science:"),
         "audit": st.Page(page_audit, title="감사 로그", icon=":material/receipt_long:"),
-        "image": st.Page(page_admin_image, title="이미지 업로드", icon=":material/image:"),
-        "file": st.Page(page_admin_file, title="문서 업로드", icon=":material/description:"),
+        "upload": st.Page(page_admin_upload, title="파일 업로드", icon=":material/upload_file:"),
     }
-    nav = st.navigation({"": [PAGES["dash"], PAGES["image"], PAGES["file"]],
+    nav = st.navigation({"": [PAGES["dash"], PAGES["upload"]],
                          "기밀자료": [PAGES["register"], PAGES["assets"], PAGES["public"]],
                          "정책 · 검증": [PAGES["policy"], PAGES["test"], PAGES["audit"]]})
 else:
     PAGES = {
-        "image": st.Page(page_upload_image, title="이미지 업로드", icon=":material/image:", default=True),
-        "file": st.Page(page_upload_file, title="문서 업로드", icon=":material/description:"),
+        "upload": st.Page(page_upload, title="파일 업로드", icon=":material/upload_file:", default=True),
         "guide": st.Page(page_guide, title="이용 가이드", icon=":material/help:"),
     }
     nav = st.navigation(list(PAGES.values()))
