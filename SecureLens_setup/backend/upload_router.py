@@ -32,6 +32,19 @@ def kind_of(file_name: str) -> str | None:
     return None
 
 
+def overall_decision(decisions: list[str | None]) -> str | None:
+    """여러 파일을 한 번에 올렸을 때 전체 판정 (신호등).
+    하나라도 차단 → 차단 / 차단 없이 경고가 있으면 → 경고 / 모두 안전 → 안전.
+    검사하지 못한 파일(None: 열 수 없음·글자 없음·지원 안 함)은 '안전'으로 넘기지 않고 경고로 본다."""
+    if not decisions:
+        return None
+    if "BLOCK" in decisions:
+        return "BLOCK"
+    if any(d != "ALLOW" for d in decisions):
+        return "WARNING"
+    return "ALLOW"
+
+
 def label(kind: str | None) -> str:
     return {"image": "이미지 검사 (CLIP + OCR + 인감)", "document": "문서 검사 (텍스트 추출 → 비교)"}.get(
         kind, "지원하지 않는 형식")

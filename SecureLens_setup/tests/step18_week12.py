@@ -43,6 +43,16 @@ check("page_upload 하나로 통합, 옛 이미지/문서 업로드 함수 없�
 check("직원·관리자 메뉴에 '파일 업로드' 하나", src.count('title="파일 업로드"') == 2
       and 'title="이미지 업로드"' not in src and 'title="문서 업로드"' not in src)
 
+check("업로드 창이 여러 파일을 한 번에 받음", "accept_multiple_files=True" in src)
+
+# ── 2-1. 여러 파일 전체 판정 (신호등) ──
+od = ur.overall_decision
+check("하나라도 차단 → 차단", od(["ALLOW", "BLOCK", "WARNING"]) == "BLOCK" and od(["BLOCK"]) == "BLOCK")
+check("차단 없이 경고 있음 → 경고", od(["ALLOW", "WARNING", "ALLOW"]) == "WARNING")
+check("모두 안전 → 안전", od(["ALLOW", "ALLOW"]) == "ALLOW")
+check("검사 못 한 파일은 안전으로 넘기지 않음 → 경고", od(["ALLOW", None]) == "WARNING" and od([None, "BLOCK"]) == "BLOCK")
+check("파일 없음 → 판정 없음", od([]) is None)
+
 # ── 3. 열 수 없는 문서 → 화면 오류 대신 안내 (ValueError) ──
 import io  # noqa: E402
 

@@ -265,9 +265,15 @@ def traffic_light(text: str):
     """with ui.traffic_light("검사 중...") as tl: r = detect(...); tl["decision"] = r["decision"]
     decision 을 넣지 않으면 (등록 등) 끝나는 즉시 닫힌다."""
     box = st.empty()
-    box.html(f'<div class="sl-tl wait">{_lights()}<div class="sl-tl-msg">{esc(text)}</div>'
-             '<div class="sl-tl-dots"><span></span><span></span><span></span></div></div>')
-    tl: dict = {}
+
+    def show_wait(msg: str):
+        box.html(f'<div class="sl-tl wait">{_lights()}<div class="sl-tl-msg">{esc(msg)}</div>'
+                 '<div class="sl-tl-dots"><span></span><span></span><span></span></div></div>')
+
+    show_wait(text)
+    # tl["progress"]("검사 중... (2/3) a.docx") 로 대기 문구를 바꿀 수 있다 (여러 파일 검사)
+    # tl["summary"] 를 넣으면 결과 화면에 한 줄 더 보여 준다 (예: "3개 파일 · 차단 1 · 경고 1 · 안전 1")
+    tl: dict = {"progress": show_wait}
     try:
         yield tl
     finally:
@@ -276,8 +282,9 @@ def traffic_light(text: str):
             box.empty()
         else:
             color, label = TL_RESULT[decision]
+            summary = f'<div class="sl-tl-sub">{esc(tl["summary"])}</div>' if tl.get("summary") else ""
             box.html(f'<label class="sl-tl-wrap"><input type="checkbox"><div class="sl-tl done">{_lights(color)}'
-                     f'<div class="sl-tl-msg">{label} · {esc(DECISION[decision][2])}</div>'
+                     f'<div class="sl-tl-msg">{label} · {esc(DECISION[decision][2])}</div>{summary}'
                      '<div class="sl-tl-sub">클릭하면 바로 결과를 볼 수 있습니다</div></div></label>')
 
 

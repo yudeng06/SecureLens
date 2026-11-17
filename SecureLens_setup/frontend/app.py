@@ -965,50 +965,111 @@ def target_user(admin: bool, key: str) -> dict:
     return users[uid]
 
 
+TL_ICON = {"BLOCK": "🔴", "WARNING": "🟡", "ALLOW": "🟢", None: "⚪"}
+
+
+def scan_one(up, kind: str | None, who: dict, channel: str) -> dict:
+    """파일 하나 검사 → 결과 묶음. 검사하지 못하면 decision=None + error 문구 (전체 판정에서는 경고로 셈)."""
+    item = {"name": up.name, "kind": kind, "result": None, "img": None, "error": None}
+    if kind is None:
+        item["error"] = "지원하지 않는 형식이라 검사하지 않았습니다."
+        return item
+    try:
+        if kind == "image":
+            img = Image.open(up).convert("RGB")
+            item.update(img=img, result=detect(img, user_id=who["user_id"], file_name=up.name, data=up.getvalue(),
+                                               channel=channel))
+        else:
+            item["result"] = detect_file(up.getvalue(), up.name, user_id=who["user_id"], channel=channel)
+    except ValueError as e:  # 열 수 없는 문서 · 글자 없는 문서 (document_parser 안내 문구)
+        item["error"] = str(e)
+    except Exception:  # 손상된 이미지 등
+        item["error"] = "파일을 열 수 없어 검사하지 못했습니다. 보안팀에 확인을 요청하세요."
+    return item
+
+
+def item_decision(item: dict) -> str | None:
+    return item["result"]["decision"] if item["result"] else None
+
+
+def scan_summary(items: list[dict]) -> str:
+    ds = [item_decision(i) for i in items]
+    parts = [f"{label} {ds.count(d)}" for d, label in (("BLOCK", "차단"), ("WARNING", "경고"), ("ALLOW", "안전"),
+                                                       (None, "검사 못 함")) if ds.count(d)]
+    return f"{len(items)}개 파일 · " + " · ".join(parts)
+
+
+def show_item(item: dict, uploader: str, admin: bool, key: str):
+    if item["error"]:
+        with card(f"{key}_err"):
+            ui.section("검사 결과", sub=item["name"])
+            ui.msg(item["error"], "warn")
+            ui.caption("검사하지 못한 파일은 '안전'으로 보지 않고 전체 판정에서 경고로 셉니다.")
+    elif item["kind"] == "image":
+        show_image_result(item["result"], item["img"], item["name"], uploader, admin, key,
+                          sub="업로드한 이미지와 회사의 기밀자료를 비교한 결과입니다.")
+    else:
+        show_file_result(item["result"], item["name"], uploader, admin, key)
+
+
 def page_upload(admin: bool = False):
-    """12주차: 업로드 창 하나 — 확장자로 이미지 검사 / 문서 검사를 자동 분류 (backend/upload_router.py)."""
+    """12주차: 업로드 창 하나 — 확장자로 이미지 검사 / 문서 검사를 자동 분류 (backend/upload_router.py).
+    여러 파일(이미지·문서 섞어도 됨)을 한 번에 올리면 각각 검사하고, 신호등은 전체 판정
+    (하나라도 차단 → 차단 / 경고 있으면 → 경고 / 모두 안전 → 안전), 오른쪽 결과는 파일별 탭으로 본다."""
     p = "adm_" if admin else ""
     left, right = st.columns([1, 1.8], gap="medium")
     with left, card(f"{p}emp_up"):
-        ui.page_header("파일 업로드", "이미지든 문서든 그대로 올리세요. 형식을 자동으로 구분해 회사 기밀 자료와 비교합니다.")
+        ui.page_header("파일 업로드", "이미지든 문서든 그대로 올리세요. 여러 파일을 한 번에 올려도 형식을 자동으로 구분해 "
+                                    "회사 기밀 자료와 비교합니다.")
         who = target_user(admin, f"{p}who_up")
-        up = st.file_uploader("파일을 드래그하여 업로드하거나 클릭하여 선택하세요.", type=upload_router.ALL_EXTS,
-                              key=f"{p}up")
-        kind = upload_router.kind_of(up.name) if up is not None else None
-        if up is not None:
-            ui.caption(f"자동 분류: {upload_router.label(kind)}")
-        if st.button("검사하기", type="primary", disabled=kind is None, width="stretch"):
+        ups = st.file_uploader("파일을 드래그하여 업로드하거나 클릭하여 선택하세요. (여러 개 가능)",
+                               type=upload_router.ALL_EXTS, accept_multiple_files=True, key=f"{p}up") or []
+        kinds = [upload_router.kind_of(u.name) for u in ups]
+        if ups:
+            ui.caption("자동 분류: " + " · ".join(f"{u.name} → {'이미지' if k == 'image' else '문서' if k else '지원 안 함'}"
+                                                for u, k in zip(ups, kinds)))
+        if st.button("검사하기", type="primary", disabled=not any(kinds), width="stretch"):
             channel = "관리자 업로드" if admin else "직원 업로드"
-            for k in ("emp_result", "file_result"):
-                st.session_state.pop(f"{p}{k}", None)
-            try:
-                with ui.traffic_light("검사 중...") as tl:
-                    if kind == "image":
-                        img = Image.open(up).convert("RGB")
-                        res = detect(img, user_id=who["user_id"], file_name=up.name, data=up.getvalue(), channel=channel)
-                        st.session_state.update({f"{p}emp_result": res, f"{p}emp_img": img,
-                                                 f"{p}emp_label": up.name, f"{p}emp_user": who})
-                    else:
-                        res = detect_file(up.getvalue(), up.name, user_id=who["user_id"], channel=channel)
-                        st.session_state.update({f"{p}file_result": res, f"{p}file_label": up.name,
-                                                 f"{p}file_user": who})
-                    tl["decision"] = res["decision"]
-                st.session_state[f"{p}up_kind"] = kind
-            except ValueError as e:
-                ui.msg(str(e), "bad")
+            st.session_state.pop(f"{p}up_items", None)
+            items = []
+            with ui.traffic_light("검사 중...") as tl:
+                for n, (up, kind) in enumerate(zip(ups, kinds), 1):
+                    if len(ups) > 1:
+                        tl["progress"](f"검사 중... ({n}/{len(ups)}) {up.name}")
+                    items.append(scan_one(up, kind, who, channel))
+                tl["decision"] = upload_router.overall_decision([item_decision(i) for i in items])
+                if len(items) > 1:
+                    tl["summary"] = scan_summary(items)
+            st.session_state.update({f"{p}up_items": items, f"{p}up_user": who})
         ui.caption("지원 형식: 이미지(png · jpg 등) · 문서(Word · Excel · PDF · 코드 · 텍스트). "
                    "압축 · 암호 · 한글(hwp) · 파워포인트는 아직 검사하지 않습니다.")
     with right:
-        shown = st.session_state.get(f"{p}up_kind")
-        if shown == "image" and st.session_state.get(f"{p}emp_result"):
-            show_image_result(st.session_state[f"{p}emp_result"], st.session_state[f"{p}emp_img"],
-                              st.session_state[f"{p}emp_label"], user_label(st.session_state[f"{p}emp_user"]), admin,
-                              f"{p}emp", sub="업로드한 이미지와 회사의 기밀자료를 비교한 결과입니다.")
-        elif shown == "document" and st.session_state.get(f"{p}file_result"):
-            show_file_result(st.session_state[f"{p}file_result"], st.session_state[f"{p}file_label"],
-                             user_label(st.session_state[f"{p}file_user"]), admin, f"{p}file")
-        else:
+        items = st.session_state.get(f"{p}up_items")
+        if not items:
             ui.empty("검사 결과가 여기에 표시됩니다.", "왼쪽에서 파일을 올리고 '검사하기'를 누르세요.")
+            return
+        uploader = user_label(st.session_state[f"{p}up_user"])
+        if len(items) == 1:
+            show_item(items[0], uploader, admin, f"{p}r0")
+            return
+        overall = upload_router.overall_decision([item_decision(i) for i in items])
+        with card(f"{p}up_overall"):
+            c1, c2 = st.columns([1.7, 1], vertical_alignment="center")
+            with c1:
+                ui.section("전체 판정", sub=scan_summary(items))
+                ui.caption("하나라도 차단이면 차단, 차단 없이 경고가 있으면 경고, 모두 안전이면 안전입니다. "
+                           "검사하지 못한 파일은 경고로 셉니다.")
+            with c2:
+                ui.verdict(overall, None, None)
+            ui.table(["#", "파일", "형식", "판정"], [
+                [str(n), esc(i["name"]), "이미지" if i["kind"] == "image" else "문서",
+                 ui.decision_pill(item_decision(i), ui.DECISION[item_decision(i)][3]) if i["result"]
+                 else ui.pill("검사 못 함", "warn")]
+                for n, i in enumerate(items, 1)])
+        tabs = st.tabs([f"{TL_ICON[item_decision(i)]} {i['name']}" for i in items])
+        for n, (tab, item) in enumerate(zip(tabs, items)):
+            with tab:
+                show_item(item, uploader, admin, f"{p}r{n}")
 
 
 def page_admin_upload():
