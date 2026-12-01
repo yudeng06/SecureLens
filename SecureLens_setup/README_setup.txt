@@ -1,24 +1,10 @@
-# SecureLens setup
+SecureLens 설치 메모 (1주차 초기 메모 → 최신 안내로 교체)
 
-## 1. Folder structure
-backend/      FastAPI backend
-frontend/     Streamlit UI
-ai/           CLIP / OCR / Text Embedding logic
-database/     ChromaDB related code
-dataset/      test data
-tests/        test code
+설치·실행 방법은 아래 두 문서를 보세요.
+  - ../README.md            : 프로젝트 개요, 핵심 결과, 빠른 시작 (Windows · macOS)
+  - README_PoC.md           : 단계별 실행(tests/step3 ~ step18), 기술 상세, 주차별 개발 기록
 
-## 2. Install
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-
-## 3. OCR note
-pytesseract is the Python wrapper. The Tesseract OCR engine itself must also be installed on the operating system.
-
-## 4. Ollama
-Ollama is treated as the local LLM/API environment. CLIP, OCR and Text Embedding are handled by Python-side components unless the team later changes the architecture.
-
-## 5. Metadata
-metadata.csv contains the planned experimental dataset records. The security_level values 1/2/3 are project test values, not real company security classifications.
+알아 둘 점
+  - OCR: pytesseract는 파이썬 연결 도구일 뿐이라, Tesseract OCR 엔진(한국어 kor 포함)을 OS에 따로 설치해야 합니다.
+  - Ollama(llama3): 판정에는 관여하지 않고, 관리자용 설명문만 만듭니다. 설치하지 않아도 탐지·판정은 동작합니다.
+  - 보안 등급 1/2/3 등 모든 데이터 값은 프로젝트 테스트용이며, 실제 회사 분류 체계가 아닙니다.
