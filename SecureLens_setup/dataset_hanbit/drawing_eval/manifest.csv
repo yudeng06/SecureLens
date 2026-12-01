@@ -1,0 +1,136 @@
+﻿query_id,file,label,original_id,title,ratio,position,split
+DRW-001,drawing_eval/queries/BP-05__crop25_tl.png,1,BP-05,이천센터 2단계 자동화 설비 배치도,0.25,왼쪽위,calib
+DRW-002,drawing_eval/queries/BP-05__crop25_tr.png,1,BP-05,이천센터 2단계 자동화 설비 배치도,0.25,오른쪽위,test
+DRW-003,drawing_eval/queries/BP-05__crop25_bl.png,1,BP-05,이천센터 2단계 자동화 설비 배치도,0.25,왼쪽아래,test
+DRW-004,drawing_eval/queries/BP-05__crop25_br.png,1,BP-05,이천센터 2단계 자동화 설비 배치도,0.25,오른쪽아래,calib
+DRW-005,drawing_eval/queries/BP-05__crop25_c.png,1,BP-05,이천센터 2단계 자동화 설비 배치도,0.25,가운데,calib
+DRW-006,drawing_eval/queries/BP-05__crop40_tl.png,1,BP-05,이천센터 2단계 자동화 설비 배치도,0.4,왼쪽위,calib
+DRW-007,drawing_eval/queries/BP-05__crop40_tr.png,1,BP-05,이천센터 2단계 자동화 설비 배치도,0.4,오른쪽위,test
+DRW-008,drawing_eval/queries/BP-05__crop40_bl.png,1,BP-05,이천센터 2단계 자동화 설비 배치도,0.4,왼쪽아래,test
+DRW-009,drawing_eval/queries/BP-05__crop40_br.png,1,BP-05,이천센터 2단계 자동화 설비 배치도,0.4,오른쪽아래,calib
+DRW-010,drawing_eval/queries/BP-05__crop40_c.png,1,BP-05,이천센터 2단계 자동화 설비 배치도,0.4,가운데,calib
+DRW-011,drawing_eval/queries/BP-05__crop60_tl.png,1,BP-05,이천센터 2단계 자동화 설비 배치도,0.6,왼쪽위,calib
+DRW-012,drawing_eval/queries/BP-05__crop60_tr.png,1,BP-05,이천센터 2단계 자동화 설비 배치도,0.6,오른쪽위,test
+DRW-013,drawing_eval/queries/BP-05__crop60_bl.png,1,BP-05,이천센터 2단계 자동화 설비 배치도,0.6,왼쪽아래,test
+DRW-014,drawing_eval/queries/BP-05__crop60_br.png,1,BP-05,이천센터 2단계 자동화 설비 배치도,0.6,오른쪽아래,calib
+DRW-015,drawing_eval/queries/BP-05__crop60_c.png,1,BP-05,이천센터 2단계 자동화 설비 배치도,0.6,가운데,calib
+DRW-016,drawing_eval/queries/PR-02__crop25_tl.png,1,PR-02,제안 시스템 아키텍처 구성도,0.25,왼쪽위,calib
+DRW-017,drawing_eval/queries/PR-02__crop25_tr.png,1,PR-02,제안 시스템 아키텍처 구성도,0.25,오른쪽위,test
+DRW-018,drawing_eval/queries/PR-02__crop25_bl.png,1,PR-02,제안 시스템 아키텍처 구성도,0.25,왼쪽아래,test
+DRW-019,drawing_eval/queries/PR-02__crop25_br.png,1,PR-02,제안 시스템 아키텍처 구성도,0.25,오른쪽아래,calib
+DRW-020,drawing_eval/queries/PR-02__crop25_c.png,1,PR-02,제안 시스템 아키텍처 구성도,0.25,가운데,calib
+DRW-021,drawing_eval/queries/PR-02__crop40_tl.png,1,PR-02,제안 시스템 아키텍처 구성도,0.4,왼쪽위,calib
+DRW-022,drawing_eval/queries/PR-02__crop40_tr.png,1,PR-02,제안 시스템 아키텍처 구성도,0.4,오른쪽위,test
+DRW-023,drawing_eval/queries/PR-02__crop40_bl.png,1,PR-02,제안 시스템 아키텍처 구성도,0.4,왼쪽아래,test
+DRW-024,drawing_eval/queries/PR-02__crop40_br.png,1,PR-02,제안 시스템 아키텍처 구성도,0.4,오른쪽아래,calib
+DRW-025,drawing_eval/queries/PR-02__crop40_c.png,1,PR-02,제안 시스템 아키텍처 구성도,0.4,가운데,calib
+DRW-026,drawing_eval/queries/PR-02__crop60_tl.png,1,PR-02,제안 시스템 아키텍처 구성도,0.6,왼쪽위,calib
+DRW-027,drawing_eval/queries/PR-02__crop60_tr.png,1,PR-02,제안 시스템 아키텍처 구성도,0.6,오른쪽위,test
+DRW-028,drawing_eval/queries/PR-02__crop60_bl.png,1,PR-02,제안 시스템 아키텍처 구성도,0.6,왼쪽아래,test
+DRW-029,drawing_eval/queries/PR-02__crop60_br.png,1,PR-02,제안 시스템 아키텍처 구성도,0.6,오른쪽아래,calib
+DRW-030,drawing_eval/queries/PR-02__crop60_c.png,1,PR-02,제안 시스템 아키텍처 구성도,0.6,가운데,calib
+DRW-031,drawing_eval/queries/PR-03__crop25_tl.png,1,PR-03,네트워크/인프라 배치도,0.25,왼쪽위,calib
+DRW-032,drawing_eval/queries/PR-03__crop25_tr.png,1,PR-03,네트워크/인프라 배치도,0.25,오른쪽위,test
+DRW-033,drawing_eval/queries/PR-03__crop25_bl.png,1,PR-03,네트워크/인프라 배치도,0.25,왼쪽아래,test
+DRW-034,drawing_eval/queries/PR-03__crop25_br.png,1,PR-03,네트워크/인프라 배치도,0.25,오른쪽아래,calib
+DRW-035,drawing_eval/queries/PR-03__crop25_c.png,1,PR-03,네트워크/인프라 배치도,0.25,가운데,calib
+DRW-036,drawing_eval/queries/PR-03__crop40_tl.png,1,PR-03,네트워크/인프라 배치도,0.4,왼쪽위,calib
+DRW-037,drawing_eval/queries/PR-03__crop40_tr.png,1,PR-03,네트워크/인프라 배치도,0.4,오른쪽위,test
+DRW-038,drawing_eval/queries/PR-03__crop40_bl.png,1,PR-03,네트워크/인프라 배치도,0.4,왼쪽아래,test
+DRW-039,drawing_eval/queries/PR-03__crop40_br.png,1,PR-03,네트워크/인프라 배치도,0.4,오른쪽아래,calib
+DRW-040,drawing_eval/queries/PR-03__crop40_c.png,1,PR-03,네트워크/인프라 배치도,0.4,가운데,calib
+DRW-041,drawing_eval/queries/PR-03__crop60_tl.png,1,PR-03,네트워크/인프라 배치도,0.6,왼쪽위,calib
+DRW-042,drawing_eval/queries/PR-03__crop60_tr.png,1,PR-03,네트워크/인프라 배치도,0.6,오른쪽위,test
+DRW-043,drawing_eval/queries/PR-03__crop60_bl.png,1,PR-03,네트워크/인프라 배치도,0.6,왼쪽아래,test
+DRW-044,drawing_eval/queries/PR-03__crop60_br.png,1,PR-03,네트워크/인프라 배치도,0.6,오른쪽아래,calib
+DRW-045,drawing_eval/queries/PR-03__crop60_c.png,1,PR-03,네트워크/인프라 배치도,0.6,가운데,calib
+DRW-046,drawing_eval/queries/PR-09__crop25_tl.png,1,PR-09,HBS-320 메인 PCB 부품 배치도,0.25,왼쪽위,calib
+DRW-047,drawing_eval/queries/PR-09__crop25_tr.png,1,PR-09,HBS-320 메인 PCB 부품 배치도,0.25,오른쪽위,test
+DRW-048,drawing_eval/queries/PR-09__crop25_bl.png,1,PR-09,HBS-320 메인 PCB 부품 배치도,0.25,왼쪽아래,test
+DRW-049,drawing_eval/queries/PR-09__crop25_br.png,1,PR-09,HBS-320 메인 PCB 부품 배치도,0.25,오른쪽아래,calib
+DRW-050,drawing_eval/queries/PR-09__crop25_c.png,1,PR-09,HBS-320 메인 PCB 부품 배치도,0.25,가운데,calib
+DRW-051,drawing_eval/queries/PR-09__crop40_tl.png,1,PR-09,HBS-320 메인 PCB 부품 배치도,0.4,왼쪽위,calib
+DRW-052,drawing_eval/queries/PR-09__crop40_tr.png,1,PR-09,HBS-320 메인 PCB 부품 배치도,0.4,오른쪽위,test
+DRW-053,drawing_eval/queries/PR-09__crop40_bl.png,1,PR-09,HBS-320 메인 PCB 부품 배치도,0.4,왼쪽아래,test
+DRW-054,drawing_eval/queries/PR-09__crop40_br.png,1,PR-09,HBS-320 메인 PCB 부품 배치도,0.4,오른쪽아래,calib
+DRW-055,drawing_eval/queries/PR-09__crop40_c.png,1,PR-09,HBS-320 메인 PCB 부품 배치도,0.4,가운데,calib
+DRW-056,drawing_eval/queries/PR-09__crop60_tl.png,1,PR-09,HBS-320 메인 PCB 부품 배치도,0.6,왼쪽위,calib
+DRW-057,drawing_eval/queries/PR-09__crop60_tr.png,1,PR-09,HBS-320 메인 PCB 부품 배치도,0.6,오른쪽위,test
+DRW-058,drawing_eval/queries/PR-09__crop60_bl.png,1,PR-09,HBS-320 메인 PCB 부품 배치도,0.6,왼쪽아래,test
+DRW-059,drawing_eval/queries/PR-09__crop60_br.png,1,PR-09,HBS-320 메인 PCB 부품 배치도,0.6,오른쪽아래,calib
+DRW-060,drawing_eval/queries/PR-09__crop60_c.png,1,PR-09,HBS-320 메인 PCB 부품 배치도,0.6,가운데,calib
+DRW-061,drawing_eval/queries/PR-10__crop25_tl.png,1,PR-10,특허 출원 도면 (독자 기술 시각화),0.25,왼쪽위,calib
+DRW-062,drawing_eval/queries/PR-10__crop25_tr.png,1,PR-10,특허 출원 도면 (독자 기술 시각화),0.25,오른쪽위,test
+DRW-063,drawing_eval/queries/PR-10__crop25_bl.png,1,PR-10,특허 출원 도면 (독자 기술 시각화),0.25,왼쪽아래,test
+DRW-064,drawing_eval/queries/PR-10__crop25_br.png,1,PR-10,특허 출원 도면 (독자 기술 시각화),0.25,오른쪽아래,calib
+DRW-065,drawing_eval/queries/PR-10__crop25_c.png,1,PR-10,특허 출원 도면 (독자 기술 시각화),0.25,가운데,calib
+DRW-066,drawing_eval/queries/PR-10__crop40_tl.png,1,PR-10,특허 출원 도면 (독자 기술 시각화),0.4,왼쪽위,calib
+DRW-067,drawing_eval/queries/PR-10__crop40_tr.png,1,PR-10,특허 출원 도면 (독자 기술 시각화),0.4,오른쪽위,test
+DRW-068,drawing_eval/queries/PR-10__crop40_bl.png,1,PR-10,특허 출원 도면 (독자 기술 시각화),0.4,왼쪽아래,test
+DRW-069,drawing_eval/queries/PR-10__crop40_br.png,1,PR-10,특허 출원 도면 (독자 기술 시각화),0.4,오른쪽아래,calib
+DRW-070,drawing_eval/queries/PR-10__crop40_c.png,1,PR-10,특허 출원 도면 (독자 기술 시각화),0.4,가운데,calib
+DRW-071,drawing_eval/queries/PR-10__crop60_tl.png,1,PR-10,특허 출원 도면 (독자 기술 시각화),0.6,왼쪽위,calib
+DRW-072,drawing_eval/queries/PR-10__crop60_tr.png,1,PR-10,특허 출원 도면 (독자 기술 시각화),0.6,오른쪽위,test
+DRW-073,drawing_eval/queries/PR-10__crop60_bl.png,1,PR-10,특허 출원 도면 (독자 기술 시각화),0.6,왼쪽아래,test
+DRW-074,drawing_eval/queries/PR-10__crop60_br.png,1,PR-10,특허 출원 도면 (독자 기술 시각화),0.6,오른쪽아래,calib
+DRW-075,drawing_eval/queries/PR-10__crop60_c.png,1,PR-10,특허 출원 도면 (독자 기술 시각화),0.6,가운데,calib
+DRW-076,drawing_eval/queries/AP-10__crop25_tl.png,1,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),0.25,왼쪽위,calib
+DRW-077,drawing_eval/queries/AP-10__crop25_tr.png,1,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),0.25,오른쪽위,test
+DRW-078,drawing_eval/queries/AP-10__crop25_bl.png,1,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),0.25,왼쪽아래,test
+DRW-079,drawing_eval/queries/AP-10__crop25_br.png,1,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),0.25,오른쪽아래,calib
+DRW-080,drawing_eval/queries/AP-10__crop25_c.png,1,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),0.25,가운데,calib
+DRW-081,drawing_eval/queries/AP-10__crop40_tl.png,1,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),0.4,왼쪽위,calib
+DRW-082,drawing_eval/queries/AP-10__crop40_tr.png,1,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),0.4,오른쪽위,test
+DRW-083,drawing_eval/queries/AP-10__crop40_bl.png,1,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),0.4,왼쪽아래,test
+DRW-084,drawing_eval/queries/AP-10__crop40_br.png,1,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),0.4,오른쪽아래,calib
+DRW-085,drawing_eval/queries/AP-10__crop40_c.png,1,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),0.4,가운데,calib
+DRW-086,drawing_eval/queries/AP-10__crop60_tl.png,1,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),0.6,왼쪽위,calib
+DRW-087,drawing_eval/queries/AP-10__crop60_tr.png,1,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),0.6,오른쪽위,test
+DRW-088,drawing_eval/queries/AP-10__crop60_bl.png,1,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),0.6,왼쪽아래,test
+DRW-089,drawing_eval/queries/AP-10__crop60_br.png,1,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),0.6,오른쪽아래,calib
+DRW-090,drawing_eval/queries/AP-10__crop60_c.png,1,AP-10,GPU 서버 랙 실장도 (구매 기술 사양 도면),0.6,가운데,calib
+DRW-091,drawing_eval/queries/CONF-001__crop25_tl.png,1,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,0.25,왼쪽위,calib
+DRW-092,drawing_eval/queries/CONF-001__crop25_tr.png,1,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,0.25,오른쪽위,test
+DRW-093,drawing_eval/queries/CONF-001__crop25_bl.png,1,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,0.25,왼쪽아래,test
+DRW-094,drawing_eval/queries/CONF-001__crop25_br.png,1,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,0.25,오른쪽아래,calib
+DRW-095,drawing_eval/queries/CONF-001__crop25_c.png,1,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,0.25,가운데,calib
+DRW-096,drawing_eval/queries/CONF-001__crop40_tl.png,1,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,0.4,왼쪽위,calib
+DRW-097,drawing_eval/queries/CONF-001__crop40_tr.png,1,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,0.4,오른쪽위,test
+DRW-098,drawing_eval/queries/CONF-001__crop40_bl.png,1,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,0.4,왼쪽아래,test
+DRW-099,drawing_eval/queries/CONF-001__crop40_br.png,1,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,0.4,오른쪽아래,calib
+DRW-100,drawing_eval/queries/CONF-001__crop40_c.png,1,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,0.4,가운데,calib
+DRW-101,drawing_eval/queries/CONF-001__crop60_tl.png,1,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,0.6,왼쪽위,calib
+DRW-102,drawing_eval/queries/CONF-001__crop60_tr.png,1,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,0.6,오른쪽위,test
+DRW-103,drawing_eval/queries/CONF-001__crop60_bl.png,1,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,0.6,왼쪽아래,test
+DRW-104,drawing_eval/queries/CONF-001__crop60_br.png,1,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,0.6,오른쪽아래,calib
+DRW-105,drawing_eval/queries/CONF-001__crop60_c.png,1,CONF-001,HBS-320 무선 핸드헬드 바코드 스캐너 하우징 도면,0.6,가운데,calib
+DRW-106,drawing_eval/queries/NEG__visitor_map__crop25_tl.png,0,,visitor_map,0.25,왼쪽위,calib
+DRW-107,drawing_eval/queries/NEG__visitor_map__crop25_tr.png,0,,visitor_map,0.25,오른쪽위,test
+DRW-108,drawing_eval/queries/NEG__visitor_map__crop25_bl.png,0,,visitor_map,0.25,왼쪽아래,test
+DRW-109,drawing_eval/queries/NEG__visitor_map__crop25_br.png,0,,visitor_map,0.25,오른쪽아래,calib
+DRW-110,drawing_eval/queries/NEG__visitor_map__crop25_c.png,0,,visitor_map,0.25,가운데,calib
+DRW-111,drawing_eval/queries/NEG__visitor_map__crop40_tl.png,0,,visitor_map,0.4,왼쪽위,calib
+DRW-112,drawing_eval/queries/NEG__visitor_map__crop40_tr.png,0,,visitor_map,0.4,오른쪽위,test
+DRW-113,drawing_eval/queries/NEG__visitor_map__crop40_bl.png,0,,visitor_map,0.4,왼쪽아래,test
+DRW-114,drawing_eval/queries/NEG__visitor_map__crop40_br.png,0,,visitor_map,0.4,오른쪽아래,calib
+DRW-115,drawing_eval/queries/NEG__visitor_map__crop40_c.png,0,,visitor_map,0.4,가운데,calib
+DRW-116,drawing_eval/queries/NEG__visitor_map__crop60_tl.png,0,,visitor_map,0.6,왼쪽위,calib
+DRW-117,drawing_eval/queries/NEG__visitor_map__crop60_tr.png,0,,visitor_map,0.6,오른쪽위,test
+DRW-118,drawing_eval/queries/NEG__visitor_map__crop60_bl.png,0,,visitor_map,0.6,왼쪽아래,test
+DRW-119,drawing_eval/queries/NEG__visitor_map__crop60_br.png,0,,visitor_map,0.6,오른쪽아래,calib
+DRW-120,drawing_eval/queries/NEG__visitor_map__crop60_c.png,0,,visitor_map,0.6,가운데,calib
+DRW-121,drawing_eval/queries/NEG__public_architecture__crop25_tl.png,0,,public_architecture,0.25,왼쪽위,calib
+DRW-122,drawing_eval/queries/NEG__public_architecture__crop25_tr.png,0,,public_architecture,0.25,오른쪽위,test
+DRW-123,drawing_eval/queries/NEG__public_architecture__crop25_bl.png,0,,public_architecture,0.25,왼쪽아래,test
+DRW-124,drawing_eval/queries/NEG__public_architecture__crop25_br.png,0,,public_architecture,0.25,오른쪽아래,calib
+DRW-125,drawing_eval/queries/NEG__public_architecture__crop25_c.png,0,,public_architecture,0.25,가운데,calib
+DRW-126,drawing_eval/queries/NEG__public_architecture__crop40_tl.png,0,,public_architecture,0.4,왼쪽위,calib
+DRW-127,drawing_eval/queries/NEG__public_architecture__crop40_tr.png,0,,public_architecture,0.4,오른쪽위,test
+DRW-128,drawing_eval/queries/NEG__public_architecture__crop40_bl.png,0,,public_architecture,0.4,왼쪽아래,test
+DRW-129,drawing_eval/queries/NEG__public_architecture__crop40_br.png,0,,public_architecture,0.4,오른쪽아래,calib
+DRW-130,drawing_eval/queries/NEG__public_architecture__crop40_c.png,0,,public_architecture,0.4,가운데,calib
+DRW-131,drawing_eval/queries/NEG__public_architecture__crop60_tl.png,0,,public_architecture,0.6,왼쪽위,calib
+DRW-132,drawing_eval/queries/NEG__public_architecture__crop60_tr.png,0,,public_architecture,0.6,오른쪽위,test
+DRW-133,drawing_eval/queries/NEG__public_architecture__crop60_bl.png,0,,public_architecture,0.6,왼쪽아래,test
+DRW-134,drawing_eval/queries/NEG__public_architecture__crop60_br.png,0,,public_architecture,0.6,오른쪽아래,calib
+DRW-135,drawing_eval/queries/NEG__public_architecture__crop60_c.png,0,,public_architecture,0.6,가운데,calib

@@ -225,7 +225,7 @@ Q-POS-IMG-0413,,queries/positive/PR-07/PR-07__screenshot.png,1,PR-07,screenshot,
 Q-POS-IMG-0417,,queries/positive/PR-08/PR-08__screenshot.png,1,PR-08,screenshot,medium,test,BLOCK,0.9814,1.0,0.9381,PR-08,True
 Q-POS-IMG-0422,,queries/positive/PR-09/PR-09__brightness.png,1,PR-09,brightness,medium,test,BLOCK,0.9149,0.9797,0.7636,PR-09,True
 Q-POS-IMG-0423,,queries/positive/PR-09/PR-09__crop_center60.png,1,PR-09,crop_center60,medium,test,BLOCK,0.8066,0.8307,0.7502,PR-09,True
-Q-POS-IMG-0424,,queries/positive/PR-09/PR-09__crop_corner25.png,1,PR-09,crop_corner25,hard,test,ALLOW,0.6719,0.6711,0.6737,PR-09,True
+Q-POS-IMG-0424,,queries/positive/PR-09/PR-09__crop_corner25.png,1,PR-09,crop_corner25,hard,test,WARNING,0.6711,0.6711,0.6737,PR-09,True
 Q-POS-IMG-0425,,queries/positive/PR-09/PR-09__flip_h.png,1,PR-09,flip_h,hard,test,BLOCK,1.0,1.0,1.0,PR-09,True
 Q-POS-IMG-0426,,queries/positive/PR-09/PR-09__grayscale.png,1,PR-09,grayscale,easy,test,BLOCK,0.9777,0.9681,1.0,PR-09,True
 Q-POS-IMG-0427,,queries/positive/PR-09/PR-09__jpeg_q15.jpg,1,PR-09,jpeg_q15,easy,test,BLOCK,0.932,0.9843,0.81,PR-09,True

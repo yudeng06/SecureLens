@@ -19,7 +19,7 @@ from pathlib import Path
 from PIL import Image
 
 import config
-from ai import clip_model, document_parser, embedded, ocr_model, rectify, seal, text_embedding
+from ai import clip_model, document_parser, drawing, embedded, ocr_model, rectify, seal, text_embedding
 from backend import audit_log, risk_engine, risk_policy, similarity
 from database import chroma_manager as db
 
@@ -93,6 +93,9 @@ def _ocr_doc_freq():
 _seal_cache: tuple[tuple, dict] | None = None
 
 
+_drawing_cache: tuple | None = None
+
+
 def _seal_assets() -> dict:
     """등록 이미지 중 '인감 자산'(이미지 대부분이 인감 1개)의 인영 마스크·CLIP 벡터. 등록 상태가 바뀔 때만 다시 계산."""
     global _seal_cache
@@ -111,6 +114,39 @@ def _seal_assets() -> dict:
                     assets[did] = {"mask": m, "vec": clip_model.embed_image(found[0]["norm"])}
         _seal_cache = (key, assets)
     return _seal_cache[1]
+
+
+def _drawing_refs() -> dict:
+    """등록 이미지 중 도면 자산(이름 기준)의 SIFT 특징점 — 등록 도면끼리 공통인 양식 특징점은 뺀 것 (14주차).
+    등록 상태가 바뀔 때만 다시 계산."""
+    global _drawing_cache
+    key = db.registry_version()
+    if _drawing_cache is None or _drawing_cache[0] != key:
+        refs = {}
+        for d in db.list_documents():
+            did = d["document_id"]
+            path = config.CONFIDENTIAL_DIR / d["file_name"]
+            if "#" in did or not path.exists() or not drawing.is_drawing(d["document_name"]):
+                continue
+            refs[did] = drawing.features(Image.open(path))
+        _drawing_cache = (key, drawing.remove_common(refs))
+    return _drawing_cache[1]
+
+
+def _drawing_candidate(image: Image.Image, query_vecs: dict) -> dict | None:
+    """도면 일부 대조 (14주차): 업로드가 등록 도면의 일부(모서리 크롭 등)로 확인되면 그 도면 후보 (최소 WARNING)."""
+    refs = _drawing_refs()
+    aid, m = drawing.best_match(image, refs)
+    if aid is None or not m["plausible"] or m["cells"] < config.DRAWING_MIN_CELLS:
+        return None
+    doc = db.get_document(aid)
+    clip_sim, angle = similarity.clip_similarity_tta(query_vecs, doc["image_vec"])
+    d = risk_policy.evaluate(1.0, block_th=2.0, warn_th=1.0)
+    return {"document_id": aid, "metadata": doc["metadata"], "clip_similarity": clip_sim, "clip_best_angle": angle,
+            "ocr_similarity": None, "ocr_detail": None, "final_similarity": clip_sim,
+            "score_method": (f"도면 일부 일치: 특징점 {m['inliers']}개가 {m['cells']}칸에 고르게 분포 "
+                             f"≥ {config.DRAWING_MIN_CELLS}칸 (공통 양식 제외)"),
+            "unique_match": None, "decision": d.decision, "drawing_match": m}
 
 
 def _seal_candidates(image: Image.Image, query_text: str = "") -> tuple[list[dict], dict, bool]:
@@ -363,6 +399,17 @@ def detect(image: Image.Image, use_tta: bool | None = None, user_id: str | None 
                 candidates.append(sc)
             elif risk_policy.DECISION_RANK[sc["decision"]] > risk_policy.DECISION_RANK[candidates[i]["decision"]]:
                 candidates[i] = sc
+    # 6) 도면 일부 (14주차): 이미 차단 판정이 있으면 생략. 같은 도면 후보가 안전이면 경고로 올림
+    if config.USE_DRAWING_MATCH and not any(c["decision"] == "BLOCK" for c in candidates):
+        dc = _drawing_candidate(image, query_vecs)
+        if dc is not None:
+            i = next((k for k, c in enumerate(candidates) if c["document_id"] == dc["document_id"]), None)
+            if i is None:
+                candidates.append(dc)
+            elif risk_policy.DECISION_RANK[dc["decision"]] > risk_policy.DECISION_RANK[candidates[i]["decision"]]:
+                dc["score_method"] = candidates[i]["score_method"] + " → " + dc["score_method"]
+                dc["ocr_similarity"], dc["ocr_detail"] = candidates[i]["ocr_similarity"], candidates[i]["ocr_detail"]
+                candidates[i] = dc
     # 판정이 가장 강한 후보 우선, 같으면 점수 순 (CLIP 단독과 CLIP+OCR 은 임계값이 달라 점수만으로 비교 불가)
     candidates.sort(key=lambda c: (risk_policy.DECISION_RANK[c["decision"]], c["final_similarity"]),
                     reverse=True)

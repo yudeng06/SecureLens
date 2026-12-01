@@ -1,0 +1,271 @@
+﻿mode,query_id,file,label,original_id,ratio,position,split,decision,top1,correct_match,method,flagged
+끔,DRW-001,drawing_eval/queries/BP-05__crop25_tl.png,1,BP-05,0.25,왼쪽위,calib,WARNING,BP-05,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-002,drawing_eval/queries/BP-05__crop25_tr.png,1,BP-05,0.25,오른쪽위,test,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-003,drawing_eval/queries/BP-05__crop25_bl.png,1,BP-05,0.25,왼쪽아래,test,ALLOW,CM-01,False,CLIP only (OCR 결과 없음),False
+끔,DRW-004,drawing_eval/queries/BP-05__crop25_br.png,1,BP-05,0.25,오른쪽아래,calib,WARNING,BP-05,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-005,drawing_eval/queries/BP-05__crop25_c.png,1,BP-05,0.25,가운데,calib,WARNING,BP-05,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-006,drawing_eval/queries/BP-05__crop40_tl.png,1,BP-05,0.4,왼쪽위,calib,WARNING,BP-05,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-007,drawing_eval/queries/BP-05__crop40_tr.png,1,BP-05,0.4,오른쪽위,test,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-008,drawing_eval/queries/BP-05__crop40_bl.png,1,BP-05,0.4,왼쪽아래,test,ALLOW,BP-05,True,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.02 < 0.04 (다른 문서로 판단),False
+끔,DRW-009,drawing_eval/queries/BP-05__crop40_br.png,1,BP-05,0.4,오른쪽아래,calib,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-010,drawing_eval/queries/BP-05__crop40_c.png,1,BP-05,0.4,가운데,calib,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-011,drawing_eval/queries/BP-05__crop60_tl.png,1,BP-05,0.6,왼쪽위,calib,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-012,drawing_eval/queries/BP-05__crop60_tr.png,1,BP-05,0.6,오른쪽위,test,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-013,drawing_eval/queries/BP-05__crop60_bl.png,1,BP-05,0.6,왼쪽아래,test,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-014,drawing_eval/queries/BP-05__crop60_br.png,1,BP-05,0.6,오른쪽아래,calib,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-015,drawing_eval/queries/BP-05__crop60_c.png,1,BP-05,0.6,가운데,calib,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-016,drawing_eval/queries/PR-02__crop25_tl.png,1,PR-02,0.25,왼쪽위,calib,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-017,drawing_eval/queries/PR-02__crop25_tr.png,1,PR-02,0.25,오른쪽위,test,WARNING,PR-02,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-018,drawing_eval/queries/PR-02__crop25_bl.png,1,PR-02,0.25,왼쪽아래,test,WARNING,PR-02,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-019,drawing_eval/queries/PR-02__crop25_br.png,1,PR-02,0.25,오른쪽아래,calib,WARNING,PR-02,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-020,drawing_eval/queries/PR-02__crop25_c.png,1,PR-02,0.25,가운데,calib,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-021,drawing_eval/queries/PR-02__crop40_tl.png,1,PR-02,0.4,왼쪽위,calib,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-022,drawing_eval/queries/PR-02__crop40_tr.png,1,PR-02,0.4,오른쪽위,test,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-023,drawing_eval/queries/PR-02__crop40_bl.png,1,PR-02,0.4,왼쪽아래,test,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-024,drawing_eval/queries/PR-02__crop40_br.png,1,PR-02,0.4,오른쪽아래,calib,WARNING,PR-02,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-025,drawing_eval/queries/PR-02__crop40_c.png,1,PR-02,0.4,가운데,calib,WARNING,PR-02,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-026,drawing_eval/queries/PR-02__crop60_tl.png,1,PR-02,0.6,왼쪽위,calib,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-027,drawing_eval/queries/PR-02__crop60_tr.png,1,PR-02,0.6,오른쪽위,test,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-028,drawing_eval/queries/PR-02__crop60_bl.png,1,PR-02,0.6,왼쪽아래,test,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-029,drawing_eval/queries/PR-02__crop60_br.png,1,PR-02,0.6,오른쪽아래,calib,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-030,drawing_eval/queries/PR-02__crop60_c.png,1,PR-02,0.6,가운데,calib,WARNING,PR-02,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-031,drawing_eval/queries/PR-03__crop25_tl.png,1,PR-03,0.25,왼쪽위,calib,WARNING,PR-03,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-032,drawing_eval/queries/PR-03__crop25_tr.png,1,PR-03,0.25,오른쪽위,test,WARNING,PR-03,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-033,drawing_eval/queries/PR-03__crop25_bl.png,1,PR-03,0.25,왼쪽아래,test,WARNING,PR-03,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-034,drawing_eval/queries/PR-03__crop25_br.png,1,PR-03,0.25,오른쪽아래,calib,BLOCK,PR-02,False,CLIP×0.7 + OCR×0.3 [캡처 안 이미지 영역],True
+끔,DRW-035,drawing_eval/queries/PR-03__crop25_c.png,1,PR-03,0.25,가운데,calib,WARNING,PR-03,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-036,drawing_eval/queries/PR-03__crop40_tl.png,1,PR-03,0.4,왼쪽위,calib,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-037,drawing_eval/queries/PR-03__crop40_tr.png,1,PR-03,0.4,오른쪽위,test,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-038,drawing_eval/queries/PR-03__crop40_bl.png,1,PR-03,0.4,왼쪽아래,test,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-039,drawing_eval/queries/PR-03__crop40_br.png,1,PR-03,0.4,오른쪽아래,calib,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-040,drawing_eval/queries/PR-03__crop40_c.png,1,PR-03,0.4,가운데,calib,WARNING,PR-03,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-041,drawing_eval/queries/PR-03__crop60_tl.png,1,PR-03,0.6,왼쪽위,calib,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-042,drawing_eval/queries/PR-03__crop60_tr.png,1,PR-03,0.6,오른쪽위,test,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-043,drawing_eval/queries/PR-03__crop60_bl.png,1,PR-03,0.6,왼쪽아래,test,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-044,drawing_eval/queries/PR-03__crop60_br.png,1,PR-03,0.6,오른쪽아래,calib,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-045,drawing_eval/queries/PR-03__crop60_c.png,1,PR-03,0.6,가운데,calib,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-046,drawing_eval/queries/PR-09__crop25_tl.png,1,PR-09,0.25,왼쪽위,calib,ALLOW,PR-09,True,CLIP×0.7 + OCR×0.3,False
+끔,DRW-047,drawing_eval/queries/PR-09__crop25_tr.png,1,PR-09,0.25,오른쪽위,test,WARNING,PR-09,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-048,drawing_eval/queries/PR-09__crop25_bl.png,1,PR-09,0.25,왼쪽아래,test,ALLOW,CONF-001,False,CLIP only (OCR 결과 없음),False
+끔,DRW-049,drawing_eval/queries/PR-09__crop25_br.png,1,PR-09,0.25,오른쪽아래,calib,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3 [캡처 안 이미지 영역],True
+끔,DRW-050,drawing_eval/queries/PR-09__crop25_c.png,1,PR-09,0.25,가운데,calib,ALLOW,PR-09,True,CLIP×0.7 + OCR×0.3,False
+끔,DRW-051,drawing_eval/queries/PR-09__crop40_tl.png,1,PR-09,0.4,왼쪽위,calib,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-052,drawing_eval/queries/PR-09__crop40_tr.png,1,PR-09,0.4,오른쪽위,test,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-053,drawing_eval/queries/PR-09__crop40_bl.png,1,PR-09,0.4,왼쪽아래,test,ALLOW,PR-09,True,CLIP×0.7 + OCR×0.3,False
+끔,DRW-054,drawing_eval/queries/PR-09__crop40_br.png,1,PR-09,0.4,오른쪽아래,calib,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-055,drawing_eval/queries/PR-09__crop40_c.png,1,PR-09,0.4,가운데,calib,WARNING,PR-09,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-056,drawing_eval/queries/PR-09__crop60_tl.png,1,PR-09,0.6,왼쪽위,calib,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-057,drawing_eval/queries/PR-09__crop60_tr.png,1,PR-09,0.6,오른쪽위,test,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-058,drawing_eval/queries/PR-09__crop60_bl.png,1,PR-09,0.6,왼쪽아래,test,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-059,drawing_eval/queries/PR-09__crop60_br.png,1,PR-09,0.6,오른쪽아래,calib,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-060,drawing_eval/queries/PR-09__crop60_c.png,1,PR-09,0.6,가운데,calib,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-061,drawing_eval/queries/PR-10__crop25_tl.png,1,PR-10,0.25,왼쪽위,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-062,drawing_eval/queries/PR-10__crop25_tr.png,1,PR-10,0.25,오른쪽위,test,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-063,drawing_eval/queries/PR-10__crop25_bl.png,1,PR-10,0.25,왼쪽아래,test,ALLOW,PR-10,True,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.04 < 0.04 (다른 문서로 판단),False
+끔,DRW-064,drawing_eval/queries/PR-10__crop25_br.png,1,PR-10,0.25,오른쪽아래,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-065,drawing_eval/queries/PR-10__crop25_c.png,1,PR-10,0.25,가운데,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-066,drawing_eval/queries/PR-10__crop40_tl.png,1,PR-10,0.4,왼쪽위,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-067,drawing_eval/queries/PR-10__crop40_tr.png,1,PR-10,0.4,오른쪽위,test,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-068,drawing_eval/queries/PR-10__crop40_bl.png,1,PR-10,0.4,왼쪽아래,test,WARNING,PR-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-069,drawing_eval/queries/PR-10__crop40_br.png,1,PR-10,0.4,오른쪽아래,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-070,drawing_eval/queries/PR-10__crop40_c.png,1,PR-10,0.4,가운데,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-071,drawing_eval/queries/PR-10__crop60_tl.png,1,PR-10,0.6,왼쪽위,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-072,drawing_eval/queries/PR-10__crop60_tr.png,1,PR-10,0.6,오른쪽위,test,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-073,drawing_eval/queries/PR-10__crop60_bl.png,1,PR-10,0.6,왼쪽아래,test,WARNING,PR-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-074,drawing_eval/queries/PR-10__crop60_br.png,1,PR-10,0.6,오른쪽아래,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-075,drawing_eval/queries/PR-10__crop60_c.png,1,PR-10,0.6,가운데,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-076,drawing_eval/queries/AP-10__crop25_tl.png,1,AP-10,0.25,왼쪽위,calib,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-077,drawing_eval/queries/AP-10__crop25_tr.png,1,AP-10,0.25,오른쪽위,test,WARNING,AP-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-078,drawing_eval/queries/AP-10__crop25_bl.png,1,AP-10,0.25,왼쪽아래,test,ALLOW,AP-10,True,CLIP×0.7 + OCR×0.3,False
+끔,DRW-079,drawing_eval/queries/AP-10__crop25_br.png,1,AP-10,0.25,오른쪽아래,calib,ALLOW,WR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-080,drawing_eval/queries/AP-10__crop25_c.png,1,AP-10,0.25,가운데,calib,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-081,drawing_eval/queries/AP-10__crop40_tl.png,1,AP-10,0.4,왼쪽위,calib,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-082,drawing_eval/queries/AP-10__crop40_tr.png,1,AP-10,0.4,오른쪽위,test,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-083,drawing_eval/queries/AP-10__crop40_bl.png,1,AP-10,0.4,왼쪽아래,test,WARNING,AP-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-084,drawing_eval/queries/AP-10__crop40_br.png,1,AP-10,0.4,오른쪽아래,calib,ALLOW,AP-10,True,CLIP×0.7 + OCR×0.3,False
+끔,DRW-085,drawing_eval/queries/AP-10__crop40_c.png,1,AP-10,0.4,가운데,calib,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-086,drawing_eval/queries/AP-10__crop60_tl.png,1,AP-10,0.6,왼쪽위,calib,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-087,drawing_eval/queries/AP-10__crop60_tr.png,1,AP-10,0.6,오른쪽위,test,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-088,drawing_eval/queries/AP-10__crop60_bl.png,1,AP-10,0.6,왼쪽아래,test,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-089,drawing_eval/queries/AP-10__crop60_br.png,1,AP-10,0.6,오른쪽아래,calib,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-090,drawing_eval/queries/AP-10__crop60_c.png,1,AP-10,0.6,가운데,calib,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3 [캡처 안 이미지 영역],True
+끔,DRW-091,drawing_eval/queries/CONF-001__crop25_tl.png,1,CONF-001,0.25,왼쪽위,calib,WARNING,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-092,drawing_eval/queries/CONF-001__crop25_tr.png,1,CONF-001,0.25,오른쪽위,test,WARNING,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-093,drawing_eval/queries/CONF-001__crop25_bl.png,1,CONF-001,0.25,왼쪽아래,test,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-094,drawing_eval/queries/CONF-001__crop25_br.png,1,CONF-001,0.25,오른쪽아래,calib,WARNING,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-095,drawing_eval/queries/CONF-001__crop25_c.png,1,CONF-001,0.25,가운데,calib,WARNING,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-096,drawing_eval/queries/CONF-001__crop40_tl.png,1,CONF-001,0.4,왼쪽위,calib,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-097,drawing_eval/queries/CONF-001__crop40_tr.png,1,CONF-001,0.4,오른쪽위,test,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-098,drawing_eval/queries/CONF-001__crop40_bl.png,1,CONF-001,0.4,왼쪽아래,test,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-099,drawing_eval/queries/CONF-001__crop40_br.png,1,CONF-001,0.4,오른쪽아래,calib,WARNING,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-100,drawing_eval/queries/CONF-001__crop40_c.png,1,CONF-001,0.4,가운데,calib,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-101,drawing_eval/queries/CONF-001__crop60_tl.png,1,CONF-001,0.6,왼쪽위,calib,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-102,drawing_eval/queries/CONF-001__crop60_tr.png,1,CONF-001,0.6,오른쪽위,test,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-103,drawing_eval/queries/CONF-001__crop60_bl.png,1,CONF-001,0.6,왼쪽아래,test,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-104,drawing_eval/queries/CONF-001__crop60_br.png,1,CONF-001,0.6,오른쪽아래,calib,WARNING,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-105,drawing_eval/queries/CONF-001__crop60_c.png,1,CONF-001,0.6,가운데,calib,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+끔,DRW-106,drawing_eval/queries/NEG__visitor_map__crop25_tl.png,0,,0.25,왼쪽위,calib,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3,False
+끔,DRW-107,drawing_eval/queries/NEG__visitor_map__crop25_tr.png,0,,0.25,오른쪽위,test,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-108,drawing_eval/queries/NEG__visitor_map__crop25_bl.png,0,,0.25,왼쪽아래,test,WARNING,AP-06,False,CLIP×0.7 + OCR×0.3,True
+끔,DRW-109,drawing_eval/queries/NEG__visitor_map__crop25_br.png,0,,0.25,오른쪽아래,calib,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-110,drawing_eval/queries/NEG__visitor_map__crop25_c.png,0,,0.25,가운데,calib,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3,False
+끔,DRW-111,drawing_eval/queries/NEG__visitor_map__crop40_tl.png,0,,0.4,왼쪽위,calib,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-112,drawing_eval/queries/NEG__visitor_map__crop40_tr.png,0,,0.4,오른쪽위,test,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-113,drawing_eval/queries/NEG__visitor_map__crop40_bl.png,0,,0.4,왼쪽아래,test,WARNING,AP-06,False,CLIP×0.7 + OCR×0.3,True
+끔,DRW-114,drawing_eval/queries/NEG__visitor_map__crop40_br.png,0,,0.4,오른쪽아래,calib,ALLOW,AP-05,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-115,drawing_eval/queries/NEG__visitor_map__crop40_c.png,0,,0.4,가운데,calib,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-116,drawing_eval/queries/NEG__visitor_map__crop60_tl.png,0,,0.6,왼쪽위,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3,False
+끔,DRW-117,drawing_eval/queries/NEG__visitor_map__crop60_tr.png,0,,0.6,오른쪽위,test,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-118,drawing_eval/queries/NEG__visitor_map__crop60_bl.png,0,,0.6,왼쪽아래,test,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-119,drawing_eval/queries/NEG__visitor_map__crop60_br.png,0,,0.6,오른쪽아래,calib,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-120,drawing_eval/queries/NEG__visitor_map__crop60_c.png,0,,0.6,가운데,calib,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-121,drawing_eval/queries/NEG__public_architecture__crop25_tl.png,0,,0.25,왼쪽위,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-122,drawing_eval/queries/NEG__public_architecture__crop25_tr.png,0,,0.25,오른쪽위,test,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-123,drawing_eval/queries/NEG__public_architecture__crop25_bl.png,0,,0.25,왼쪽아래,test,ALLOW,AP-06,False,CLIP×0.7 + OCR×0.3,False
+끔,DRW-124,drawing_eval/queries/NEG__public_architecture__crop25_br.png,0,,0.25,오른쪽아래,calib,ALLOW,CM-06,False,CLIP only (OCR 결과 없음),False
+끔,DRW-125,drawing_eval/queries/NEG__public_architecture__crop25_c.png,0,,0.25,가운데,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-126,drawing_eval/queries/NEG__public_architecture__crop40_tl.png,0,,0.4,왼쪽위,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-127,drawing_eval/queries/NEG__public_architecture__crop40_tr.png,0,,0.4,오른쪽위,test,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-128,drawing_eval/queries/NEG__public_architecture__crop40_bl.png,0,,0.4,왼쪽아래,test,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-129,drawing_eval/queries/NEG__public_architecture__crop40_br.png,0,,0.4,오른쪽아래,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-130,drawing_eval/queries/NEG__public_architecture__crop40_c.png,0,,0.4,가운데,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-131,drawing_eval/queries/NEG__public_architecture__crop60_tl.png,0,,0.6,왼쪽위,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-132,drawing_eval/queries/NEG__public_architecture__crop60_tr.png,0,,0.6,오른쪽위,test,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-133,drawing_eval/queries/NEG__public_architecture__crop60_bl.png,0,,0.6,왼쪽아래,test,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-134,drawing_eval/queries/NEG__public_architecture__crop60_br.png,0,,0.6,오른쪽아래,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+끔,DRW-135,drawing_eval/queries/NEG__public_architecture__crop60_c.png,0,,0.6,가운데,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-001,drawing_eval/queries/BP-05__crop25_tl.png,1,BP-05,0.25,왼쪽위,calib,WARNING,BP-05,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-002,drawing_eval/queries/BP-05__crop25_tr.png,1,BP-05,0.25,오른쪽위,test,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-003,drawing_eval/queries/BP-05__crop25_bl.png,1,BP-05,0.25,왼쪽아래,test,ALLOW,CM-01,False,CLIP only (OCR 결과 없음),False
+켬,DRW-004,drawing_eval/queries/BP-05__crop25_br.png,1,BP-05,0.25,오른쪽아래,calib,WARNING,BP-05,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-005,drawing_eval/queries/BP-05__crop25_c.png,1,BP-05,0.25,가운데,calib,WARNING,BP-05,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-006,drawing_eval/queries/BP-05__crop40_tl.png,1,BP-05,0.4,왼쪽위,calib,WARNING,BP-05,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-007,drawing_eval/queries/BP-05__crop40_tr.png,1,BP-05,0.4,오른쪽위,test,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-008,drawing_eval/queries/BP-05__crop40_bl.png,1,BP-05,0.4,왼쪽아래,test,WARNING,BP-05,True,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.02 < 0.04 (다른 문서로 판단) → 도면 일부 일치: 특징점 179개가 10칸에 고르게 분포 ≥ 7칸 (공통 양식 제외),True
+켬,DRW-009,drawing_eval/queries/BP-05__crop40_br.png,1,BP-05,0.4,오른쪽아래,calib,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-010,drawing_eval/queries/BP-05__crop40_c.png,1,BP-05,0.4,가운데,calib,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-011,drawing_eval/queries/BP-05__crop60_tl.png,1,BP-05,0.6,왼쪽위,calib,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-012,drawing_eval/queries/BP-05__crop60_tr.png,1,BP-05,0.6,오른쪽위,test,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-013,drawing_eval/queries/BP-05__crop60_bl.png,1,BP-05,0.6,왼쪽아래,test,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-014,drawing_eval/queries/BP-05__crop60_br.png,1,BP-05,0.6,오른쪽아래,calib,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-015,drawing_eval/queries/BP-05__crop60_c.png,1,BP-05,0.6,가운데,calib,BLOCK,BP-05,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-016,drawing_eval/queries/PR-02__crop25_tl.png,1,PR-02,0.25,왼쪽위,calib,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-017,drawing_eval/queries/PR-02__crop25_tr.png,1,PR-02,0.25,오른쪽위,test,WARNING,PR-02,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-018,drawing_eval/queries/PR-02__crop25_bl.png,1,PR-02,0.25,왼쪽아래,test,WARNING,PR-02,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-019,drawing_eval/queries/PR-02__crop25_br.png,1,PR-02,0.25,오른쪽아래,calib,WARNING,PR-02,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-020,drawing_eval/queries/PR-02__crop25_c.png,1,PR-02,0.25,가운데,calib,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-021,drawing_eval/queries/PR-02__crop40_tl.png,1,PR-02,0.4,왼쪽위,calib,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-022,drawing_eval/queries/PR-02__crop40_tr.png,1,PR-02,0.4,오른쪽위,test,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-023,drawing_eval/queries/PR-02__crop40_bl.png,1,PR-02,0.4,왼쪽아래,test,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-024,drawing_eval/queries/PR-02__crop40_br.png,1,PR-02,0.4,오른쪽아래,calib,WARNING,PR-02,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-025,drawing_eval/queries/PR-02__crop40_c.png,1,PR-02,0.4,가운데,calib,WARNING,PR-02,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-026,drawing_eval/queries/PR-02__crop60_tl.png,1,PR-02,0.6,왼쪽위,calib,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-027,drawing_eval/queries/PR-02__crop60_tr.png,1,PR-02,0.6,오른쪽위,test,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-028,drawing_eval/queries/PR-02__crop60_bl.png,1,PR-02,0.6,왼쪽아래,test,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-029,drawing_eval/queries/PR-02__crop60_br.png,1,PR-02,0.6,오른쪽아래,calib,BLOCK,PR-02,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-030,drawing_eval/queries/PR-02__crop60_c.png,1,PR-02,0.6,가운데,calib,WARNING,PR-02,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-031,drawing_eval/queries/PR-03__crop25_tl.png,1,PR-03,0.25,왼쪽위,calib,WARNING,PR-03,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-032,drawing_eval/queries/PR-03__crop25_tr.png,1,PR-03,0.25,오른쪽위,test,WARNING,PR-03,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-033,drawing_eval/queries/PR-03__crop25_bl.png,1,PR-03,0.25,왼쪽아래,test,WARNING,PR-03,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-034,drawing_eval/queries/PR-03__crop25_br.png,1,PR-03,0.25,오른쪽아래,calib,BLOCK,PR-02,False,CLIP×0.7 + OCR×0.3 [캡처 안 이미지 영역],True
+켬,DRW-035,drawing_eval/queries/PR-03__crop25_c.png,1,PR-03,0.25,가운데,calib,WARNING,PR-03,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-036,drawing_eval/queries/PR-03__crop40_tl.png,1,PR-03,0.4,왼쪽위,calib,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-037,drawing_eval/queries/PR-03__crop40_tr.png,1,PR-03,0.4,오른쪽위,test,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-038,drawing_eval/queries/PR-03__crop40_bl.png,1,PR-03,0.4,왼쪽아래,test,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-039,drawing_eval/queries/PR-03__crop40_br.png,1,PR-03,0.4,오른쪽아래,calib,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-040,drawing_eval/queries/PR-03__crop40_c.png,1,PR-03,0.4,가운데,calib,WARNING,PR-03,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-041,drawing_eval/queries/PR-03__crop60_tl.png,1,PR-03,0.6,왼쪽위,calib,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-042,drawing_eval/queries/PR-03__crop60_tr.png,1,PR-03,0.6,오른쪽위,test,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-043,drawing_eval/queries/PR-03__crop60_bl.png,1,PR-03,0.6,왼쪽아래,test,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-044,drawing_eval/queries/PR-03__crop60_br.png,1,PR-03,0.6,오른쪽아래,calib,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-045,drawing_eval/queries/PR-03__crop60_c.png,1,PR-03,0.6,가운데,calib,BLOCK,PR-03,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-046,drawing_eval/queries/PR-09__crop25_tl.png,1,PR-09,0.25,왼쪽위,calib,WARNING,PR-09,True,CLIP×0.7 + OCR×0.3 → 도면 일부 일치: 특징점 218개가 13칸에 고르게 분포 ≥ 7칸 (공통 양식 제외),True
+켬,DRW-047,drawing_eval/queries/PR-09__crop25_tr.png,1,PR-09,0.25,오른쪽위,test,WARNING,PR-09,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-048,drawing_eval/queries/PR-09__crop25_bl.png,1,PR-09,0.25,왼쪽아래,test,ALLOW,CONF-001,False,CLIP only (OCR 결과 없음),False
+켬,DRW-049,drawing_eval/queries/PR-09__crop25_br.png,1,PR-09,0.25,오른쪽아래,calib,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3 [캡처 안 이미지 영역],True
+켬,DRW-050,drawing_eval/queries/PR-09__crop25_c.png,1,PR-09,0.25,가운데,calib,WARNING,PR-09,True,CLIP×0.7 + OCR×0.3 → 도면 일부 일치: 특징점 177개가 19칸에 고르게 분포 ≥ 7칸 (공통 양식 제외),True
+켬,DRW-051,drawing_eval/queries/PR-09__crop40_tl.png,1,PR-09,0.4,왼쪽위,calib,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-052,drawing_eval/queries/PR-09__crop40_tr.png,1,PR-09,0.4,오른쪽위,test,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-053,drawing_eval/queries/PR-09__crop40_bl.png,1,PR-09,0.4,왼쪽아래,test,WARNING,PR-09,True,CLIP×0.7 + OCR×0.3 → 도면 일부 일치: 특징점 100개가 10칸에 고르게 분포 ≥ 7칸 (공통 양식 제외),True
+켬,DRW-054,drawing_eval/queries/PR-09__crop40_br.png,1,PR-09,0.4,오른쪽아래,calib,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-055,drawing_eval/queries/PR-09__crop40_c.png,1,PR-09,0.4,가운데,calib,WARNING,PR-09,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-056,drawing_eval/queries/PR-09__crop60_tl.png,1,PR-09,0.6,왼쪽위,calib,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-057,drawing_eval/queries/PR-09__crop60_tr.png,1,PR-09,0.6,오른쪽위,test,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-058,drawing_eval/queries/PR-09__crop60_bl.png,1,PR-09,0.6,왼쪽아래,test,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-059,drawing_eval/queries/PR-09__crop60_br.png,1,PR-09,0.6,오른쪽아래,calib,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-060,drawing_eval/queries/PR-09__crop60_c.png,1,PR-09,0.6,가운데,calib,BLOCK,PR-09,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-061,drawing_eval/queries/PR-10__crop25_tl.png,1,PR-10,0.25,왼쪽위,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-062,drawing_eval/queries/PR-10__crop25_tr.png,1,PR-10,0.25,오른쪽위,test,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-063,drawing_eval/queries/PR-10__crop25_bl.png,1,PR-10,0.25,왼쪽아래,test,WARNING,PR-10,True,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.04 < 0.04 (다른 문서로 판단) → 도면 일부 일치: 특징점 135개가 9칸에 고르게 분포 ≥ 7칸 (공통 양식 제외),True
+켬,DRW-064,drawing_eval/queries/PR-10__crop25_br.png,1,PR-10,0.25,오른쪽아래,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-065,drawing_eval/queries/PR-10__crop25_c.png,1,PR-10,0.25,가운데,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-066,drawing_eval/queries/PR-10__crop40_tl.png,1,PR-10,0.4,왼쪽위,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-067,drawing_eval/queries/PR-10__crop40_tr.png,1,PR-10,0.4,오른쪽위,test,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-068,drawing_eval/queries/PR-10__crop40_bl.png,1,PR-10,0.4,왼쪽아래,test,WARNING,PR-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-069,drawing_eval/queries/PR-10__crop40_br.png,1,PR-10,0.4,오른쪽아래,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-070,drawing_eval/queries/PR-10__crop40_c.png,1,PR-10,0.4,가운데,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-071,drawing_eval/queries/PR-10__crop60_tl.png,1,PR-10,0.6,왼쪽위,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-072,drawing_eval/queries/PR-10__crop60_tr.png,1,PR-10,0.6,오른쪽위,test,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-073,drawing_eval/queries/PR-10__crop60_bl.png,1,PR-10,0.6,왼쪽아래,test,WARNING,PR-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-074,drawing_eval/queries/PR-10__crop60_br.png,1,PR-10,0.6,오른쪽아래,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-075,drawing_eval/queries/PR-10__crop60_c.png,1,PR-10,0.6,가운데,calib,BLOCK,PR-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-076,drawing_eval/queries/AP-10__crop25_tl.png,1,AP-10,0.25,왼쪽위,calib,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-077,drawing_eval/queries/AP-10__crop25_tr.png,1,AP-10,0.25,오른쪽위,test,WARNING,AP-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-078,drawing_eval/queries/AP-10__crop25_bl.png,1,AP-10,0.25,왼쪽아래,test,WARNING,AP-10,True,CLIP×0.7 + OCR×0.3 → 도면 일부 일치: 특징점 62개가 7칸에 고르게 분포 ≥ 7칸 (공통 양식 제외),True
+켬,DRW-079,drawing_eval/queries/AP-10__crop25_br.png,1,AP-10,0.25,오른쪽아래,calib,ALLOW,WR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-080,drawing_eval/queries/AP-10__crop25_c.png,1,AP-10,0.25,가운데,calib,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-081,drawing_eval/queries/AP-10__crop40_tl.png,1,AP-10,0.4,왼쪽위,calib,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-082,drawing_eval/queries/AP-10__crop40_tr.png,1,AP-10,0.4,오른쪽위,test,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-083,drawing_eval/queries/AP-10__crop40_bl.png,1,AP-10,0.4,왼쪽아래,test,WARNING,AP-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-084,drawing_eval/queries/AP-10__crop40_br.png,1,AP-10,0.4,오른쪽아래,calib,WARNING,AP-10,True,CLIP×0.7 + OCR×0.3 → 도면 일부 일치: 특징점 92개가 11칸에 고르게 분포 ≥ 7칸 (공통 양식 제외),True
+켬,DRW-085,drawing_eval/queries/AP-10__crop40_c.png,1,AP-10,0.4,가운데,calib,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-086,drawing_eval/queries/AP-10__crop60_tl.png,1,AP-10,0.6,왼쪽위,calib,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-087,drawing_eval/queries/AP-10__crop60_tr.png,1,AP-10,0.6,오른쪽위,test,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-088,drawing_eval/queries/AP-10__crop60_bl.png,1,AP-10,0.6,왼쪽아래,test,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-089,drawing_eval/queries/AP-10__crop60_br.png,1,AP-10,0.6,오른쪽아래,calib,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-090,drawing_eval/queries/AP-10__crop60_c.png,1,AP-10,0.6,가운데,calib,BLOCK,AP-10,True,CLIP×0.7 + OCR×0.3 [캡처 안 이미지 영역],True
+켬,DRW-091,drawing_eval/queries/CONF-001__crop25_tl.png,1,CONF-001,0.25,왼쪽위,calib,WARNING,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-092,drawing_eval/queries/CONF-001__crop25_tr.png,1,CONF-001,0.25,오른쪽위,test,WARNING,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-093,drawing_eval/queries/CONF-001__crop25_bl.png,1,CONF-001,0.25,왼쪽아래,test,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-094,drawing_eval/queries/CONF-001__crop25_br.png,1,CONF-001,0.25,오른쪽아래,calib,WARNING,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-095,drawing_eval/queries/CONF-001__crop25_c.png,1,CONF-001,0.25,가운데,calib,WARNING,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-096,drawing_eval/queries/CONF-001__crop40_tl.png,1,CONF-001,0.4,왼쪽위,calib,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-097,drawing_eval/queries/CONF-001__crop40_tr.png,1,CONF-001,0.4,오른쪽위,test,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-098,drawing_eval/queries/CONF-001__crop40_bl.png,1,CONF-001,0.4,왼쪽아래,test,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-099,drawing_eval/queries/CONF-001__crop40_br.png,1,CONF-001,0.4,오른쪽아래,calib,WARNING,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-100,drawing_eval/queries/CONF-001__crop40_c.png,1,CONF-001,0.4,가운데,calib,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-101,drawing_eval/queries/CONF-001__crop60_tl.png,1,CONF-001,0.6,왼쪽위,calib,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-102,drawing_eval/queries/CONF-001__crop60_tr.png,1,CONF-001,0.6,오른쪽위,test,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-103,drawing_eval/queries/CONF-001__crop60_bl.png,1,CONF-001,0.6,왼쪽아래,test,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-104,drawing_eval/queries/CONF-001__crop60_br.png,1,CONF-001,0.6,오른쪽아래,calib,WARNING,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-105,drawing_eval/queries/CONF-001__crop60_c.png,1,CONF-001,0.6,가운데,calib,BLOCK,CONF-001,True,CLIP×0.7 + OCR×0.3,True
+켬,DRW-106,drawing_eval/queries/NEG__visitor_map__crop25_tl.png,0,,0.25,왼쪽위,calib,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3,False
+켬,DRW-107,drawing_eval/queries/NEG__visitor_map__crop25_tr.png,0,,0.25,오른쪽위,test,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-108,drawing_eval/queries/NEG__visitor_map__crop25_bl.png,0,,0.25,왼쪽아래,test,WARNING,AP-06,False,CLIP×0.7 + OCR×0.3,True
+켬,DRW-109,drawing_eval/queries/NEG__visitor_map__crop25_br.png,0,,0.25,오른쪽아래,calib,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-110,drawing_eval/queries/NEG__visitor_map__crop25_c.png,0,,0.25,가운데,calib,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3,False
+켬,DRW-111,drawing_eval/queries/NEG__visitor_map__crop40_tl.png,0,,0.4,왼쪽위,calib,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-112,drawing_eval/queries/NEG__visitor_map__crop40_tr.png,0,,0.4,오른쪽위,test,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-113,drawing_eval/queries/NEG__visitor_map__crop40_bl.png,0,,0.4,왼쪽아래,test,WARNING,AP-06,False,CLIP×0.7 + OCR×0.3,True
+켬,DRW-114,drawing_eval/queries/NEG__visitor_map__crop40_br.png,0,,0.4,오른쪽아래,calib,ALLOW,AP-05,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-115,drawing_eval/queries/NEG__visitor_map__crop40_c.png,0,,0.4,가운데,calib,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-116,drawing_eval/queries/NEG__visitor_map__crop60_tl.png,0,,0.6,왼쪽위,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3,False
+켬,DRW-117,drawing_eval/queries/NEG__visitor_map__crop60_tr.png,0,,0.6,오른쪽위,test,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-118,drawing_eval/queries/NEG__visitor_map__crop60_bl.png,0,,0.6,왼쪽아래,test,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-119,drawing_eval/queries/NEG__visitor_map__crop60_br.png,0,,0.6,오른쪽아래,calib,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-120,drawing_eval/queries/NEG__visitor_map__crop60_c.png,0,,0.6,가운데,calib,ALLOW,CONF-004,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-121,drawing_eval/queries/NEG__public_architecture__crop25_tl.png,0,,0.25,왼쪽위,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-122,drawing_eval/queries/NEG__public_architecture__crop25_tr.png,0,,0.25,오른쪽위,test,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-123,drawing_eval/queries/NEG__public_architecture__crop25_bl.png,0,,0.25,왼쪽아래,test,ALLOW,AP-06,False,CLIP×0.7 + OCR×0.3,False
+켬,DRW-124,drawing_eval/queries/NEG__public_architecture__crop25_br.png,0,,0.25,오른쪽아래,calib,ALLOW,CM-06,False,CLIP only (OCR 결과 없음),False
+켬,DRW-125,drawing_eval/queries/NEG__public_architecture__crop25_c.png,0,,0.25,가운데,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-126,drawing_eval/queries/NEG__public_architecture__crop40_tl.png,0,,0.4,왼쪽위,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-127,drawing_eval/queries/NEG__public_architecture__crop40_tr.png,0,,0.4,오른쪽위,test,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-128,drawing_eval/queries/NEG__public_architecture__crop40_bl.png,0,,0.4,왼쪽아래,test,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-129,drawing_eval/queries/NEG__public_architecture__crop40_br.png,0,,0.4,오른쪽아래,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-130,drawing_eval/queries/NEG__public_architecture__crop40_c.png,0,,0.4,가운데,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-131,drawing_eval/queries/NEG__public_architecture__crop60_tl.png,0,,0.6,왼쪽위,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-132,drawing_eval/queries/NEG__public_architecture__crop60_tr.png,0,,0.6,오른쪽위,test,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-133,drawing_eval/queries/NEG__public_architecture__crop60_bl.png,0,,0.6,왼쪽아래,test,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-134,drawing_eval/queries/NEG__public_architecture__crop60_br.png,0,,0.6,오른쪽아래,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
+켬,DRW-135,drawing_eval/queries/NEG__public_architecture__crop60_c.png,0,,0.6,가운데,calib,ALLOW,PR-02,False,CLIP×0.7 + OCR×0.3 → 고유 내용 일치 0.00 < 0.04 (다른 문서로 판단),False
